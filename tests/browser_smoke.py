@@ -1,0 +1,65 @@
+"""Browser smoke test for dist/index.html (run tools/build.py first).
+
+Checks: seeds replay a roll exactly (including rebuilds), Save Encounter enables only when
+there is something to save, and the Roll button doesn't move while rolling.
+Usage: pip install playwright && python tests/browser_smoke.py
+Set CHROME=/path/to/chrome to use an installed Chrome instead of Playwright's Chromium.
+"""
+import asyncio, os, re, sys
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+PAGE = (Path(__file__).resolve().parent.parent / "dist" / "index.html").as_uri()
+flat = lambda t: re.sub(r"\s+", " ", t)
+
+async def main():
+    failures = []
+    async with async_playwright() as p:
+        kw = {"executable_path": os.environ["CHROME"], "args": ["--no-sandbox"]} if os.environ.get("CHROME") else {}
+        b = await p.chromium.launch(**kw)
+        pg = await b.new_page(viewport={"width": 1000, "height": 1150})
+        errors = []
+        pg.on("pageerror", lambda e: errors.append(str(e)))
+        await pg.goto(PAGE)
+
+        if not await pg.is_disabled("#saveEnc"):
+            failures.append("Save Encounter should start disabled")
+
+        await pg.select_option("#area", "4")
+        for _ in range(60):
+            await pg.click("#roll"); await pg.wait_for_timeout(1700)
+            if await pg.query_selector("button[data-act=rebuild]"):
+                break
+        else:
+            failures.append("never rolled a combat encounter")
+        await pg.click("button[data-act=rebuild]"); await pg.wait_for_timeout(300)
+        if await pg.is_disabled("#saveEnc"):
+            failures.append("Save Encounter should be enabled after an encounter")
+        seed, original = await pg.input_value("#seedText"), flat(await pg.inner_text("#result"))
+
+        await pg.select_option("#zone", "dwarves"); await pg.click("#addPc")
+        await pg.click("#roll"); await pg.wait_for_timeout(1700)
+        await pg.fill("#seedText", seed); await pg.click("#loadSeed"); await pg.wait_for_timeout(2200)
+        if flat(await pg.inner_text("#result")) != original:
+            failures.append("seed did not replay the same result")
+
+        # Button stability: scroll down like a reader, click, check the button didn't move.
+        moved = 0
+        for _ in range(20):
+            await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+            await pg.wait_for_timeout(50)
+            before = (await (await pg.query_selector("#roll")).bounding_box())["y"]
+            await pg.click("#roll"); await pg.wait_for_timeout(100)
+            after = (await (await pg.query_selector("#roll")).bounding_box())["y"]
+            moved += before != after
+            await pg.wait_for_timeout(1500)
+        if moved:
+            failures.append(f"Roll button moved {moved} times")
+
+        if errors:
+            failures.append("page errors: " + "; ".join(errors))
+        await b.close()
+    print("\n".join(failures) if failures else "PASSED")
+    sys.exit(1 if failures else 0)
+
+asyncio.run(main())

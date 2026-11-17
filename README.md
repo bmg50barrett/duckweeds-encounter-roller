@@ -1,0 +1,72 @@
+# Duckweed's Encounter Roller
+
+A random encounter roller for hexcrawl travel in Aeldara, my homebrew D&D setting. It currently covers the Coville Region from *The Book Before the Banner*. More regions will follow.
+
+Each time the party enters a hex, the roller makes up to four rolls:
+
+1. **Encounter check (1d6)** against the area's danger. Wilderness triggers on a 6, Dangerous on 5-6, Treacherous on 4-6.
+2. **What is it (2d6)** on the Coville Region table: hobgoblins, factions, plant life, wolves, loot, wildcats, fungus, magical, fiends and wizards.
+3. **The encounter.** A themed group built to the party's XP budget, using the 2024 rules (budget per character, Low, Moderate or High, plus 10% grace). A 7 rolls the Coville Loot Table instead.
+4. **Who spots who (1d4).** The side that gets spotted is Surprised and rolls Initiative with Disadvantage.
+
+## Using it
+
+Open `dist/index.html` in Chrome or Edge. It's one self-contained file, so no server or install is needed.
+
+- **Party.** Set each character's level. The budgets update as you go.
+- **Enter a Hex.** Pick the area danger, encounter difficulty and faction zone (plus the bandit gang in bandit zones). Then click **Roll Encounter**.
+- **Rebuild group** rerolls the creatures without changing the type. **Reroll the 2d6** or **Try Moderate/High** show up when nothing in a theme fits the budget.
+- **Seeds.** Every roll has a seed, shown in the field beside **Save seed** and **Load seed**. A seed captures the party, all the settings, the dice and any rebuilds, so loading it replays the exact same result.
+- **Save Encounter** writes the encounter as an Obsidian note in my session beat format: Who, Where, Read Aloud, creatures with links, difficulty math and the seed. Opened as a local file, it uses the browser's Save As dialog.
+- **Sources** controls which books the creature filters draw from. The 2025 and 2014 Monster Manuals, Monsters of the Multiverse and the 2014 basic monsters are on by default.
+
+Settings and the travel log are kept in the browser's local storage.
+
+## How encounters are built
+
+The themes live in `src/engine.js`. There are two kinds:
+
+- **Filter themes** (Fiend, Magical, Fungus, Plant Life, Wolves, Wildcats) pick from every matching creature in the catalog, by type, subtype, habitat and name. Unique villains, legacy duplicates and "variant" entries are excluded.
+- **Roster themes** (the bandit gangs, Coville, the Erzmark, the Covenant, my vault hobgoblins) use named lists, looked up in the catalog.
+
+Each theme has a style. In **leader** style, one big creature takes most of the budget and smaller followers fill the rest. **Pack** style uses many of one kind with an optional small alpha. **Solo** style uses one creature, or a pair if one isn't enough. The builder tries themes in random order, keeps the first that lands in the XP window, and picks at random among near-best results for variety. Groups over 20 creatures are treated as a poor fit and flagged.
+
+## The monster catalog
+
+`data/catalog.json` is built from a Foundry VTT export of my D&D Beyond monsters (the DDB Importer's monster compendium). It holds about 1,600 creatures, each with name, CR, XP, type, subtype, habitat, source book and D&D Beyond link. It contains no stat block text. Duplicates are resolved in favor of the 2024 version, then non-legacy entries.
+
+To rebuild it after importing new books into Foundry:
+
+```
+python tools/extract_catalog.py path/to/fvtt-Actor-pack-...-monsters.json data/catalog.json
+python tools/build.py
+```
+
+Keep raw exports out of the repo. `data/raw/` and `fvtt-*.json` are ignored.
+
+The catalog is drawn from books I own, so this repo should stay private.
+
+## Developing
+
+```
+src/index.template.html   page markup, styles and UI script (has a /*ENGINE*/ placeholder)
+src/engine.js             budgets, themes, rosters and the encounter builder
+data/catalog.json         monster catalog
+tools/extract_catalog.py  Foundry export -> catalog
+tools/build.py            inlines engine + catalog into dist/index.html
+tests/engine.test.js      every type, zone, gang and difficulty across five party setups
+tests/browser_smoke.py    seeds, Save Encounter state, Roll button stability
+```
+
+After changing anything in `src/` or `data/`, run `python tools/build.py`, then:
+
+```
+node tests/engine.test.js
+python tests/browser_smoke.py      # needs: pip install playwright
+```
+
+## Roadmap
+
+- Support multiple Aeldara regions, each with its own 2d6 table, zones, rosters and loot table.
+- Hex lookup: type a hex like K9 and pick up its danger, terrain and zone from the region map.
+- Stronger creatures in the faction rosters for higher-level parties.
