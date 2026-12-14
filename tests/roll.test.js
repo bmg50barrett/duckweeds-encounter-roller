@@ -5,7 +5,8 @@
 const assert = require("assert");
 const E = require("../dist/encounters.js");
 let bad = 0;
-const pins = require("./pinned-seeds.json");
+// pinned-table-seeds.json: codes with a dungeon table and creature-type filters, also rolled by the page
+const pins = [...require("./pinned-seeds.json"), ...require("./pinned-table-seeds.json")];
 for (const p of pins) {
   const r = E.roll(p.code);
   const got = r.check.hit
@@ -39,6 +40,23 @@ check("bad options say what is wrong", () => {
   assert.throws(() => E.roll({ zone: "moon" }), /zone/);
   assert.throws(() => E.roll({ ops: "x" }), /ops/);
   assert.throws(() => E.roll("nonsense"), /seed/);
+});
+check("every table rolls, and its name is in the code", () => {
+  for (const t of E.TABLE_KEYS) {
+    const r = E.roll({ area: "certain", table: t, seed: 5, levels: [5, 5, 5, 5] });
+    assert.strictEqual(r.settings.table, t);
+    assert.strictEqual(E.decodeSeed(r.code).s.t, t);
+    assert(r.type && r.type.name);
+    if (t !== "coville") assert.strictEqual(r.loot, null, "dungeon tables have no loot");
+  }
+});
+check("a creature-type filter keeps to those types", () => {
+  for (let s = 0; s < 150; s++) {
+    const r = E.roll({ area: "certain", types: ["undead", "ooze"], table: s % 2 ? "crypt" : "coville", seed: s, levels: [4, 4, 4, 4] });
+    if (r.encounter) for (const g of r.encounter.groups) assert(["undead", "ooze"].includes(g.monster.type), `${g.monster.name} is ${g.monster.type}`);
+  }
+  assert.throws(() => E.roll({ types: ["dinosaur"] }), /creature type/);
+  assert.throws(() => E.roll({ table: "moon" }), /table/);
 });
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));

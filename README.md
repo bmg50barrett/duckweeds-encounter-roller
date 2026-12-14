@@ -42,12 +42,21 @@ harder, `e` easier, `t` reroll the 2d6). It returns plain JSON: `code` (the seed
 page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, source and link, the XP window), `loot`,
 `spot` and a one-line `summary`. Seed codes from the page and from `roll` are interchangeable.
 
+**Tables and creature types.** `table` picks the 2d6 table: `coville` (the overland table, the default) or a dungeon
+table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Bandit hideout, using the zone's gang),
+`temple` (Fiendish temple), `lair` (Monster lair) or `vault` (Arcane vault). Dungeon tables have no loot result. `types`
+keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result
+that can give none of them is rolled again. Both are in the seed code, as two more parts at the end
+(`...<actions>.crypt.ooze+undead`), only when they are not the starting values, so older codes are unchanged. The page has
+them too: **Encounter table** under Enter a Hex, and **Creature types** below the log.
+
 From the command line:
 
 ```
 node tools/roll.js --levels 3,3,3,3 --difficulty moderate --area treacherous --zone dwarves
 node tools/roll.js --area certain --seed 12345 --json
 node tools/roll.js C1.3-3-3-3.4100..f.abc123.r
+node tools/roll.js --table crypt --types undead,ooze --area certain
 ```
 
 ## How encounters are built
@@ -84,7 +93,8 @@ tools/extract_catalog.py  Foundry export -> catalog
 tools/build.py            inlines engine + catalog into dist/index.html, and writes dist/encounters.js (headless)
 tools/roll.js             roll from the command line (uses dist/encounters.js)
 tests/engine.test.js      every type, zone, gang and difficulty across five party setups
-tests/roll.test.js        Encounters.roll replays 300 seed codes the page rolled (tests/pinned-seeds.json) the same way
+tests/roll.test.js        Encounters.roll replays 420 seed codes the page rolled (tests/pinned-seeds.json, and
+                          tests/pinned-table-seeds.json with dungeon tables and type filters) the same way
 tests/browser_smoke.py    seeds, Save Encounter state, Roll button stability
 ```
 

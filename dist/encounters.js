@@ -226,6 +226,162 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
         { requireLeader: true, text: "A Covenant wizard, rarely without hired protection." })] }
   };
 
+
+  // ---------- Dungeon tables ----------
+  // 2d6 tables for dungeons, used in place of the Coville overland table (TYPES) when a roll names one. A table maps each
+  // 2d6 result to a type like TYPES does. "gangs" types use the bandit gang (all four gangs unless the zone is bandits).
+  // Dungeon tables have no loot result: loot in a dungeon is the dungeon's business (or Loot-Generator's).
+  const row = (name, text, themes, extra) => Object.assign({ name, text, themes: () => themes }, extra || {});
+  const typeTheme = (roll, i) => TYPES[roll].themes()[i];
+  const DROW = ZONES.dwarves.themes[2], DUERGAR = ZONES.dwarves.themes[1];
+  const ALL_GANGS = Object.values(GANGS).flatMap(g => g.themes);
+  const SMALL_DEAD = N("Skeleton", "Zombie", "Warhorse Skeleton");
+  const CULTISTS = N("Cultist", "Cultist Fanatic");
+
+  const TABLES = {
+    coville: { name: "Coville overland", text: "The Coville Region travel table: factions, wildlife, loot and stranger things.", types: TYPES },
+    crypt: { name: "Crypt or tomb", text: "The restless dead, the things that feed on them, and the ones who raise them.", types: {
+      2: row("Dread master", "Something old and terrible rules this place.", [T("Dread master", "leader",
+        [F({ t: "undead", n: /vampire|mummy lord|death knight|skull lord|\blich\b|nightwalker|boneclaw|bodak|devourer|death tyrant/i, not: /spawn|familiar|mist|aspirant/i })],
+        [F({ t: "undead", n: /skeleton|zombie|ghoul|ghast|wight|specter|shadow/i })], { requireLeader: true, text: "An undead master and the dead that serve it." })]),
+      3: row("Cult of the dead", "Living worshippers tend the dead here.", [T("Cult of the dead", "leader",
+        [N("Death Cultist", "Cultist Fanatic", "Priest", "Deathlock Mastermind", "Deathlock")], [CULTISTS, SMALL_DEAD],
+        { text: "Death cultists and the corpses they have raised." })]),
+      4: row("Restless spirits", "The dead who never left.", [T("Restless spirits", "leader",
+        [F({ t: "undead", n: /ghost|banshee|wraith|allip|poltergeist|specter|revenant/i, not: /sword/i })],
+        [F({ t: "undead", n: /specter|shadow|poltergeist/i })], { text: "Spirits bound to the tomb, and the shadows that gather round them." })]),
+      5: row("Ghouls", "Something has been eating the dead.", [T("Ghoul pack", "pack", [F({ t: "undead", n: /ghast/i })],
+        [F({ t: "undead", n: /\bghoul\b|ghast/i, not: /lacedon|gravecaller/i })], { text: "Ghouls in the burial niches, hungry and patient." })]),
+      6: row("Shambling dead", "The tomb's occupants are up and about.", [T("Shambling dead", "leader",
+        [F({ t: "undead", n: /wight|ogre zombie|minotaur skeleton|flaming skeleton|beholder zombie/i, not: /deathlock/i })], [SMALL_DEAD],
+        { text: "A stronger corpse leading the lesser dead." })]),
+      7: row("Restless dead", "Skeletons and zombies, many of them.", [T("Restless dead", "pack", [N("Wight", "Ogre Zombie", "Minotaur Skeleton")], [SMALL_DEAD],
+        { text: "The dead rise from their slabs as the party passes." }),
+        T("Risen champions", "leader", [F({ t: "undead", n: /wight|revenant|wraith|flameskull|skeleton|zombie/i, not: /swarm|deathlock|beholder/i })],
+          [N("Skeleton", "Zombie", "Ogre Zombie", "Minotaur Skeleton", "Flaming Skeleton")],
+          { text: "Bigger dead leading the lesser, for a party that has outgrown plain skeletons." })]),
+      8: row("Tomb vermin", "The living things that thrive in the dark.", [T("Tomb vermin", "pack", [],
+        [F({ t: "beast", n: /\brat\b|\bbat\b|centipede|beetle|^spider$|giant spider|swarm of (rats|bats|insects)/i, not: /cranium/i })],
+        { text: "Rats, bats and crawling things, disturbed from their nests." })]),
+      9: row("Grave ooze", "Something slick and patient waits in the low places.", [T("Grave ooze", "solo", [],
+        [F({ t: "ooze", not: /oblex|blob|psychic|tracker/i })], { text: "An ooze that has lived on what the dead leave behind." })]),
+      10: row("Barrow wights", "Old warriors who will not lie down.", [T("Barrow wights", "leader",
+        [N("Wight", "Sword Wraith Commander", "Deathlock Wight")], [N("Zombie", "Skeleton", "Sword Wraith Warrior")],
+        { text: "A wight and the warriors buried with it." })]),
+      11: row("Mummy's tomb", "A sealed chamber, and what was sealed in it.", [T("Mummy's tomb", "leader",
+        [F({ n: /mummy/i })], [N("Mummy", "Skeleton", "Zombie", "Swarm of Insects")], { text: "A mummy, its servants and the curse that keeps them." })]),
+      12: row("Vampire's lair", "Something here drinks blood.", [T("Vampire's lair", "leader",
+        [F({ t: "undead", n: /vampire/i, not: /familiar|mist/i })], [N("Vampire Spawn", "Vampire Familiar", "Swarm of Bats", "Giant Bat", "Wolf")],
+        { text: "A vampire, its spawn and the creatures of the night that answer it." })])
+    } },
+    underdark: { name: "Underdark caverns", text: "The deep places: drow, duergar, kuo-toa, fungus and worse.", types: {
+      2: row("Mind flayers", "An illithid and its thralls.", [T("Mind flayer outpost", "leader", [N("Mind Flayer", "Mind Flayer Arcanist", "Ulitharid")],
+        [N("Intellect Devourer", "Grimlock", "Quaggoth")], { requireLeader: true, text: "A mind flayer and the thralls whose minds it holds." })]),
+      3: row("Drow", "A drow war party.", [DROW]),
+      4: row("Duergar", "Duergar slavers or raiders.", [DUERGAR]),
+      5: row("Kuo-toa", "Kuo-toa from a nearby shrine.", [T("Kuo-toa", "leader", [N("Kuo-toa Archpriest", "Kuo-toa Whip", "Kuo-toa Monitor")], [N("Kuo-toa")],
+        { text: "Kuo-toa led by one of their mad priests." })]),
+      6: row("Fungus", "A fungal grove.", [typeTheme(9, 0), typeTheme(9, 1)]),
+      7: row("Cave hunters", "The predators of the deep.", [typeTheme(9, 2), T("Grimlock hunters", "pack", [N("Quaggoth", "Hook Horror")], [N("Grimlock")],
+        { text: "Blind grimlocks hunting by sound and smell." })]),
+      8: row("Cave vermin", "Small things in great numbers.", [T("Cave vermin", "pack", [],
+        [F({ t: ["beast", "monstrosity"], h: ["underdark"], n: /rat|\bbat\b|spider|centipede|beetle|lizard|stirge|steeder|toad|darkmantle|piercer|grick/i, not: /cranium|phase|ancient/i })],
+        { text: "The crawling, flapping life of the caves." })]),
+      9: row("Ooze", "Something oozing through the cracks.", [T("Ooze", "solo", [], [F({ t: "ooze", h: ["underdark"], not: /oblex|blob/i })], { text: "An ooze in a low passage." })]),
+      10: row("Aberrations", "Things that should not be.", [T("Aberrant things", "leader",
+        [F({ t: "aberration", h: ["underdark"], not: /mind flayer|ulitharid|elder brain|neothelid|alhoon|aboleth|beholder|death tyrant/i })],
+        [F({ t: "aberration", h: ["underdark"], not: /mind flayer|ulitharid|elder brain|neothelid|alhoon|aboleth|beholder|death tyrant/i })],
+        { text: "Aberrations drawn to something in the stone." })]),
+      11: row("Goblinoid warren", "Goblins who fled underground.", [T("Goblinoid warren", "leader", [N("Goblin Boss", "Bugbear Stalker", "Hobgoblin Captain", "Goblin Hexer")],
+        [N("Goblin Warrior", "Bugbear Warrior", "Goblin Minion", "Hobgoblin Warrior")], { text: "A warren of goblins under a boss who rules by fear." })]),
+      12: row("Deep terror", "Something enormous moves in the dark.", [T("Deep terror", "solo", [],
+        [F({ t: ["monstrosity", "aberration", "dragon"], h: ["underdark"], n: /purple worm|umber hulk|behir|roper|beholder|death kiss|froghemoth|shadow dragon|spectator|gauth|otyugh|carrion crawler|hook horror|grell|cloaker/i })],
+        { text: "One of the great hunters of the deep." })])
+    } },
+    hideout: { name: "Bandit hideout", text: "A gang's hideout: the gang (the zone's gang, or any), its guards and what it keeps.", types: {
+      2: row("The boss", "The gang's leader, with bodyguards.", [T("The boss", "leader", [N("Bandit Captain", "Tough Boss", "Assassin", "Bandit Deceiver", "Warrior Veteran")],
+        [N("Tough", "Bandit")], { requireLeader: true, text: "The boss and the toughs who keep the boss alive." })]),
+      3: row("Hired spellcaster", "Someone the gang pays to do what swords can't.", [T("Hired spellcaster", "leader", [N("Mage", "Priest", "Cultist Fanatic", "Mage Apprentice")],
+        [N("Tough", "Bandit", "Spy")], { requireLeader: true, text: "A caster for hire, and the gang members watching them." })]),
+      4: row("Guard dogs", "The gang's dogs, and their handler.", [T("Guard dogs", "pack", [N("Bandit", "Scout")], [N("Mastiff", "Wolf")],
+        { text: "Dogs kept hungry so they guard well." })]),
+      5: row("Sentries", "Lookouts on watch.", [T("Sentries", "pack", [N("Bandit Captain", "Warrior Veteran")], [N("Bandit", "Scout")],
+        { text: "Sentries, who will shout before they fight." })]),
+      6: row("The gang", "Gang members at their business.", ALL_GANGS, { gangs: true }),
+      7: row("The gang", "Gang members at their business.", ALL_GANGS, { gangs: true }),
+      8: row("The gang", "Gang members at their business.", ALL_GANGS, { gangs: true }),
+      9: row("Off duty", "Gang members at ease: dice, drink, sleep.", [T("Off duty", "pack", [N("Tough")], [N("Bandit", "Tough")],
+        { text: "Caught off guard, mostly: half of them are not wearing armor." })]),
+      10: row("Hired muscle", "Big help the gang has brought in.", [T("Hired muscle", "leader", [N("Berserker", "Ogre", "Warrior Veteran", "Gladiator")],
+        [N("Tough", "Bandit")], { text: "Someone very large, paid to stand at a door." })]),
+      11: row("The gang", "Gang members at their business.", ALL_GANGS, { gangs: true }),
+      12: row("Something they keep caged", "The gang keeps a monster.", [T("Caged beast", "solo", [],
+        [F({ t: ["monstrosity", "beast"], n: /owlbear|brown bear|basilisk|manticore|dire wolf|ankheg|displacer|giant boar|polar bear|cockatrice/i })],
+        { text: "A beast the gang keeps for fights, or for getting rid of people." })])
+    } },
+    temple: { name: "Fiendish temple", text: "A temple to dark powers: cultists and the fiends they serve.", types: {
+      2: row("High priest", "The temple's master.", [T("High priest", "leader", [N("Warlock of the Fiend", "Death Cultist", "Priest", "Cultist Fanatic")], [CULTISTS],
+        { requireLeader: true, text: "The temple's high priest and the faithful." })]),
+      3: row("Cultists", "Worshippers at their rites.", [T("Cultists", "leader", [N("Cultist Fanatic", "Priest")], [N("Cultist")], { text: "Cultists in the middle of something unholy." })]),
+      4: row("Cultists", "Worshippers at their rites.", [T("Cultists", "leader", [N("Cultist Fanatic", "Priest")], [N("Cultist")], { text: "Cultists in the middle of something unholy." })]),
+      5: row("Devils", "Devils, here on business.", [typeTheme(11, 1)]),
+      6: row("Summoned", "A fiend the cult has called, and its summoners.", [T("Summoned", "leader", [F({ t: "fiend", not: /swarm/i })], [CULTISTS],
+        { requireLeader: true, text: "A fiend newly summoned, its summoners still in the circle." })]),
+      7: row("Demons", "Demons, loose in the temple.", [typeTheme(11, 0)]),
+      8: row("Hell hounds", "Fiendish hounds guard the halls.", [T("Hell hounds", "pack", [N("Cultist Fanatic")], [F({ n: /hell hound/i })],
+        { text: "Hounds of fire, and their keeper." })]),
+      9: row("Temple guardians", "Things built or bound to guard the shrine.", [ZONES.covenant.themes[1], T("Gargoyles", "pack", [], [N("Gargoyle")],
+        { text: "Gargoyles that are not statues." })]),
+      10: row("Yugoloths", "Fiendish mercenaries.", [typeTheme(11, 2)]),
+      11: row("Lesser fiends", "Imps, quasits and lesser filth.", [T("Lesser fiends", "pack", [], [F({ t: "fiend", n: /\bimp\b|quasit|lemure|manes|dretch|spined devil|nupperibo/i })],
+        { text: "The small fiends that gather wherever big ones are worshipped." })]),
+      12: row("Bound horror", "Something summoned too well.", [T("Bound horror", "solo", [], [F({ t: "fiend", not: /swarm/i })],
+        { text: "A great fiend, bound here. The binding may not hold." })])
+    } },
+    lair: { name: "Monster lair", text: "A lair: beasts, monstrosities, giants, goblins and kobolds.", types: {
+      2: row("Dragon", "A dragon has made this place its lair.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })],
+        { text: "A dragon, at home." })]),
+      3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", n: /ogre|troll/i, not: /limb/i })],
+        { text: "Giants with their ogre and troll hangers-on." })]),
+      4: row("Trolls and ogres", "Big, hungry and stupid.", [T("Trolls and ogres", "leader", [F({ t: "giant", n: /troll|ogre/i, not: /limb/i })],
+        [N("Ogre", "Goblin Warrior", "Bugbear Warrior")], { text: "An ogre or troll and the goblins it bullies." })]),
+      5: row("Beast den", "A den of animals.", [T("Beast den", "pack", [], [F({ t: "beast", h: LAND, not: /swarm/i })], { text: "Animals defending their den." })]),
+      6: row("Kobold warren", "Kobolds and their traps.", [T("Kobold warren", "leader", [N("Kobold Dragonshield", "Kobold Scale Sorcerer", "Kobold Inventor", "Guard Drake")],
+        [N("Kobold Warrior", "Winged Kobold")], { text: "Kobolds, many of them, and whatever they worship." })]),
+      7: row("Monstrosity", "A monster's lair.", [T("Lone monster", "solo", [], [F({ t: "monstrosity", h: LAND })], { text: "A monster in its lair, with the bones of its meals." }),
+        T("Monster and young", "pack", [F({ t: "monstrosity", h: LAND })], [F({ t: "monstrosity", h: LAND })], { text: "A monster and its brood." })]),
+      8: row("Goblin squatters", "Goblins have moved in.", [T("Goblin squatters", "leader", [N("Goblin Boss", "Bugbear Stalker", "Goblin Hexer")],
+        [N("Goblin Warrior", "Bugbear Warrior", "Goblin Minion")], { text: "Goblins who moved into somebody else's ruin." })]),
+      9: row("Vermin", "Swarms and crawlers.", [T("Vermin", "pack", [], [F({ t: "beast", n: /swarm|giant rat|giant centipede|giant spider|stirge/i, not: /cranium|quipper/i })],
+        { text: "The place crawls." })]),
+      10: row("Lycanthropes", "Shapechangers, hiding in plain sight.", [T("Lycanthropes", "leader", [F({ n: /^were/i })], [N("Wolf", "Rat", "Giant Rat", "Boar", "Panther")],
+        { text: "A lycanthrope and the animals that run with it." })]),
+      11: row("Hag", "A hag's lair.", [T("Hag", "solo", [], [F({ n: /hag$/i, not: /sea|arch|annis|bheur/i })], { text: "A hag, and a bargain she wants to make." })]),
+      12: row("Apex predator", "The thing everything else here is afraid of.", [T("Apex predator", "solo", [],
+        [F({ t: ["monstrosity", "dragon"], n: /purple worm|behir|roc|remorhaz|chimera|manticore|wyvern|bulette|hydra|owlbear|gorgon/i })],
+        { text: "The biggest thing in the lair." })])
+    } },
+    vault: { name: "Arcane vault", text: "A wizard's vault: guardians, constructs, elementals and the Covenant.", types: {
+      2: row("The vault's master", "Whoever built this place is still here.", [T("The vault's master", "leader", [N("Archmage", "Mage")],
+        [N("Animated Armor", "Homunculus", "Mage Apprentice", "Shield Guardian")], { requireLeader: true, text: "A mage, at home and not pleased." })]),
+      3: row("Covenant agents", "The Covenant got here first.", [COVENANT[0]]),
+      4: row("Golem", "A golem, still following its orders.", [T("Golem", "solo", [], [F({ t: "construct", n: /golem|shield guardian|helmed horror/i })], { text: "A golem that has waited a long time." })]),
+      5: row("Arcane wards", "Animated guardians.", [COVENANT[1]]),
+      6: row("Animated objects", "The furniture fights back.", [T("Animated objects", "pack", [], [F({ t: "construct", n: /animated/i })], { text: "Brooms, swords, rugs and armor, all moving." })]),
+      7: row("Elemental breach", "A summoning gone wrong.", [typeTheme(10, 0)]),
+      8: row("Mimics", "Not everything here is a chest.", [T("Mimics", "pack", [], [F({ n: /mimic/i })], { text: "Mimics, waiting to be opened." })]),
+      9: row("Aberrant rift", "An experiment that opened onto somewhere else.", [typeTheme(10, 1)]),
+      10: row("Clockwork", "Clockwork servants.", [T("Clockwork", "leader", [F({ t: "construct", n: /clockwork|modron/i })], [F({ t: "construct", n: /clockwork|modron/i })],
+        { text: "Clockwork servants still keeping the vault." })]),
+      11: row("Fey crossing", "A door to the Feywild.", [typeTheme(10, 2)]),
+      12: row("Bound guardian", "Something powerful bound to guard the vault.", [T("Bound guardian", "solo", [],
+        [F({ t: ["elemental", "celestial", "construct"], n: /invisible stalker|gargoyle|xorn|galeb|naga|sacred statue|shield guardian|clay golem|stone golem|iron golem|efreeti|djinni|dao|marid/i })],
+        { text: "A guardian bound here by old magic." })])
+    } }
+  };
+  const TABLE_KEYS = Object.keys(TABLES);
+  const CREATURE_TYPES = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
+
   // ---------- Dice tables ----------
   // Area danger: the 1d6 encounter check succeeds on min or higher. "Certain" is for a planned encounter (a dungeon room, say).
   const AREAS = {
@@ -281,8 +437,9 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     return { budgets: b, target: b[tierIdx], floor: tierIdx === 0 ? 1 : b[tierIdx - 1] + 1, ceil: Math.floor(b[tierIdx] * (1 + GRACE)) };
   }
 
-  function themesFor(typeRoll, zoneKey, gangKey) {
-    const t = TYPES[typeRoll];
+  function themesFor(typeRoll, zoneKey, gangKey, tableKey) {
+    const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
+    if (t.gangs) return zoneKey === "bandits" ? { themes: GANGS[gangKey].themes, label: "The gang: " + GANGS[gangKey].name } : { themes: t.themes(), label: null };
     if (t.noCombat) return { themes: [], label: null };
     if (!t.zoned) return { themes: t.themes(), label: null };
     const z = ZONES[zoneKey];
@@ -351,17 +508,27 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     return -Math.abs(w.target - res.total) - res.group.length * w.target * 0.01 - crowd;
   }
 
-  function prepare(theme) {
-    return Object.assign({}, theme, { leaderList: resolve(theme.leaders), coreList: resolve(theme.core) });
+  // With a creature-type filter (a list of types), only creatures of those types are used.
+  function prepare(theme, types) {
+    const keep = types && types.length ? list => list.filter(m => types.includes(m.type)) : list => list;
+    return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders)), coreList: keep(resolve(theme.core)) });
+  }
+  // Can a 2d6 result on this table give anything with this filter? (No combat, such as loot, always can.)
+  function viable(typeRoll, zoneKey, gangKey, tableKey, types) {
+    const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
+    if (t.noCombat) return true;
+    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types); return p.leaderList.length || p.coreList.length; });
   }
 
-  function build(typeRoll, zoneKey, gangKey, levels, tierIdx, rnd) {
+  // opts: table (a TABLES key; default the Coville overland table), types (creature types to keep; default all).
+  function build(typeRoll, zoneKey, gangKey, levels, tierIdx, rnd, opts) {
     rnd = rnd || Math.random;
+    const o = opts || {};
     const w = windowFor(levels, tierIdx);
-    const { themes, label } = themesFor(typeRoll, zoneKey, gangKey);
+    const { themes, label } = themesFor(typeRoll, zoneKey, gangKey, o.table);
     if (!themes.length) return { ok: false, noCombat: true, w, label };
     let best = null, bestScore = -Infinity, bestTheme = null;
-    for (const theme of shuffle(themes, rnd).map(prepare)) {
+    for (const theme of shuffle(themes, rnd).map(th => prepare(th, o.types))) {
       if (!theme.coreList.length && !theme.leaderList.length) continue;
       // Keep every attempt, then pick at random among the ones close to the best, for variety.
       const tries = [];
@@ -404,14 +571,24 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   const ZONE_KEYS = Object.keys(ZONES);
   const GANG_KEYS = Object.keys(GANGS);
   const BOOK_KEYS = BOOKS.map(b => b[0]);
+  // Two more parts only when they are not the starting values, so older codes are unchanged:
+  //   .<table>.<types>   a TABLES key (blank for Coville overland), and creature types joined by "+" (blank for all)
   function encodeSeed(s, seed, ops) {
     let mask = 0n; s.b.forEach(k => { const i = BOOK_KEYS.indexOf(k); if (i >= 0) mask |= 1n << BigInt(i); });
-    return ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
-      s.x.replace(/[^A-Z0-9]/g, ""), mask.toString(36), seed.toString(36), ops.join("")].join(".");
+    const parts = ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
+      s.x.replace(/[^A-Z0-9]/g, ""), mask.toString(36), seed.toString(36), ops.join("")];
+    const table = s.t && s.t !== "coville" ? s.t : "", types = (s.y || []).join("+");
+    if (table || types) parts.push(table);
+    if (types) parts.push(types);
+    return parts.join(".");
   }
   function decodeSeed(str) {
     const parts = String(str).trim().split(".");
-    if (parts.length !== 7 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
+    if (parts.length < 7 || parts.length > 9 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
+    const t = parts[7] || "coville";
+    if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
+    const y = parts[8] ? parts[8].split("+") : [];
+    if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
     const o = parts[2];
@@ -422,7 +599,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const seed = parseInt(parts[5], 36);
     if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
     if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b }, seed, ops: [...parts[6]] };
+    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y }, seed, ops: [...parts[6]] };
   }
 
   // ---------- Headless roll ----------
@@ -437,7 +614,9 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   // (ZONE_KEYS; default neutral), gang (GANG_KEYS, for the bandits zone; default kingless), hex (up to 4 letters and
   // digits), books (BOOKS keys the filters draw from; default the ones switched on), seed (0 to 4294967295, or any text,
   // which is hashed; default random), ops (the page's buttons, replayed in order: r rebuild group, h harder, e easier,
-  // t reroll the 2d6). Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
+  // t reroll the 2d6), table (a TABLES key: coville, the default, or a dungeon table such as crypt or underdark) and
+  // types (creature types to keep, such as ["undead", "ooze"]; with a filter, a 2d6 result that can give nothing of those
+  // types is rolled again). Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
   const AREA_NAMES = { wilderness: "6", dangerous: "5", treacherous: "4", certain: "1", always: "1" };
   function settingsFrom(o) {
     const l = (o.levels || [3, 3, 3, 3]).map(Number);
@@ -452,7 +631,12 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     if (!ZONES[z]) throw new Error(`Unknown zone "${z}". Use one of: ${ZONE_KEYS.join(", ")}.`);
     if (!GANGS[g]) throw new Error(`Unknown gang "${g}". Use one of: ${GANG_KEYS.join(", ")}.`);
     const b = o.books ? o.books.filter(k => BOOK_KEYS.includes(k)) : getBooks();
-    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b };
+    const t = o.table || "coville";
+    if (!TABLES[t]) throw new Error(`Unknown table "${t}". Use one of: ${TABLE_KEYS.join(", ")}.`);
+    const y = o.types ? [...new Set(o.types.map(k => String(k).toLowerCase()))].sort() : [];
+    const bad = y.filter(k => !CREATURE_TYPES.includes(k));
+    if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
+    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y };
   }
 
   function roll(opts) {
@@ -476,38 +660,50 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const area = AREAS[s.a];
     const check = d(6);
     const cur = { check, hit: check >= area.min, tierIdx: s.d };
+    const types = tableTypes(s.t);
+    const opts = { table: s.t, types: s.y };
     const rollType = () => {
-      cur.typeRoll = d(6) + d(6);
-      const type = TYPES[cur.typeRoll];
+      cur.typeRoll = roll2d6(d, s);
+      const type = types[cur.typeRoll];
       cur.res = null; cur.loot = null; cur.spot = null;
-      if (!type.noCombat) cur.res = build(cur.typeRoll, s.z, s.g, s.l, cur.tierIdx, rnd);
+      if (!type.noCombat) cur.res = build(cur.typeRoll, s.z, s.g, s.l, cur.tierIdx, rnd, opts);
       else { const lr = d(6) + d(6); cur.loot = Object.assign({ roll: lr }, LOOT[lr]); }
       if (!type.noCombat) { const r3 = d(4); cur.spot = Object.assign({ roll: r3 }, SPOT.find(x => r3 >= x.range[0] && r3 <= x.range[1])); }
     };
     if (cur.hit) rollType();
     for (const op of ops) {
       if (!cur.hit) continue;
-      const combat = !TYPES[cur.typeRoll].noCombat;
-      if (op === "r" && combat) cur.res = build(cur.typeRoll, s.z, s.g, s.l, cur.tierIdx, rnd);
+      const combat = !types[cur.typeRoll].noCombat;
+      if (op === "r" && combat) cur.res = build(cur.typeRoll, s.z, s.g, s.l, cur.tierIdx, rnd, opts);
       if ((op === "h" || op === "e") && combat) {
         const t = cur.tierIdx + (op === "h" ? 1 : -1);
-        if (t >= 0 && t <= 2) { cur.tierIdx = t; cur.res = build(cur.typeRoll, s.z, s.g, s.l, t, rnd); }
+        if (t >= 0 && t <= 2) { cur.tierIdx = t; cur.res = build(cur.typeRoll, s.z, s.g, s.l, t, rnd, opts); }
       }
       if (op === "t") { cur.tierIdx = s.d; rollType(); }
     }
     return resultJSON(s, seed, ops, area, cur);
   }
 
+  const tableTypes = key => (TABLES[key] || TABLES.coville).types;
+  // The 2d6 of step 2, with the dice function d. With a creature-type filter, a result that can give nothing of those types
+  // is rolled again (up to 40 times), so the encounter keeps to the filter.
+  function roll2d6(d, s) {
+    let r = d(6) + d(6), guard = 0;
+    if (s.y && s.y.length) while (!viable(r, s.z, s.g, s.t, s.y) && ++guard < 40) r = d(6) + d(6);
+    return r;
+  }
+
   const monsterJSON = m => ({ name: m.name, cr: m.cr, xp: m.xp, type: m.type, subtype: m.sub, source: m.src, url: m.url, vault: !!m.vault });
   function resultJSON(s, seed, ops, area, cur) {
     const out = {
       code: encodeSeed(s, seed, ops), seed,
-      settings: { levels: s.l.slice(), area: area.name, difficulty: TIERS[s.d], zone: s.z, gang: s.z === "bandits" ? s.g : null, hex: s.x, books: s.b.slice() },
+      settings: { levels: s.l.slice(), area: area.name, difficulty: TIERS[s.d], zone: s.z, gang: s.z === "bandits" ? s.g : null, hex: s.x, books: s.b.slice(),
+        table: s.t || "coville", types: (s.y || []).slice() },
       check: { roll: cur.check, hit: cur.hit, needs: area.min },
       type: null, encounter: null, loot: null, spot: null, summary: "No encounter"
     };
     if (!cur.hit) return out;
-    const type = TYPES[cur.typeRoll];
+    const type = tableTypes(s.t)[cur.typeRoll];
     out.type = { roll: cur.typeRoll, name: type.name, text: type.text };
     if (cur.loot) { const L = cur.loot; out.loot = { roll: L.roll, name: L.name, text: L.text, use: L.use }; out.summary = `Loot: ${L.name}`; }
     if (cur.res) {
@@ -530,7 +726,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, tableTypes, roll2d6, viable };
 })(typeof window !== "undefined" ? window : globalThis);
 
 if (prev === undefined) delete g.CATALOG; else g.CATALOG = prev;

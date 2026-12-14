@@ -158,7 +158,7 @@
   .src-grid input:focus { outline: none; }
   .src-grid input:focus-visible { outline: 1px solid var(--gold-dim); outline-offset: 2px; }
   .src-grid .cnt { color: var(--muted); font-size: .8rem; margin-left: auto; }
-  #srcCount { color: var(--gold-dim); font-size: .82rem; margin-left: 6px; }
+  #srcCount, #typeCount { color: var(--gold-dim); font-size: .82rem; margin-left: 6px; }
   .ref .themes { color: var(--muted); font-size: .85rem; }
 
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
@@ -241,6 +241,10 @@
           <option value="brackenlow">The Brackenlow Gang</option>
         </select>
       </div>
+      <div>
+        <label for="table">Encounter table</label>
+        <select id="table"></select>
+      </div>
       <div id="hexWrap">
         <label for="hex">Hex (optional)</label>
         <input type="text" id="hex" placeholder="e.g. AA24" maxlength="4" autocomplete="off">
@@ -274,6 +278,17 @@
 
   <div class="card">
     <details>
+      <summary>Creature types <span id="typeCount"></span></summary>
+      <div class="sources">
+        <p class="src-help">Tick types to keep encounters to them (none ticked means every type). A 2d6 result that can't give
+          any of these types is rolled again. Named rosters are filtered too: hobgoblins and goblins are fey.</p>
+        <div class="src-grid" id="types"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <details>
       <summary>Sources for the creature filters <span id="srcCount"></span></summary>
       <div class="sources">
         <p class="src-help">Themes like Fiend, Magical and Underdark hunters pick from every matching creature in these books.
@@ -296,7 +311,7 @@
           <tr><td class="num">6</td><td>Encounter in Treacherous, Dangerous, or Wilderness areas</td></tr>
         </tbody>
       </table>
-      <table class="ref" id="refTypes"><thead><tr><th>2d6</th><th>Random Encounter (Coville Region)</th></tr></thead><tbody></tbody></table>
+      <table class="ref" id="refTypes"><thead><tr><th>2d6</th><th id="refTypesHead">Random Encounter (Coville Region)</th></tr></thead><tbody></tbody></table>
       <table class="ref" id="refLoot"><thead><tr><th>2d6</th><th>Coville Loot Table (on a 7)</th></tr></thead><tbody></tbody></table>
       <table class="ref" id="refSpot"><thead><tr><th>1d4</th><th>Who Spots Who?</th></tr></thead><tbody></tbody></table>
     </details>
@@ -355,7 +370,20 @@
   $("addPc").addEventListener("click", () => { levels.push(levels[levels.length - 1] || 1); store.set("levels", levels); renderParty(); });
 
   // ---------- Settings ----------
-  for (const id of ["area", "difficulty", "zone", "gang"]) {
+  // Encounter table: the Coville overland table, or one of the dungeon tables. Creature types: a filter (none = every type).
+  $("table").innerHTML = E.TABLE_KEYS.map(k => `<option value="${k}">${esc(E.TABLES[k].name)}</option>`).join("");
+  $("table").addEventListener("change", () => fillRefs());
+  let types = store.get("types", []).filter(k => E.CREATURE_TYPES.includes(k));
+  function renderTypes() {
+    $("types").innerHTML = E.CREATURE_TYPES.map(k => `<label><input type="checkbox" data-type="${k}" ${types.includes(k) ? "checked" : ""}> ${k[0].toUpperCase() + k.slice(1)}</label>`).join("");
+    $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
+  }
+  $("types").addEventListener("change", () => {
+    types = [...$("types").querySelectorAll("input:checked")].map(i => i.dataset.type);
+    store.set("types", types); $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
+  });
+  renderTypes();
+  for (const id of ["area", "difficulty", "zone", "gang", "table"]) {
     const saved = store.get(id, null); if (saved != null) $(id).value = saved;
     $(id).addEventListener("change", () => { store.set(id, $(id).value); updateHint(); });
   }
@@ -422,7 +450,7 @@
 
   function buildEncounter(typeRoll, tierIdx) {
     const s = session.snap;
-    const res = E.build(typeRoll, s.z, s.g, s.l, tierIdx, rng);
+    const res = E.build(typeRoll, s.z, s.g, s.l, tierIdx, rng, { table: s.t, types: s.y });
     res.tierIdx = tierIdx;
     return res;
   }
@@ -435,7 +463,7 @@
 
   let session = null; // { seed, snap, ops } for the roll on screen
   function snapshot() {
-    return { l: levels.slice(), a: $("area").value, d: +$("difficulty").value, z: $("zone").value, g: $("gang").value,
+    return { l: levels.slice(), a: $("area").value, d: +$("difficulty").value, z: $("zone").value, g: $("gang").value, t: $("table").value, y: types.slice(),
       x: $("hex").value.trim().toUpperCase(), b: E.getBooks() };
   }
   function roll(seed) {
@@ -466,8 +494,8 @@
   // Rolls 2d6, builds the group, rolls spotting. Used on first roll and on "Reroll the 2d6".
   function rollType(first) {
     const c = current, e = c.entry;
-    const r2 = d(6) + d(6);
-    const type = E.TYPES[r2];
+    const r2 = E.roll2d6(d, session.snap); // (rolled again while it can't give the creature types asked for)
+    const type = E.tableTypes(session.snap.t)[r2];
     e.typeRoll = r2; e.type = type.name;
     let html = stepHTML("Step 2: What is it?", r2, "2d6", esc(type.name), `<div class="step-text">${esc(type.text)}</div>`);
     let res = null;
@@ -572,10 +600,13 @@
   function fillRefs() {
     const themeNames = t => {
       if (t.noCombat) return "";
+      if (t.gangs) return "The bandit gang of the zone (any gang outside a bandit zone).";
       if (t.zoned) return "Depends on the faction zone: Hobgoblins in neutral or hobgoblin land; otherwise the bandit gang, Coville, the Erzmark (or Duergar, Drow, ankhegs), or the Covenant.";
       return "Themes: " + t.themes().map(x => x.name).join(", ");
     };
-    $("refTypes").querySelector("tbody").innerHTML = Object.entries(E.TYPES)
+    const tbl = E.TABLES[$("table").value] || E.TABLES.coville;
+    $("refTypesHead").textContent = tbl === E.TABLES.coville ? "Random Encounter (Coville Region)" : `Random Encounter (${tbl.name})`;
+    $("refTypes").querySelector("tbody").innerHTML = Object.entries(tbl.types)
       .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(themeNames(t))}</div></td></tr>`).join("");
     $("refLoot").querySelector("tbody").innerHTML = Object.entries(LOOT)
       .map(([k, l]) => `<tr><td class="num">${k}</td><td><b>${esc(l.name)}</b><br>${esc(l.text)}<div class="themes">${esc(l.use)}</div></td></tr>`).join("");
@@ -603,6 +634,8 @@
     levels = s.l.slice(); store.set("levels", levels); renderParty();
     for (const [id, v] of [["area", s.a], ["difficulty", String(s.d)], ["zone", s.z], ["gang", s.g]]) { $(id).value = v; store.set(id, v); }
     $("hex").value = s.x;
+    $("table").value = s.t || "coville"; store.set("table", $("table").value);
+    types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
     E.setBooks(s.b); store.set("books", s.b); renderBooks();
     updateHint();
   }
@@ -635,7 +668,7 @@
 
   // ---------- Save Encounter (Obsidian markdown) ----------
   const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin territory", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves (Erzmark)", covenant: "Covenant" };
-  const savable = () => !!(current && (current.res ? current.res.ok : E.TYPES[current.entry.typeRoll].noCombat));
+  const savable = () => !!(current && (current.res ? current.res.ok : E.tableTypes(session.snap.t)[current.entry.typeRoll].noCombat));
   function updateSaveBtn() {
     const ok = savable();
     $("saveEnc").disabled = !ok;
@@ -669,7 +702,7 @@
 
   function encounterMarkdown() {
     const s = session.snap, e = current.entry, res = current.res;
-    const type = E.TYPES[e.typeRoll];
+    const type = E.tableTypes(s.t)[e.typeRoll];
     const area = AREAS[s.a].name;
     const where = s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area of the Coville region`;
     const faction = res && res.label ? res.label.replace(/^Secondary faction: /, "") : "";
