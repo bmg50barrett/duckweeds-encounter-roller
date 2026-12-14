@@ -65,20 +65,36 @@
       if (part.names) {
         for (const n of part.names) { const m = byName.get(n.toLowerCase()); if (m) out.set(m.name, m); else missing.add(n); }
       } else {
-        const f = part.filter;
-        for (const m of catalog) {
-          if (m.legacy || /variant/i.test(m.name) || UNIQUES.test(m.name) || !enabledBooks.has(m.book)) continue;
-          if (f.t && !(Array.isArray(f.t) ? f.t.includes(m.type) : m.type === f.t)) continue;
-          if (f.st && !f.st.test(m.sub)) continue;
-          if (f.n && !f.n.test(m.name)) continue;
-          if (f.not && f.not.test(m.name)) continue;
-          if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
-          if (env && !(m.hab.includes(env) || m.hab.includes("any"))) continue;
-          out.set(m.name, m);
-        }
+        for (const m of filtered(part.filter, env)) out.set(m.name, m);
       }
     }
     return [...out.values()];
+  }
+  // A filter's creatures, kept for each set of books and environment: every 2d6 reroll and every room asks again, and
+  // going through the whole catalog each time made a creature-type filter slow. Same creatures, same order, as before.
+  let pool = null; // the catalog without legacy, variant and unique creatures (these never come out of a filter)
+  const filterCache = new WeakMap();
+  function filtered(f, env) {
+    if (!pool) pool = catalog.filter(m => !(m.legacy || /variant/i.test(m.name) || UNIQUES.test(m.name)));
+    const key = [...enabledBooks].sort().join(",") + "|" + (env || "");
+    let byKey = filterCache.get(f);
+    if (!byKey) filterCache.set(f, byKey = new Map());
+    let list = byKey.get(key);
+    if (!list) {
+      list = [];
+      for (const m of pool) {
+        if (!enabledBooks.has(m.book)) continue;
+        if (f.t && !(Array.isArray(f.t) ? f.t.includes(m.type) : m.type === f.t)) continue;
+        if (f.st && !f.st.test(m.sub)) continue;
+        if (f.n && !f.n.test(m.name)) continue;
+        if (f.not && f.not.test(m.name)) continue;
+        if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
+        if (env && !(m.hab.includes(env) || m.hab.includes("any"))) continue;
+        list.push(m);
+      }
+      byKey.set(key, list);
+    }
+    return list;
   }
 
   const LAND = ["forest", "grassland", "hill", "mountain", "swamp", "any"];
@@ -221,6 +237,8 @@
         [N("Cultist", "Spy", "Tough", "Apprentice Wizard")],
         { requireLeader: true, text: "A Covenant wizard, rarely without hired protection." })] }
   };
+  // Each type's themes are made once, so the filters in them are the same objects every roll (and their creatures are kept).
+  for (const t of Object.values(TYPES)) { const make = t.themes; let made = null; t.themes = () => made || (made = make()); }
 
 
   // ---------- Dungeon tables ----------
