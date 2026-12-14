@@ -26,7 +26,7 @@ Settings and the travel log are kept in the browser's local storage.
 
 The roller also works without the page, for other tools such as Dungeon-Maker. `python tools/build.py` writes
 `dist/encounters.js`, the engine and catalog with no page, which loads in a browser (`<script src="encounters.js">`, then
-`window.Encounters`) or in Node (`require("./dist/encounters.js")`). It holds the catalog, so it is as private as this repo.
+`window.Encounters`) or in Node (`require("./dist/encounters.js")`). It holds the catalog.
 
 One call makes a whole roll, with the same dice in the same order as the page:
 
@@ -81,8 +81,8 @@ python tools/build.py
 
 Keep raw exports out of the repo. `data/raw/` and `fvtt-*.json` are ignored.
 
-The catalog is drawn from books I own. The repo is private, but the roller is published on GitHub Pages (which is public)
-so Dungeon-Maker can load it: https://bmg50barrett.github.io/duckweeds-encounter-roller/ opens the page (the root
+The catalog is drawn from books I own. The repo is public and the roller is published on GitHub Pages so Dungeon-Maker can
+load it: https://bmg50barrett.github.io/duckweeds-encounter-roller/ opens the page (the root
 `index.html` forwards to `dist/index.html`), and `.../dist/encounters.js` is the headless build. To publish, Settings,
 Pages, Deploy from a branch, `main`, `/ (root)`. Pages serves whatever is committed in `dist/`, so run `python tools/build.py`
 and commit before pushing.

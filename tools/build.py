@@ -1,6 +1,6 @@
 """Build dist/index.html: one self-contained page with the engine and monster catalog inlined.
 Also builds dist/encounters.js: the engine and catalog with no page, for other tools (Dungeon-Maker, the
-command line, Node). It is as private as the catalog: keep it out of public repos.
+command line, Node). Published on GitHub Pages with the page.
 
 Usage: python tools/build.py
 """
@@ -24,7 +24,7 @@ lib.write_text(
     "/* Duckweed's Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.\n"
     " * Browser: <script src=\"encounters.js\"></script>, then window.Encounters.roll({...}).\n"
     " * Node: const E = require(\"./encounters.js\"); E.roll({...}). See README, Headless use.\n"
-    " * Holds the private catalog: keep this file out of public repos. */\n"
+    " * Served from https://bmg50barrett.github.io/duckweeds-encounter-roller/dist/encounters.js */\n"
     "(function (g) {\n"
     "var prev = g.CATALOG;\n"
     "g.CATALOG = " + catalog.strip() + ";\n"
