@@ -552,6 +552,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const DROW = ZONES.dwarves.themes[2], DUERGAR = ZONES.dwarves.themes[1];
   const ALL_GANGS = Object.values(GANGS).flatMap(g => g.themes);
   const SMALL_DEAD = N("Skeleton", "Zombie", "Warhorse Skeleton");
+  const MID_DEAD = N("Ghoul", "Ghast", "Specter", "Shadow", "Ogre Zombie", "Minotaur Skeleton", "Flaming Skeleton", "Wight");
   const CULTISTS = N("Cultist", "Cultist Fanatic");
 
   const TABLES = {
@@ -561,7 +562,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         [F({ t: "undead", n: /vampire|mummy lord|death knight|skull lord|\blich\b|nightwalker|boneclaw|bodak|devourer|death tyrant/i, not: /spawn|familiar|mist|aspirant/i })],
         [F({ t: "undead", n: /skeleton|zombie|ghoul|ghast|wight|specter|shadow/i })], { requireLeader: true, text: "An undead master and the dead that serve it." })]),
       3: row("Cult of the dead", "Living worshippers tend the dead here.", [T("Cult of the dead", "leader",
-        [N("Death Cultist", "Cultist Fanatic", "Priest", "Deathlock Mastermind", "Deathlock")], [CULTISTS, SMALL_DEAD],
+        [N("Death Cultist", "Cultist Fanatic", "Priest", "Deathlock Mastermind", "Deathlock")], [CULTISTS, SMALL_DEAD, N("Ghoul", "Ogre Zombie")],
         { text: "Death cultists and the corpses they have raised." })]),
       4: row("Restless spirits", "The dead who never left.", [T("Restless spirits", "leader",
         [F({ t: "undead", n: /ghost|banshee|wraith|allip|poltergeist|specter|revenant/i, not: /sword/i })],
@@ -569,7 +570,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       5: row("Ghouls", "Something has been eating the dead.", [T("Ghoul pack", "pack", [F({ t: "undead", n: /ghast/i })],
         [F({ t: "undead", n: /\bghoul\b|ghast/i, not: /lacedon|gravecaller/i })], { text: "Ghouls in the burial niches, hungry and patient." })]),
       6: row("Shambling dead", "The tomb's occupants are up and about.", [T("Shambling dead", "leader",
-        [F({ t: "undead", n: /wight|ogre zombie|minotaur skeleton|flaming skeleton|beholder zombie/i, not: /deathlock/i })], [SMALL_DEAD],
+        [F({ t: "undead", n: /wight|ogre zombie|minotaur skeleton|flaming skeleton|beholder zombie/i, not: /deathlock/i })], [SMALL_DEAD, N("Ogre Zombie", "Minotaur Skeleton")],
         { text: "A stronger corpse leading the lesser dead." })]),
       7: row("Restless dead", "Skeletons and zombies, many of them.", [T("Restless dead", "pack", [N("Wight", "Ogre Zombie", "Minotaur Skeleton")], [SMALL_DEAD],
         { text: "The dead rise from their slabs as the party passes." }),
@@ -582,10 +583,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       9: row("Grave ooze", "Something slick and patient waits in the low places.", [T("Grave ooze", "solo", [],
         [F({ t: "ooze", not: /oblex|blob|psychic|tracker/i })], { text: "An ooze that has lived on what the dead leave behind." })]),
       10: row("Barrow wights", "Old warriors who will not lie down.", [T("Barrow wights", "leader",
-        [N("Wight", "Sword Wraith Commander", "Deathlock Wight")], [N("Zombie", "Skeleton", "Sword Wraith Warrior")],
+        [N("Wight", "Sword Wraith Commander", "Deathlock Wight", "Wraith")], [N("Zombie", "Skeleton", "Sword Wraith Warrior", "Ghoul", "Ghast", "Specter", "Wight")],
         { text: "A wight and the warriors buried with it." })]),
       11: row("Mummy's tomb", "A sealed chamber, and what was sealed in it.", [T("Mummy's tomb", "leader",
-        [F({ n: /mummy/i })], [N("Mummy", "Skeleton", "Zombie", "Swarm of Insects")], { text: "A mummy, its servants and the curse that keeps them." })]),
+        [F({ n: /mummy/i })], [N("Mummy", "Skeleton", "Zombie", "Swarm of Insects", "Ghoul", "Ghast", "Ogre Zombie")], { text: "A mummy, its servants and the curse that keeps them." })]),
       12: row("Vampire's lair", "Something here drinks blood.", [T("Vampire's lair", "leader",
         [F({ t: "undead", n: /vampire/i, not: /familiar|mist/i })], [N("Vampire Spawn", "Vampire Familiar", "Swarm of Bats", "Giant Bat", "Wolf")],
         { text: "A vampire, its spawn and the creatures of the night that answer it." })])

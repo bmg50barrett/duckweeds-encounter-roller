@@ -81,7 +81,11 @@ python tools/build.py
 
 Keep raw exports out of the repo. `data/raw/` and `fvtt-*.json` are ignored.
 
-The catalog is drawn from books I own, so this repo should stay private.
+The catalog is drawn from books I own. The repo is private, but the roller is published on GitHub Pages (which is public)
+so Dungeon-Maker can load it: https://bmg50barrett.github.io/duckweeds-encounter-roller/ opens the page (the root
+`index.html` forwards to `dist/index.html`), and `.../dist/encounters.js` is the headless build. To publish, Settings,
+Pages, Deploy from a branch, `main`, `/ (root)`. Pages serves whatever is committed in `dist/`, so run `python tools/build.py`
+and commit before pushing.
 
 ## Developing
 
