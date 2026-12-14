@@ -58,6 +58,19 @@ check("a creature-type filter keeps to those types", () => {
   assert.throws(() => E.roll({ types: ["dinosaur"] }), /creature type/);
   assert.throws(() => E.roll({ table: "moon" }), /table/);
 });
+check("an environment keeps filtered creatures to that habitat, and is in the code", () => {
+  const habitat = new Map(E.catalog.map(m => [m.name, m.hab]));
+  for (let s = 0; s < 120; s++) {
+    const r = E.roll({ area: "certain", table: "wilds", env: "swamp", seed: s, levels: [4, 4, 4, 4] });
+    assert.strictEqual(E.decodeSeed(r.code).s.e, "swamp");
+    assert.deepStrictEqual(E.roll(r.code), r);
+    const named = ["Bandits", "Soldiers", "Cultists", "Hunters", "Mercenaries"]; // the People rosters are named lists, not filters
+    if (r.encounter && r.encounter.theme && !named.includes(r.encounter.theme.name))
+      for (const g of r.encounter.groups) { const h = habitat.get(g.monster.name) || []; assert(h.includes("swamp") || h.includes("any"), `${g.monster.name} does not live in swamps`); }
+  }
+  assert.throws(() => E.roll({ env: "moon" }), /environment/);
+  assert.strictEqual(E.roll({ seed: 1 }).code.split(".").length, 7, "a plain roll keeps the old code shape");
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

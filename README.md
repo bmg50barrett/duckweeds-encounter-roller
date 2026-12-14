@@ -4,10 +4,23 @@ A random encounter roller for hexcrawl travel in Aeldara, my homebrew D&D settin
 
 Each time the party enters a hex, the roller makes up to four rolls:
 
-1. **Encounter check (1d6)** against the area's danger. Wilderness triggers on a 6, Dangerous on 5-6, Treacherous on 4-6. Certain triggers on any roll, for a planned encounter.
+1. **Encounter check (1d6)** against the area's danger. Wilderness triggers on a 6, Dangerous on 5-6, Treacherous on 4-6. (For an encounter with no check, use Single encounter mode.)
 2. **What is it (2d6)** on the Coville Region table: hobgoblins, factions, plant life, wolves, loot, wildcats, fungus, magical, fiends and wizards.
 3. **The encounter.** A themed group built to the party's XP budget, using the 2024 rules (budget per character, Low, Moderate or High, plus 10% grace). A 7 rolls the Coville Loot Table instead.
 4. **Who spots who (1d4).** The side that gets spotted is Surprised and rolls Initiative with Disadvantage.
+
+## Two modes
+
+The switch on the second card picks the mode:
+
+- **Hexploration** is the roller as it has always been: the party enters a hex, the area danger's d6 decides whether
+  anything happens, and every hex goes in the Travel Log.
+- **Single encounter** has no hex and no encounter check. It always rolls an encounter, from the **Theme** (any table: the
+  Coville overland table, the dungeon tables, or **Wilds**, which draws from every creature in the books switched on) in
+  the **Environment** you pick (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
+  live there). The Creature types filter works in both modes. Single encounters don't go in the Travel Log, and Save
+  Encounter writes the theme and environment where a hex note has the hex. Their seed codes load back into Single
+  encounter mode.
 
 ## Using it
 
@@ -44,10 +57,13 @@ page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, sou
 
 **Tables and creature types.** `table` picks the 2d6 table: `coville` (the overland table, the default) or a dungeon
 table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Bandit hideout, using the zone's gang),
-`temple` (Fiendish temple), `lair` (Monster lair) or `vault` (Arcane vault). Dungeon tables have no loot result. `types`
+`temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault) or `wilds` (any creature, best with an `env`). Dungeon tables have no loot result. `types`
 keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result
-that can give none of them is rolled again. Both are in the seed code, as two more parts at the end
-(`...<actions>.crypt.ooze+undead`), only when they are not the starting values, so older codes are unchanged. The page has
+that can give none of them is rolled again. `env` (an environment: arctic, coastal, desert, forest, grassland, hill,
+mountain, planar, swamp, underdark, underwater or urban) keeps filtered themes to creatures that live there; named
+rosters are not filtered. All three are in the seed code, as up to three more parts at the end
+(`...<actions>.wilds.ooze+undead.swamp`), only when they are not the starting values, so older codes are unchanged. A
+single encounter is `area: "certain"` with no hex. The page has
 them too: **Encounter table** under Enter a Hex, and **Creature types** below the log.
 
 From the command line:

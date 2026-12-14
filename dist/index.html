@@ -26,6 +26,9 @@
 
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
   .card-h { background: var(--header); padding: 8px 14px; font-weight: 700; font-size: .95rem; letter-spacing: .3px; display: flex; justify-content: space-between; align-items: center; }
+  .modes { display: flex; gap: 4px; }
+  .modes button { padding: 3px 10px; font-size: .82rem; font-weight: 600; background: transparent; color: #d8c3b0; border: 1px solid rgba(201,168,106,.45); border-radius: 4px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--gold); color: var(--header); border-color: var(--gold); }
   .card-h small { font-weight: 400; color: #d8c3b0; font-size: .82rem; }
 
   .grid { padding: 16px 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-items: end; }
@@ -200,16 +203,20 @@
   </div>
 
   <div class="card open">
-    <div class="card-h">Enter a Hex</div>
+    <div class="card-h"><span id="modeTitle">Enter a Hex</span>
+      <div class="modes" role="group" aria-label="Mode">
+        <button type="button" id="modeHex" aria-pressed="true" title="Hexploration: the party enters a hex, and the area danger decides whether anything happens">Hexploration</button>
+        <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the theme and environment you pick">Single encounter</button>
+      </div>
+    </div>
     <div class="grid">
-      <div class="tipped">
+      <div class="tipped" id="areaWrap">
         <div class="tip" id="areaTip" role="tooltip"></div>
         <label for="area">Area danger<span class="i" aria-hidden="true">i</span></label>
         <select id="area" aria-describedby="areaTip">
           <option value="6">Wilderness</option>
           <option value="5">Dangerous</option>
           <option value="4">Treacherous</option>
-          <option value="1">Certain (planned)</option>
         </select>
       </div>
       <div class="tipped">
@@ -242,8 +249,12 @@
         </select>
       </div>
       <div>
-        <label for="table">Encounter table</label>
+        <label for="table" id="tableLabel">Encounter table</label>
         <select id="table"></select>
+      </div>
+      <div id="envWrap" class="hidden">
+        <label for="env">Environment</label>
+        <select id="env"></select>
       </div>
       <div id="hexWrap">
         <label for="hex">Hex (optional)</label>
@@ -380,7 +391,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const missing = new Set();
   // Unique named villains and setting-specific NPCs never come out of a filter.
   const UNIQUES = /baphomet|demogorgon|fraz-urb|graz'zt|juiblex|orcus|yeenoghu|zuggtmoy|bael|geryon|hutijin|moloch|titivilus|zariel|arch-hag|elder brain|elemental cataclysm|gulthias|tiamat|vecna|lolth|asmodeus|mephistopheles|dispater|levistus|glasya|belial|fierna|mammon|kostchtchie|pazuzu|sess'inek|ogremoch|imix|olhydra|yan-c-bin|strahd|acererak/i;
-  function resolve(sel) {
+  // env: an environment (a habitat, such as "forest" or "underdark"). Filters then keep only creatures of that habitat (or
+  // "any"); named lists are not touched.
+  function resolve(sel, env) {
     const out = new Map();
     for (const part of sel) {
       if (part.names) {
@@ -394,6 +407,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
           if (f.n && !f.n.test(m.name)) continue;
           if (f.not && f.not.test(m.name)) continue;
           if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
+          if (env && !(m.hab.includes(env) || m.hab.includes("any"))) continue;
           out.set(m.name, m);
         }
       }
@@ -557,6 +571,27 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   const TABLES = {
     coville: { name: "Coville overland", text: "The Coville Region travel table: factions, wildlife, loot and stranger things.", types: TYPES },
+    wilds: { name: "Wilds (by environment)", text: "Any creatures at all, from the books switched on: pick an environment to make it fit the place.", types: {
+      2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
+      3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
+      4: row("People", "People: raiders, soldiers, cultists, hunters.", [
+        T("Bandits", "leader", [N("Bandit Captain", "Tough Boss", "Bandit Deceiver", "Berserker")], [N("Bandit", "Tough", "Scout")], { text: "Bandits, after whatever the party carries." }),
+        T("Soldiers", "leader", [N("Guard Captain", "Knight", "Warrior Veteran")], [N("Guard", "Warrior Infantry", "Scout")], { text: "Soldiers on patrol, not always hostile." }),
+        T("Cultists", "leader", [N("Cultist Fanatic", "Death Cultist", "Priest")], [N("Cultist")], { text: "Cultists on some errand they won't explain." }),
+        T("Hunters", "leader", [N("Druid", "Scout Captain", "Warrior Veteran")], [N("Scout", "Mastiff", "Wolf")], { text: "Hunters and their animals, who know this ground well." }),
+        T("Mercenaries", "leader", [N("Mage", "Gladiator", "Knight", "Warrior Veteran")], [N("Tough", "Spy", "Warrior Infantry")], { text: "Hired swords on someone's coin." })]),
+      5: row("Beasts", "Animals.", [T("Beasts", "pack", [], [F({ t: "beast", not: /swarm/i })], { text: "Animals, hungry or frightened." })]),
+      6: row("Monster", "A monster.", [T("Monster", "solo", [], [F({ t: "monstrosity" })], { text: "A single monster." })]),
+      7: row("Hunters", "Something hunting.", [T("Hunting pack", "pack", [F({ t: "monstrosity" })], [F({ t: "beast", not: /swarm/i })],
+        { text: "Beasts on the hunt, sometimes with something worse leading them." }), T("Beasts", "pack", [], [F({ t: "beast", not: /swarm/i })], { text: "Animals, hungry or frightened." })]),
+      8: row("Monster and brood", "More than one monster.", [T("Monster and brood", "pack", [F({ t: "monstrosity" })], [F({ t: "monstrosity" })], { text: "A monster and its kind." })]),
+      9: row("Fey and green things", "The fey, or plants that move.", [T("Fey and green things", "leader", [F({ t: ["fey", "plant"] })], [F({ t: ["fey", "plant"] })],
+        { text: "Fey, or the plants that answer them." })]),
+      10: row("Undead", "The dead.", [T("Undead", "leader", [F({ t: "undead" })], [F({ t: "undead" })], { text: "The dead, led by something that remembers more than the rest." })]),
+      11: row("Strange things", "Elementals or aberrations.", [T("Strange things", "leader", [F({ t: ["elemental", "aberration"] })], [F({ t: ["elemental", "aberration"] })],
+        { text: "Something from somewhere else." })]),
+      12: row("Apex", "The most dangerous thing around.", [T("Apex", "solo", [], [F({ t: ["monstrosity", "dragon", "giant", "aberration"] })], { text: "A single, terrible creature." })])
+    } },
     crypt: { name: "Crypt or tomb", text: "The restless dead, the things that feed on them, and the ones who raise them.", types: {
       2: row("Dread master", "Something old and terrible rules this place.", [T("Dread master", "leader",
         [F({ t: "undead", n: /vampire|mummy lord|death knight|skull lord|\blich\b|nightwalker|boneclaw|bodak|devourer|death tyrant/i, not: /spawn|familiar|mist|aspirant/i })],
@@ -697,6 +732,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     } }
   };
   const TABLE_KEYS = Object.keys(TABLES);
+  const ENVIRONMENTS = ["arctic", "coastal", "desert", "forest", "grassland", "hill", "mountain", "planar", "swamp", "underdark", "underwater", "urban"];
   const CREATURE_TYPES = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
 
   // ---------- Dice tables ----------
@@ -826,18 +862,19 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
 
   // With a creature-type filter (a list of types), only creatures of those types are used.
-  function prepare(theme, types) {
+  function prepare(theme, types, env) {
     const keep = types && types.length ? list => list.filter(m => types.includes(m.type)) : list => list;
-    return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders)), coreList: keep(resolve(theme.core)) });
+    return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders, env)), coreList: keep(resolve(theme.core, env)) });
   }
   // Can a 2d6 result on this table give anything with this filter? (No combat, such as loot, always can.)
-  function viable(typeRoll, zoneKey, gangKey, tableKey, types) {
+  function viable(typeRoll, zoneKey, gangKey, tableKey, types, env) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
     if (t.noCombat) return true;
-    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types); return p.leaderList.length || p.coreList.length; });
+    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types, env); return p.leaderList.length || p.coreList.length; });
   }
 
-  // opts: table (a TABLES key; default the Coville overland table), types (creature types to keep; default all).
+  // opts: table (a TABLES key; default the Coville overland table), types (creature types to keep; default all), env (an
+  // environment the filtered creatures must live in; default any).
   function build(typeRoll, zoneKey, gangKey, levels, tierIdx, rnd, opts) {
     rnd = rnd || Math.random;
     const o = opts || {};
@@ -845,7 +882,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const { themes, label } = themesFor(typeRoll, zoneKey, gangKey, o.table);
     if (!themes.length) return { ok: false, noCombat: true, w, label };
     let best = null, bestScore = -Infinity, bestTheme = null;
-    for (const theme of shuffle(themes, rnd).map(th => prepare(th, o.types))) {
+    for (const theme of shuffle(themes, rnd).map(th => prepare(th, o.types, o.env))) {
       if (!theme.coreList.length && !theme.leaderList.length) continue;
       // Keep every attempt, then pick at random among the ones close to the best, for variety.
       const tries = [];
@@ -889,23 +926,27 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const GANG_KEYS = Object.keys(GANGS);
   const BOOK_KEYS = BOOKS.map(b => b[0]);
   // Two more parts only when they are not the starting values, so older codes are unchanged:
-  //   .<table>.<types>   a TABLES key (blank for Coville overland), and creature types joined by "+" (blank for all)
+  //   .<table>.<types>.<env>   a TABLES key (blank for Coville overland), creature types joined by "+" (blank for all), and
+  //   an environment (blank for any)
   function encodeSeed(s, seed, ops) {
     let mask = 0n; s.b.forEach(k => { const i = BOOK_KEYS.indexOf(k); if (i >= 0) mask |= 1n << BigInt(i); });
     const parts = ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
       s.x.replace(/[^A-Z0-9]/g, ""), mask.toString(36), seed.toString(36), ops.join("")];
-    const table = s.t && s.t !== "coville" ? s.t : "", types = (s.y || []).join("+");
-    if (table || types) parts.push(table);
-    if (types) parts.push(types);
+    const table = s.t && s.t !== "coville" ? s.t : "", types = (s.y || []).join("+"), env = s.e || "";
+    if (table || types || env) parts.push(table);
+    if (types || env) parts.push(types);
+    if (env) parts.push(env);
     return parts.join(".");
   }
   function decodeSeed(str) {
     const parts = String(str).trim().split(".");
-    if (parts.length < 7 || parts.length > 9 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
+    if (parts.length < 7 || parts.length > 10 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
     const t = parts[7] || "coville";
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
     if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
+    const env = parts[9] || "";
+    if (env && !ENVIRONMENTS.includes(env)) throw new Error("The environment in this seed is invalid.");
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
     const o = parts[2];
@@ -916,7 +957,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const seed = parseInt(parts[5], 36);
     if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
     if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y }, seed, ops: [...parts[6]] };
+    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env }, seed, ops: [...parts[6]] };
   }
 
   // ---------- Headless roll ----------
@@ -933,7 +974,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // which is hashed; default random), ops (the page's buttons, replayed in order: r rebuild group, h harder, e easier,
   // t reroll the 2d6), table (a TABLES key: coville, the default, or a dungeon table such as crypt or underdark) and
   // types (creature types to keep, such as ["undead", "ooze"]; with a filter, a 2d6 result that can give nothing of those
-  // types is rolled again). Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
+  // types is rolled again) and env (an environment, such as forest or underdark: filtered themes keep to creatures that
+  // live there). For a single encounter with no hex, use area "certain". Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
   const AREA_NAMES = { wilderness: "6", dangerous: "5", treacherous: "4", certain: "1", always: "1" };
   function settingsFrom(o) {
     const l = (o.levels || [3, 3, 3, 3]).map(Number);
@@ -953,7 +995,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const y = o.types ? [...new Set(o.types.map(k => String(k).toLowerCase()))].sort() : [];
     const bad = y.filter(k => !CREATURE_TYPES.includes(k));
     if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
-    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y };
+    const env = o.env ? String(o.env).toLowerCase() : "";
+    if (env && !ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment "${o.env}". Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
   }
 
   function roll(opts) {
@@ -978,7 +1022,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const check = d(6);
     const cur = { check, hit: check >= area.min, tierIdx: s.d };
     const types = tableTypes(s.t);
-    const opts = { table: s.t, types: s.y };
+    const opts = { table: s.t, types: s.y, env: s.e };
     const rollType = () => {
       cur.typeRoll = roll2d6(d, s);
       const type = types[cur.typeRoll];
@@ -1006,7 +1050,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // is rolled again (up to 40 times), so the encounter keeps to the filter.
   function roll2d6(d, s) {
     let r = d(6) + d(6), guard = 0;
-    if (s.y && s.y.length) while (!viable(r, s.z, s.g, s.t, s.y) && ++guard < 40) r = d(6) + d(6);
+    if ((s.y && s.y.length) || s.e) while (!viable(r, s.z, s.g, s.t, s.y, s.e) && ++guard < 40) r = d(6) + d(6);
     return r;
   }
 
@@ -1015,7 +1059,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const out = {
       code: encodeSeed(s, seed, ops), seed,
       settings: { levels: s.l.slice(), area: area.name, difficulty: TIERS[s.d], zone: s.z, gang: s.z === "bandits" ? s.g : null, hex: s.x, books: s.b.slice(),
-        table: s.t || "coville", types: (s.y || []).slice() },
+        table: s.t || "coville", types: (s.y || []).slice(), env: s.e || null },
       check: { roll: cur.check, hit: cur.hit, needs: area.min },
       type: null, encounter: null, loot: null, spot: null, summary: "No encounter"
     };
@@ -1043,7 +1087,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, tableTypes, roll2d6, viable };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, tableTypes, roll2d6, viable };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -1094,6 +1138,28 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   });
   $("addPc").addEventListener("click", () => { levels.push(levels[levels.length - 1] || 1); store.set("levels", levels); renderParty(); });
 
+  // ---------- Mode ----------
+  // Hexploration: the party enters a hex; the area danger's d6 decides whether there is an encounter, and the log keeps the
+  // trip. Single encounter: no hex and no check, just an encounter from the table (theme) and environment picked.
+  let mode = store.get("mode", "hex") === "single" ? "single" : "hex";
+  function setMode(m) {
+    mode = m;
+    store.set("mode", m);
+    $("modeHex").setAttribute("aria-pressed", String(m === "hex"));
+    $("modeSingle").setAttribute("aria-pressed", String(m === "single"));
+    $("modeTitle").textContent = m === "hex" ? "Enter a Hex" : "Single Encounter";
+    $("tableLabel").textContent = m === "hex" ? "Encounter table" : "Theme";
+    $("areaWrap").classList.toggle("hidden", m === "single");
+    $("hexWrap").classList.toggle("hidden", m === "single");
+    $("envWrap").classList.toggle("hidden", m === "hex");
+  }
+  $("modeHex").addEventListener("click", () => setMode("hex"));
+  $("modeSingle").addEventListener("click", () => setMode("single"));
+  $("env").innerHTML = `<option value="">Any</option>` + E.ENVIRONMENTS.map(k => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
+  $("env").value = store.get("env", "");
+  $("env").addEventListener("change", () => store.set("env", $("env").value));
+  setMode(mode);
+
   // ---------- Settings ----------
   // Encounter table: the Coville overland table, or one of the dungeon tables. Creature types: a filter (none = every type).
   $("table").innerHTML = E.TABLE_KEYS.map(k => `<option value="${k}">${esc(E.TABLES[k].name)}</option>`).join("");
@@ -1125,6 +1191,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // ---------- Rolling ----------
   let current = null; // { entry, typeRoll, spotHTML }
 
+  // a single encounter has no step 1 (the encounter check), so its steps count from the 2d6
+  const sn = n => (session && session.snap.a === "1" ? n - 1 : n);
   function stepHTML(label, roll, dieLabel, title, body, quiet) {
     const small = String(roll).length > 3 ? " sm" : "";
     return `<div class="step${quiet ? " quiet" : ""}">
@@ -1175,7 +1243,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   function buildEncounter(typeRoll, tierIdx) {
     const s = session.snap;
-    const res = E.build(typeRoll, s.z, s.g, s.l, tierIdx, rng, { table: s.t, types: s.y });
+    const res = E.build(typeRoll, s.z, s.g, s.l, tierIdx, rng, { table: s.t, types: s.y, env: s.e });
     res.tierIdx = tierIdx;
     return res;
   }
@@ -1188,8 +1256,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   let session = null; // { seed, snap, ops } for the roll on screen
   function snapshot() {
-    return { l: levels.slice(), a: $("area").value, d: +$("difficulty").value, z: $("zone").value, g: $("gang").value, t: $("table").value, y: types.slice(),
-      x: $("hex").value.trim().toUpperCase(), b: E.getBooks() };
+    // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
+    const single = mode === "single";
+    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: $("zone").value, g: $("gang").value, t: $("table").value, y: types.slice(),
+      x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? $("env").value : "" };
   }
   function roll(seed) {
     seed = typeof seed === "number" ? seed : newSeed();
@@ -1200,7 +1270,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const check = d(6);
     const hit = check >= area.min;
     const entry = { hex, area: area.name, check, hit };
-    let html = stepHTML("Step 1: Encounter check", check, "1d6",
+    // (a single encounter has no check to show: in a Certain area every d6 is an encounter)
+    const single = session.snap.a === "1";
+    let html = single ? "" : stepHTML("Step 1: Encounter check", check, "1d6",
       hit ? "Random Encounter!" : "No encounter",
       `<div class="step-text">${hit ? `A ${check} triggers an encounter in ${area.name} areas.` : `A ${check} is not enough in ${area.name} areas. The party passes through quietly.`}</div>`, !hit);
     current = null;
@@ -1211,7 +1283,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     }
     $("result").innerHTML = html;
     reveal();
-    log.unshift(entry); saveLog(); renderLog();
+    if (!single) { log.unshift(entry); saveLog(); renderLog(); } // (the travel log is for hexes)
     showSeed();
     updateSaveBtn();
   }
@@ -1222,7 +1294,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const r2 = E.roll2d6(d, session.snap); // (rolled again while it can't give the creature types asked for)
     const type = E.tableTypes(session.snap.t)[r2];
     e.typeRoll = r2; e.type = type.name;
-    let html = stepHTML("Step 2: What is it?", r2, "2d6", esc(type.name), `<div class="step-text">${esc(type.text)}</div>`);
+    let html = stepHTML(`Step ${sn(2)}: What is it?`, r2, "2d6", esc(type.name), `<div class="step-text">${esc(type.text)}</div>`);
     let res = null;
     if (!type.noCombat) {
       res = buildEncounter(r2, c.tierIdx);
@@ -1233,24 +1305,25 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       const lr = d(6) + d(6);
       const L = LOOT[lr];
       c.loot = { roll: lr, ...L };
-      html += `<div id="encStep">${stepHTML("Step 3: What's here?", lr, "2d6", esc(L.name),
+      html += `<div id="encStep">${stepHTML(`Step ${sn(3)}: What's here?`, lr, "2d6", esc(L.name),
         `<div class="step-text">${esc(L.text)}</div><div class="step-note">${esc(L.use)}</div>`)}</div>`;
     }
     e.group = type.noCombat ? `Loot: ${c.loot.name}` : summary(res);
     if (type.noCombat) {
-      html += stepHTML("Step 4: Who spots who?", "-", "1d4", "No spotting roll", `<div class="step-text">Loot doesn't spot anyone. The party simply finds it.</div>`, true);
+      html += stepHTML(`Step ${sn(4)}: Who spots who?`, "-", "1d4", "No spotting roll", `<div class="step-text">Loot doesn't spot anyone. The party simply finds it.</div>`, true);
       e.spot = "n/a"; e.spotRoll = null;
     } else {
       const r3 = d(4);
       const s = SPOT.find(x => r3 >= x.range[0] && r3 <= x.range[1]);
       e.spot = s.short; e.spotRoll = r3;
-      html += stepHTML("Step 4: Who spots who?", r3, "1d4", esc(s.name), `<div class="step-text">${esc(s.text)}</div><span class="tag ${s.tag}">${esc(s.effect)}</span>`);
+      html += stepHTML(`Step ${sn(4)}: Who spots who?`, r3, "1d4", esc(s.name), `<div class="step-text">${esc(s.text)}</div><span class="tag ${s.tag}">${esc(s.effect)}</span>`);
     }
     c.html = html;
     if (!first) {
       // Replace everything after step 1.
       const steps = $("result").querySelectorAll(":scope > .step, :scope > #encStep");
-      steps.forEach((el, i) => { if (i > 0) el.remove(); });
+      const keep = session.snap.a === "1" ? 0 : 1; // (a single encounter has no step 1 to keep)
+      steps.forEach((el, i) => { if (i >= keep) el.remove(); });
       $("result").insertAdjacentHTML("beforeend", html);
       reveal();
       saveLog(); renderLog();
@@ -1259,7 +1332,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   function encStepHTML(res) {
     const icon = res.ok ? fmt(res.total) : "!";
-    return stepHTML("Step 3: The encounter", icon, res.ok ? "XP" : "no fit", res.ok ? `${esc(res.tier)} encounter` : "No legal encounter", encounterBody(res), !res.ok);
+    return stepHTML(`Step ${sn(3)}: The encounter`, icon, res.ok ? "XP" : "no fit", res.ok ? `${esc(res.tier)} encounter` : "No legal encounter", encounterBody(res), !res.ok);
   }
 
   function replaceEnc(res) {
@@ -1357,7 +1430,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   function applySettings(s) {
     levels = s.l.slice(); store.set("levels", levels); renderParty();
-    for (const [id, v] of [["area", s.a], ["difficulty", String(s.d)], ["zone", s.z], ["gang", s.g]]) { $(id).value = v; store.set(id, v); }
+    for (const [id, v] of [["difficulty", String(s.d)], ["zone", s.z], ["gang", s.g]]) { $(id).value = v; store.set(id, v); }
+    setMode(s.a === "1" ? "single" : "hex");
+    if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
+    $("env").value = s.e || ""; store.set("env", $("env").value);
     $("hex").value = s.x;
     $("table").value = s.t || "coville"; store.set("table", $("table").value);
     types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
@@ -1428,8 +1504,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function encounterMarkdown() {
     const s = session.snap, e = current.entry, res = current.res;
     const type = E.tableTypes(s.t)[e.typeRoll];
-    const area = AREAS[s.a].name;
-    const where = s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area of the Coville region`;
+    const single = s.a === "1";
+    const area = single ? "Single encounter" : AREAS[s.a].name;
+    const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
+    const where = single ? `${theme}${s.e ? `, ${s.e}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area of the Coville region`;
     const faction = res && res.label ? res.label.replace(/^Secondary faction: /, "") : "";
     const zone = ZONE_NAMES[s.z] + (s.z === "bandits" ? ` (${E.GANGS[s.g].name})` : "");
     const spot = SPOT.find(x => x.short === e.spot);
@@ -1437,7 +1515,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", "campaign: The Book Before the Banner",
-      `hex: ${yml(s.x)}`, `area: ${area}`, `zone: ${yml(zone)}`, `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e || "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), `zone: ${yml(zone)}`, `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(`### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
@@ -1445,7 +1523,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     L.push(`Who: [[PCs#Adventuring Party|Adventuring Party]]${who ? ", " + who : ""}`);
     L.push(`Where: ${where}`, "");
     L.push(">[!cite] Read Aloud", res ? ">What the party sees, hears, and smells as the encounter begins. Two to four sentences, ending on a roll for initiative, a check, or a line of dialogue." : `>${loot ? loot.text : "What the party finds, and where."}`, "");
-    L.push(`* **The roll.** d6 ${e.check} (encounter in ${area} areas), 2d6 ${e.typeRoll} ${type.name}${loot && !res ? `, loot 2d6 ${loot.roll}` : ""}${e.spotRoll ? `, d4 ${e.spotRoll} ${spot ? spot.short.toLowerCase() : ""}` : ""}.`);
+    L.push(`* **The roll.** ${single ? `${theme} table:` : `d6 ${e.check} (encounter in ${area} areas),`} 2d6 ${e.typeRoll} ${type.name}${loot && !res ? `, loot 2d6 ${loot.roll}` : ""}${e.spotRoll ? `, d4 ${e.spotRoll} ${spot ? spot.short.toLowerCase() : ""}` : ""}.`);
     if (!res) {
       if (loot) {
         L.push(`* **Loot (2d6 ${loot.roll}).** ${loot.name}. ${loot.text}`);

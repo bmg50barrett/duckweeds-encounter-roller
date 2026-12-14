@@ -64,7 +64,9 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   const missing = new Set();
   // Unique named villains and setting-specific NPCs never come out of a filter.
   const UNIQUES = /baphomet|demogorgon|fraz-urb|graz'zt|juiblex|orcus|yeenoghu|zuggtmoy|bael|geryon|hutijin|moloch|titivilus|zariel|arch-hag|elder brain|elemental cataclysm|gulthias|tiamat|vecna|lolth|asmodeus|mephistopheles|dispater|levistus|glasya|belial|fierna|mammon|kostchtchie|pazuzu|sess'inek|ogremoch|imix|olhydra|yan-c-bin|strahd|acererak/i;
-  function resolve(sel) {
+  // env: an environment (a habitat, such as "forest" or "underdark"). Filters then keep only creatures of that habitat (or
+  // "any"); named lists are not touched.
+  function resolve(sel, env) {
     const out = new Map();
     for (const part of sel) {
       if (part.names) {
@@ -78,6 +80,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
           if (f.n && !f.n.test(m.name)) continue;
           if (f.not && f.not.test(m.name)) continue;
           if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
+          if (env && !(m.hab.includes(env) || m.hab.includes("any"))) continue;
           out.set(m.name, m);
         }
       }
@@ -241,6 +244,27 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
 
   const TABLES = {
     coville: { name: "Coville overland", text: "The Coville Region travel table: factions, wildlife, loot and stranger things.", types: TYPES },
+    wilds: { name: "Wilds (by environment)", text: "Any creatures at all, from the books switched on: pick an environment to make it fit the place.", types: {
+      2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
+      3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
+      4: row("People", "People: raiders, soldiers, cultists, hunters.", [
+        T("Bandits", "leader", [N("Bandit Captain", "Tough Boss", "Bandit Deceiver", "Berserker")], [N("Bandit", "Tough", "Scout")], { text: "Bandits, after whatever the party carries." }),
+        T("Soldiers", "leader", [N("Guard Captain", "Knight", "Warrior Veteran")], [N("Guard", "Warrior Infantry", "Scout")], { text: "Soldiers on patrol, not always hostile." }),
+        T("Cultists", "leader", [N("Cultist Fanatic", "Death Cultist", "Priest")], [N("Cultist")], { text: "Cultists on some errand they won't explain." }),
+        T("Hunters", "leader", [N("Druid", "Scout Captain", "Warrior Veteran")], [N("Scout", "Mastiff", "Wolf")], { text: "Hunters and their animals, who know this ground well." }),
+        T("Mercenaries", "leader", [N("Mage", "Gladiator", "Knight", "Warrior Veteran")], [N("Tough", "Spy", "Warrior Infantry")], { text: "Hired swords on someone's coin." })]),
+      5: row("Beasts", "Animals.", [T("Beasts", "pack", [], [F({ t: "beast", not: /swarm/i })], { text: "Animals, hungry or frightened." })]),
+      6: row("Monster", "A monster.", [T("Monster", "solo", [], [F({ t: "monstrosity" })], { text: "A single monster." })]),
+      7: row("Hunters", "Something hunting.", [T("Hunting pack", "pack", [F({ t: "monstrosity" })], [F({ t: "beast", not: /swarm/i })],
+        { text: "Beasts on the hunt, sometimes with something worse leading them." }), T("Beasts", "pack", [], [F({ t: "beast", not: /swarm/i })], { text: "Animals, hungry or frightened." })]),
+      8: row("Monster and brood", "More than one monster.", [T("Monster and brood", "pack", [F({ t: "monstrosity" })], [F({ t: "monstrosity" })], { text: "A monster and its kind." })]),
+      9: row("Fey and green things", "The fey, or plants that move.", [T("Fey and green things", "leader", [F({ t: ["fey", "plant"] })], [F({ t: ["fey", "plant"] })],
+        { text: "Fey, or the plants that answer them." })]),
+      10: row("Undead", "The dead.", [T("Undead", "leader", [F({ t: "undead" })], [F({ t: "undead" })], { text: "The dead, led by something that remembers more than the rest." })]),
+      11: row("Strange things", "Elementals or aberrations.", [T("Strange things", "leader", [F({ t: ["elemental", "aberration"] })], [F({ t: ["elemental", "aberration"] })],
+        { text: "Something from somewhere else." })]),
+      12: row("Apex", "The most dangerous thing around.", [T("Apex", "solo", [], [F({ t: ["monstrosity", "dragon", "giant", "aberration"] })], { text: "A single, terrible creature." })])
+    } },
     crypt: { name: "Crypt or tomb", text: "The restless dead, the things that feed on them, and the ones who raise them.", types: {
       2: row("Dread master", "Something old and terrible rules this place.", [T("Dread master", "leader",
         [F({ t: "undead", n: /vampire|mummy lord|death knight|skull lord|\blich\b|nightwalker|boneclaw|bodak|devourer|death tyrant/i, not: /spawn|familiar|mist|aspirant/i })],
@@ -381,6 +405,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     } }
   };
   const TABLE_KEYS = Object.keys(TABLES);
+  const ENVIRONMENTS = ["arctic", "coastal", "desert", "forest", "grassland", "hill", "mountain", "planar", "swamp", "underdark", "underwater", "urban"];
   const CREATURE_TYPES = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
 
   // ---------- Dice tables ----------
@@ -510,18 +535,19 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   }
 
   // With a creature-type filter (a list of types), only creatures of those types are used.
-  function prepare(theme, types) {
+  function prepare(theme, types, env) {
     const keep = types && types.length ? list => list.filter(m => types.includes(m.type)) : list => list;
-    return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders)), coreList: keep(resolve(theme.core)) });
+    return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders, env)), coreList: keep(resolve(theme.core, env)) });
   }
   // Can a 2d6 result on this table give anything with this filter? (No combat, such as loot, always can.)
-  function viable(typeRoll, zoneKey, gangKey, tableKey, types) {
+  function viable(typeRoll, zoneKey, gangKey, tableKey, types, env) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
     if (t.noCombat) return true;
-    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types); return p.leaderList.length || p.coreList.length; });
+    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types, env); return p.leaderList.length || p.coreList.length; });
   }
 
-  // opts: table (a TABLES key; default the Coville overland table), types (creature types to keep; default all).
+  // opts: table (a TABLES key; default the Coville overland table), types (creature types to keep; default all), env (an
+  // environment the filtered creatures must live in; default any).
   function build(typeRoll, zoneKey, gangKey, levels, tierIdx, rnd, opts) {
     rnd = rnd || Math.random;
     const o = opts || {};
@@ -529,7 +555,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const { themes, label } = themesFor(typeRoll, zoneKey, gangKey, o.table);
     if (!themes.length) return { ok: false, noCombat: true, w, label };
     let best = null, bestScore = -Infinity, bestTheme = null;
-    for (const theme of shuffle(themes, rnd).map(th => prepare(th, o.types))) {
+    for (const theme of shuffle(themes, rnd).map(th => prepare(th, o.types, o.env))) {
       if (!theme.coreList.length && !theme.leaderList.length) continue;
       // Keep every attempt, then pick at random among the ones close to the best, for variety.
       const tries = [];
@@ -573,23 +599,27 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   const GANG_KEYS = Object.keys(GANGS);
   const BOOK_KEYS = BOOKS.map(b => b[0]);
   // Two more parts only when they are not the starting values, so older codes are unchanged:
-  //   .<table>.<types>   a TABLES key (blank for Coville overland), and creature types joined by "+" (blank for all)
+  //   .<table>.<types>.<env>   a TABLES key (blank for Coville overland), creature types joined by "+" (blank for all), and
+  //   an environment (blank for any)
   function encodeSeed(s, seed, ops) {
     let mask = 0n; s.b.forEach(k => { const i = BOOK_KEYS.indexOf(k); if (i >= 0) mask |= 1n << BigInt(i); });
     const parts = ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
       s.x.replace(/[^A-Z0-9]/g, ""), mask.toString(36), seed.toString(36), ops.join("")];
-    const table = s.t && s.t !== "coville" ? s.t : "", types = (s.y || []).join("+");
-    if (table || types) parts.push(table);
-    if (types) parts.push(types);
+    const table = s.t && s.t !== "coville" ? s.t : "", types = (s.y || []).join("+"), env = s.e || "";
+    if (table || types || env) parts.push(table);
+    if (types || env) parts.push(types);
+    if (env) parts.push(env);
     return parts.join(".");
   }
   function decodeSeed(str) {
     const parts = String(str).trim().split(".");
-    if (parts.length < 7 || parts.length > 9 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
+    if (parts.length < 7 || parts.length > 10 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
     const t = parts[7] || "coville";
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
     if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
+    const env = parts[9] || "";
+    if (env && !ENVIRONMENTS.includes(env)) throw new Error("The environment in this seed is invalid.");
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
     const o = parts[2];
@@ -600,7 +630,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const seed = parseInt(parts[5], 36);
     if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
     if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y }, seed, ops: [...parts[6]] };
+    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env }, seed, ops: [...parts[6]] };
   }
 
   // ---------- Headless roll ----------
@@ -617,7 +647,8 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   // which is hashed; default random), ops (the page's buttons, replayed in order: r rebuild group, h harder, e easier,
   // t reroll the 2d6), table (a TABLES key: coville, the default, or a dungeon table such as crypt or underdark) and
   // types (creature types to keep, such as ["undead", "ooze"]; with a filter, a 2d6 result that can give nothing of those
-  // types is rolled again). Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
+  // types is rolled again) and env (an environment, such as forest or underdark: filtered themes keep to creatures that
+  // live there). For a single encounter with no hex, use area "certain". Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
   const AREA_NAMES = { wilderness: "6", dangerous: "5", treacherous: "4", certain: "1", always: "1" };
   function settingsFrom(o) {
     const l = (o.levels || [3, 3, 3, 3]).map(Number);
@@ -637,7 +668,9 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const y = o.types ? [...new Set(o.types.map(k => String(k).toLowerCase()))].sort() : [];
     const bad = y.filter(k => !CREATURE_TYPES.includes(k));
     if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
-    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y };
+    const env = o.env ? String(o.env).toLowerCase() : "";
+    if (env && !ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment "${o.env}". Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
   }
 
   function roll(opts) {
@@ -662,7 +695,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const check = d(6);
     const cur = { check, hit: check >= area.min, tierIdx: s.d };
     const types = tableTypes(s.t);
-    const opts = { table: s.t, types: s.y };
+    const opts = { table: s.t, types: s.y, env: s.e };
     const rollType = () => {
       cur.typeRoll = roll2d6(d, s);
       const type = types[cur.typeRoll];
@@ -690,7 +723,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   // is rolled again (up to 40 times), so the encounter keeps to the filter.
   function roll2d6(d, s) {
     let r = d(6) + d(6), guard = 0;
-    if (s.y && s.y.length) while (!viable(r, s.z, s.g, s.t, s.y) && ++guard < 40) r = d(6) + d(6);
+    if ((s.y && s.y.length) || s.e) while (!viable(r, s.z, s.g, s.t, s.y, s.e) && ++guard < 40) r = d(6) + d(6);
     return r;
   }
 
@@ -699,7 +732,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     const out = {
       code: encodeSeed(s, seed, ops), seed,
       settings: { levels: s.l.slice(), area: area.name, difficulty: TIERS[s.d], zone: s.z, gang: s.z === "bandits" ? s.g : null, hex: s.x, books: s.b.slice(),
-        table: s.t || "coville", types: (s.y || []).slice() },
+        table: s.t || "coville", types: (s.y || []).slice(), env: s.e || null },
       check: { roll: cur.check, hit: cur.hit, needs: area.min },
       type: null, encounter: null, loot: null, spot: null, summary: "No encounter"
     };
@@ -727,7 +760,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, tableTypes, roll2d6, viable };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, tableTypes, roll2d6, viable };
 })(typeof window !== "undefined" ? window : globalThis);
 
 if (prev === undefined) delete g.CATALOG; else g.CATALOG = prev;

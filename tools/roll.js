@@ -8,7 +8,7 @@
  *
  * Options: --levels, --difficulty (low|moderate|high), --area (wilderness|dangerous|treacherous|certain), --zone,
  * --gang, --hex, --books (comma-separated keys), --seed (number or any text), --ops (r h e t), --table (coville, crypt,
- * underdark, hideout, temple, lair, vault), --types (comma-separated creature types, like undead,ooze), --json for the full result.
+ * underdark, hideout, temple, lair, vault, wilds), --env (forest, swamp, underdark, ...), --types (comma-separated creature types, like undead,ooze), --json for the full result.
  */
 'use strict';
 const E = require('../dist/encounters.js');
@@ -26,7 +26,7 @@ function parse(argv) {
     else if (k === 'books') o.books = v.split(',');
     else if (k === 'types') o.types = v.split(',');
     else if (k === 'seed') o.seed = /^\d+$/.test(v) ? Number(v) : v;
-    else if (['difficulty', 'area', 'zone', 'gang', 'hex', 'ops', 'table'].includes(k)) o[k] = v;
+    else if (['difficulty', 'area', 'zone', 'gang', 'hex', 'ops', 'table', 'env'].includes(k)) o[k] = v;
     else throw new Error(`Unknown option --${k}.`);
   }
   return { o, json, code };
