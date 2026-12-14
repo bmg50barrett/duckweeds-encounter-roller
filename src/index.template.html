@@ -209,6 +209,7 @@
           <option value="6">Wilderness</option>
           <option value="5">Dangerous</option>
           <option value="4">Treacherous</option>
+          <option value="1">Certain (planned)</option>
         </select>
       </div>
       <div class="tipped">
@@ -308,51 +309,11 @@
 </script>
 <script>
   const E = window.Encounters;
-  const AREAS = {
-    "6": { name: "Wilderness",  min: 6, odds: "6",         pct: "1 in 6" },
-    "5": { name: "Dangerous",   min: 5, odds: "5 or 6",    pct: "1 in 3" },
-    "4": { name: "Treacherous", min: 4, odds: "4, 5 or 6", pct: "1 in 2" }
-  };
-  const SPOT = [
-    { range: [1,1], name: "The Party spots the Encounter", short: "Party first", text: "The Party spots the Encounter early, and gets to choose how to approach.",
-      tag: "good", effect: "Party has surprise. The encounter is Surprised and rolls Initiative with Disadvantage." },
-    { range: [2,2], name: "The Encounter spots the Party", short: "Encounter first", text: "The Encounter spots the Party. This does not have to mean an ambush, but can result in surprised status.",
-      tag: "bad", effect: "Encounter has surprise. The party is Surprised and rolls Initiative with Disadvantage." },
-    { range: [3,4], name: "Both spot each other", short: "Both", text: "Both sides spot each other at roughly the same time.",
-      tag: "even", effect: "No surprise. Everyone rolls Initiative normally." }
-  ];
-
-  // Coville Loot Table (2d6). Coins and magic items come from the 2024 DMG treasure tables, kept low for a low-fantasy game.
-  const LOOT = {
-    2: { name: "Covenant cache", text: "A hidden scholar's satchel, wrapped in oilcloth and warded with a faint rune.",
-      use: "One Common (or rarely Uncommon) item from the DMG Arcana table, plus notes that point toward somewhere the Covenant cares about." },
-    3: { name: "Erzmark relic", text: "A dwarven heirloom half-buried where it was dropped or hidden: a clan-marked tool, seal, or keepsake.",
-      use: "One item from the DMG Relics table, or a valuable mundane heirloom. Someone in the Erzmark will want it back." },
-    4: { name: "Dead Dominion courier", text: "A hobgoblin runner, dead a day or two, still clutching a sealed message case.",
-      use: "Orders, a patrol route, or a map that reveals a hex, plus Armaments-style gear (DMG Individual Treasure, Armaments)." },
-    5: { name: "Abandoned camp", text: "A cold firepit, a torn tent, and packs left in a hurry.",
-      use: "Rations, rope, bedrolls and other supplies. Under survival rules this is worth more than gold. Why they left is up to you." },
-    6: { name: "Dead traveler's pack", text: "Bones or a fresh body by the roadside, and a pack nobody has picked through yet.",
-      use: "Coins from the DMG Individual Treasure table for the party's level, and one trinket." },
-    7: { name: "Battlefield salvage", text: "The leavings of a skirmish between hobgoblins and Merrowyn soldiers: broken pikes, dented helms, a few bodies.",
-      use: "Mundane weapons and armor. Possibly a Legion firearm, with a malfunction so it doesn't unbalance the game." },
-    8: { name: "Forager's luck", text: "A patch of useful growth, or a herbalist's dropped satchel.",
-      use: "Herbs and crafting materials, maybe a Potion of Healing. Good fuel for downtime crafting and foraging." },
-    9: { name: "Bandit stash", text: "A loose stone, a hollow stump, a buried strongbox. Somebody's savings.",
-      use: "Coins and trade goods (DMG Individual Treasure). It belongs to the local gang, and they will notice it's gone." },
-    10: { name: "Wayside shrine", text: "A small roadside shrine with offerings left at its foot.",
-      use: "Coins, candles, a minor charm. Taking from it should cost something with that faith or its followers." },
-    11: { name: "Something the Kelipah touched", text: "An ordinary object gone sour and wrong, the ground around it dead.",
-      use: "A strange, slightly cursed curio, a clue to how the book's energy spreads, or both." },
-    12: { name: "The real thing", text: "Something genuinely valuable, lost or hidden here long ago.",
-      use: "One Uncommon magic item (DMG themed tables), or a map that reveals a dungeon hex on the regional map." }
-  };
+  const { AREAS, SPOT, LOOT } = E;
 
   const $ = id => document.getElementById(id);
-  // All randomness comes from one seeded generator so a seed can replay a roll exactly.
-  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  const newSeed = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0]; } catch (e) { return Math.floor(Math.random() * 4294967296); } };
+  // All randomness comes from one seeded generator so a seed can replay a roll exactly (see Encounters.roll).
+  const { mulberry32, newSeed } = E;
   let rng = Math.random;
   const d = sides => 1 + Math.floor(rng() * sides);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -403,7 +364,8 @@
     const t = +$("difficulty").value;
     const w = E.windowFor(levels, t);
     $("gangWrap").classList.toggle("hidden", $("zone").value !== "bandits");
-    $("areaTip").innerHTML = `${a.name}: encounter on a <b>${a.odds}</b> on the d6 (${a.pct} chance per hex).`;
+    $("areaTip").innerHTML = a.min === 1 ? `${a.name}: the d6 is still rolled, but <b>every roll</b> is an encounter. For a planned encounter.`
+      : `${a.name}: encounter on a <b>${a.odds}</b> on the d6 (${a.pct} chance per hex).`;
     $("diffTip").innerHTML = `${E.TIERS[t]} encounters spend <b>${fmt(w.floor)} to ${fmt(w.ceil)} XP</b> for this party (budget ${fmt(w.target)}, plus 10% grace).`;
   }
 
@@ -622,30 +584,8 @@
   }
 
   // ---------- Seeds ----------
-  // Format: C1.<levels>.<area><difficulty><zone><gang>.<hex>.<books>.<seed>.<actions>
-  const ZONE_KEYS = [...$("zone").options].map(o => o.value);
-  const GANG_KEYS = [...$("gang").options].map(o => o.value);
-  const BOOK_KEYS = E.BOOKS.map(b => b[0]);
-  function encodeSeed(s, seed, ops) {
-    let mask = 0n; s.b.forEach(k => { const i = BOOK_KEYS.indexOf(k); if (i >= 0) mask |= 1n << BigInt(i); });
-    return ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
-      s.x.replace(/[^A-Z0-9]/g, ""), mask.toString(36), seed.toString(36), ops.join("")].join(".");
-  }
-  function decodeSeed(str) {
-    const parts = String(str).trim().split(".");
-    if (parts.length !== 7 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
-    const l = parts[1].split("-").map(Number);
-    if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
-    const o = parts[2];
-    if (!/^[456][012]\d\d$/.test(o) || !ZONE_KEYS[+o[2]] || !GANG_KEYS[+o[3]]) throw new Error("The settings in this seed are invalid.");
-    if (!/^[A-Z0-9]{0,4}$/.test(parts[3])) throw new Error("The hex in this seed is invalid.");
-    let mask; try { mask = [...parts[4]].reduce((acc, ch) => acc * 36n + BigInt(parseInt(ch, 36)), 0n); } catch (e) { throw new Error("The sources in this seed are invalid."); }
-    const b = BOOK_KEYS.filter((k, i) => (mask >> BigInt(i)) & 1n);
-    const seed = parseInt(parts[5], 36);
-    if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
-    if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b }, seed, ops: [...parts[6]] };
-  }
+  // Format and checks live in the engine (Encounters.encodeSeed and decodeSeed), shared with Encounters.roll.
+  const { encodeSeed, decodeSeed } = E;
   function currentSeed() {
     if (session) return encodeSeed(session.snap, session.seed, session.ops);
     if (pendingSeed == null) pendingSeed = newSeed(); // no roll yet: the next roll will use this seed
