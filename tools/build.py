@@ -1,4 +1,6 @@
 """Build dist/index.html: one self-contained page with the engine and monster catalog inlined.
+Also builds dist/encounters.js: the engine and catalog with no page, for other tools (Dungeon-Maker, the
+command line, Node). It is as private as the catalog: keep it out of public repos.
 
 Usage: python tools/build.py
 """
@@ -16,3 +18,19 @@ out = root / "dist" / "index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(template.replace("/*ENGINE*/", "window.CATALOG = " + catalog + ";\n" + engine), encoding="utf-8")
 print(f"Wrote {out.relative_to(root)} ({out.stat().st_size // 1024} KB)")
+
+lib = root / "dist" / "encounters.js"
+lib.write_text(
+    "/* Duckweed's Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.\n"
+    " * Browser: <script src=\"encounters.js\"></script>, then window.Encounters.roll({...}).\n"
+    " * Node: const E = require(\"./encounters.js\"); E.roll({...}). See README, Headless use.\n"
+    " * Holds the private catalog: keep this file out of public repos. */\n"
+    "(function (g) {\n"
+    "var prev = g.CATALOG;\n"
+    "g.CATALOG = " + catalog.strip() + ";\n"
+    + engine +
+    "\nif (prev === undefined) delete g.CATALOG; else g.CATALOG = prev;\n"
+    "if (typeof module === \"object\" && module.exports) module.exports = g.Encounters;\n"
+    "})(typeof window !== \"undefined\" ? window : globalThis);\n",
+    encoding="utf-8")
+print(f"Wrote {lib.relative_to(root)} ({lib.stat().st_size // 1024} KB)")

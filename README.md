@@ -4,7 +4,7 @@ A random encounter roller for hexcrawl travel in Aeldara, my homebrew D&D settin
 
 Each time the party enters a hex, the roller makes up to four rolls:
 
-1. **Encounter check (1d6)** against the area's danger. Wilderness triggers on a 6, Dangerous on 5-6, Treacherous on 4-6.
+1. **Encounter check (1d6)** against the area's danger. Wilderness triggers on a 6, Dangerous on 5-6, Treacherous on 4-6. Certain triggers on any roll, for a planned encounter.
 2. **What is it (2d6)** on the Coville Region table: hobgoblins, factions, plant life, wolves, loot, wildcats, fungus, magical, fiends and wizards.
 3. **The encounter.** A themed group built to the party's XP budget, using the 2024 rules (budget per character, Low, Moderate or High, plus 10% grace). A 7 rolls the Coville Loot Table instead.
 4. **Who spots who (1d4).** The side that gets spotted is Surprised and rolls Initiative with Disadvantage.
@@ -21,6 +21,34 @@ Open `dist/index.html` in Chrome or Edge. It's one self-contained file, so no se
 - **Sources** controls which books the creature filters draw from. The 2025 and 2014 Monster Manuals, Monsters of the Multiverse and the 2014 basic monsters are on by default.
 
 Settings and the travel log are kept in the browser's local storage.
+
+## Headless use
+
+The roller also works without the page, for other tools such as Dungeon-Maker. `python tools/build.py` writes
+`dist/encounters.js`, the engine and catalog with no page, which loads in a browser (`<script src="encounters.js">`, then
+`window.Encounters`) or in Node (`require("./dist/encounters.js")`). It holds the catalog, so it is as private as this repo.
+
+One call makes a whole roll, with the same dice in the same order as the page:
+
+```js
+const r = Encounters.roll({ levels: [3, 3, 3, 3], difficulty: "moderate", area: "certain", zone: "dwarves", seed: 12345 });
+Encounters.roll("C1.3-3-3-3.4100..f.abc123.r");   // replay a seed code from the page
+```
+
+Every option is optional: `levels`, `difficulty` (low, moderate, high), `area` (wilderness, dangerous, treacherous,
+certain), `zone`, `gang`, `hex`, `books`, `seed` (a number up to 4294967295, or any text, which is hashed, so a caller can
+seed from its own key like `"482910337:room-5"`) and `ops` (the page's buttons replayed in order: `r` rebuild group, `h`
+harder, `e` easier, `t` reroll the 2d6). It returns plain JSON: `code` (the seed code that replays it, here or on the
+page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, source and link, the XP window), `loot`,
+`spot` and a one-line `summary`. Seed codes from the page and from `roll` are interchangeable.
+
+From the command line:
+
+```
+node tools/roll.js --levels 3,3,3,3 --difficulty moderate --area treacherous --zone dwarves
+node tools/roll.js --area certain --seed 12345 --json
+node tools/roll.js C1.3-3-3-3.4100..f.abc123.r
+```
 
 ## How encounters are built
 
@@ -50,11 +78,13 @@ The catalog is drawn from books I own, so this repo should stay private.
 
 ```
 src/index.template.html   page markup, styles and UI script (has a /*ENGINE*/ placeholder)
-src/engine.js             budgets, themes, rosters and the encounter builder
+src/engine.js             budgets, themes, rosters, dice tables, seed codes, the builder and Encounters.roll
 data/catalog.json         monster catalog
 tools/extract_catalog.py  Foundry export -> catalog
-tools/build.py            inlines engine + catalog into dist/index.html
+tools/build.py            inlines engine + catalog into dist/index.html, and writes dist/encounters.js (headless)
+tools/roll.js             roll from the command line (uses dist/encounters.js)
 tests/engine.test.js      every type, zone, gang and difficulty across five party setups
+tests/roll.test.js        Encounters.roll replays 300 seed codes the page rolled (tests/pinned-seeds.json) the same way
 tests/browser_smoke.py    seeds, Save Encounter state, Roll button stability
 ```
 
@@ -62,6 +92,7 @@ After changing anything in `src/` or `data/`, run `python tools/build.py`, then:
 
 ```
 node tests/engine.test.js
+node tests/roll.test.js
 python tests/browser_smoke.py      # needs: pip install playwright
 ```
 
