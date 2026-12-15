@@ -1,6 +1,8 @@
-# Duckweed's Encounter Roller
+# Encounter Roller
 
 A random encounter roller for hexcrawl travel in Aeldara, my homebrew D&D setting. It currently covers the Coville Region from *The Book Before the Banner*. More regions will follow.
+
+The page is in the house style of Duckweed's D&D Tools, shared with [Dungeon Drafter](https://github.com/bmg50barrett/Dungeon-Maker) and the [Loot Generator](https://github.com/bmg50barrett/Loot-Generator): settings on the left, the result on the right in a double gold frame, a top bar that links the three tools, and two themes, Parchment and Lamplight (remembered across the three tools). `aeldara.css`, `aeldara.js` and `fonts/` are copies of Dungeon-Maker's originals (change them there and copy them here); `tools/build.py` inlines the first two into `dist/index.html`, which takes its fonts from `fonts/` beside `dist/`. `node tests/style.test.js` checks the copies have not drifted (with a Dungeon-Maker folder beside this one).
 
 Each time the party enters a hex, the roller makes up to four rolls:
 

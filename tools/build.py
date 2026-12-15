@@ -11,8 +11,15 @@ template = (root / "src" / "index.template.html").read_text(encoding="utf-8")
 engine = (root / "src" / "engine.js").read_text(encoding="utf-8")
 catalog = (root / "data" / "catalog.json").read_text(encoding="utf-8")
 
-if "/*ENGINE*/" not in template:
-    raise SystemExit("Template is missing the /*ENGINE*/ placeholder.")
+for mark in ("/*ENGINE*/", "/*AELDARA_CSS*/", "/*AELDARA_JS*/"):
+    if mark not in template:
+        raise SystemExit(f"Template is missing the {mark} placeholder.")
+
+# The house style shared by Duckweed's D&D Tools (copies of Dungeon-Maker's aeldara.css and aeldara.js), inlined so the
+# page stays one file. The page is in dist/, so its fonts are in ../fonts/.
+aeldara_css = (root / "aeldara.css").read_text(encoding="utf-8").replace("url('fonts/", "url('../fonts/")
+aeldara_js = (root / "aeldara.js").read_text(encoding="utf-8")
+template = template.replace("/*AELDARA_CSS*/", aeldara_css).replace("/*AELDARA_JS*/", aeldara_js)
 
 out = root / "dist" / "index.html"
 out.parent.mkdir(exist_ok=True)
@@ -21,7 +28,7 @@ print(f"Wrote {out.relative_to(root)} ({out.stat().st_size // 1024} KB)")
 
 lib = root / "dist" / "encounters.js"
 lib.write_text(
-    "/* Duckweed's Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.\n"
+    "/* Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.\n"
     " * Browser: <script src=\"encounters.js\"></script>, then window.Encounters.roll({...}).\n"
     " * Node: const E = require(\"./encounters.js\"); E.roll({...}). See README, Headless use.\n"
     " * Served from https://bmg50barrett.github.io/duckweeds-encounter-roller/dist/encounters.js */\n"

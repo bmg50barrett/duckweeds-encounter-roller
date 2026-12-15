@@ -1,4 +1,4 @@
-/* Duckweed's Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.
+/* Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.
  * Browser: <script src="encounters.js"></script>, then window.Encounters.roll({...}).
  * Node: const E = require("./encounters.js"); E.roll({...}). See README, Headless use.
  * Served from https://bmg50barrett.github.io/duckweeds-encounter-roller/dist/encounters.js */
