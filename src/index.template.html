@@ -21,25 +21,39 @@
   .hidden { display: none !important; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-  /* two panes, like Dungeon Drafter: the settings on the left, the encounter in the double gold frame on the right */
-  /* three columns: the settings, then the log and references, then the encounter (the log column drops under the
-     settings on a narrower screen) */
-  .app {
-    display: grid; grid-template-columns: 440px 380px minmax(0, 1fr); grid-template-areas: 'settings meta stage';
-    min-height: calc(100vh - var(--suite-bar));
+  /* the settings in two columns that fold away (like Dungeon Drafter's), then the encounter. The open columns sit side by
+     side in their usual order; the folded ones stack in one narrow bar at the left, so folding gives the room to the result */
+  /* exactly the window's height, as in Dungeon Drafter: the columns scroll on their own, and so does the result */
+  .app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: calc(100vh - var(--suite-bar)); }
+  .columns { display: grid; grid-template-columns: auto auto auto; grid-template-rows: max-content max-content minmax(0, 1fr); min-height: 0; max-width: 80vw; overflow: auto; background: var(--paper); border-right: 1px solid var(--tint); }
+  .col { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-left: 1px solid var(--tint); grid-row: 1 / -1; transition: width 0.22s ease; }
+  .col:first-child { border-left: 0; }
+  #col-encounter { width: 440px; }
+  #col-journal { width: 380px; }
+  .col:nth-child(1):not(.collapsed) { grid-column: 2; }
+  .col:nth-child(2):not(.collapsed) { grid-column: 3; }
+  .col.collapsed { width: 48px !important; grid-column: 1; grid-row: auto; border-left: 0; }
+  #col-encounter .col-body { min-width: 440px; }
+  #col-journal .col-body { min-width: 380px; }
+  .col-body { display: flex; flex-direction: column; gap: 22px; padding: 18px 28px 32px; transition: opacity 0.2s ease 0.05s, visibility 0s; }
+  .col.collapsed .col-body { height: 0; padding: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s ease, visibility 0s 0.22s; }
+  .col-head { margin: 0 28px; border-bottom: var(--stroke-section) solid var(--gold); }
+  .col-toggle {
+    display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; height: auto; padding: 8px 0 6px;
+    font-family: var(--font-display); font-size: 24px; line-height: 1.1; color: var(--heading); background: none; border: 0; cursor: pointer;
   }
-  .settings { grid-area: settings; }
-  .meta { grid-area: meta; padding: 24px 28px 32px; background: var(--paper); border-right: 1px solid var(--tint); }
-  .meta .blades details:first-child { border-top: 0; }
-  .stage { grid-area: stage; }
-  @media (max-width: 1280px) {
-    .app { grid-template-columns: 440px minmax(0, 1fr); grid-template-areas: 'settings stage' 'meta stage'; grid-template-rows: auto 1fr; }
-    .meta { padding-top: 0; }
-  }
-  .settings { display: flex; flex-direction: column; gap: 22px; padding: 24px 28px 32px; background: var(--paper); border-right: 1px solid var(--tint); }
-  .stage { padding: 24px 28px; background: var(--paper); }
+  .col-toggle:hover { color: var(--ink); background: none; }
+  .col-icon { flex: none; width: 22px; height: 22px; margin-right: 10px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+  .col-chevron { flex: none; width: 14px; height: 14px; margin-left: auto; color: var(--muted); }
+  .col.collapsed .col-head { margin: 0; border-bottom: 0; }
+  .col.collapsed .col-toggle { flex-direction: column; justify-content: flex-start; gap: 14px; padding: 14px 0; }
+  .col.collapsed .col-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .col.collapsed .col-chevron { order: -2; transform: rotate(180deg); margin-left: 0; }
+  .col.collapsed .col-icon { order: -1; margin-right: 0; }
+  .stage { min-height: 0; overflow: auto; overflow-anchor: none; padding: 24px 28px; background: var(--paper); }
+  h3 { margin: 0 0 10px; padding-bottom: 6px; font-family: var(--font-display); font-weight: 400; font-size: 21px; color: var(--heading); border-bottom: var(--stroke-section) solid var(--gold); }
+  @media (prefers-reduced-motion: reduce) { .col, .col-body, .col.collapsed .col-body { transition: none; } }
   h1 { margin: 0; padding-bottom: 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--heading); border-bottom: var(--stroke-chapter) solid var(--gold); }
-  .byline { margin: 6px 0 0; font-family: var(--font-fell); font-style: italic; font-size: 17px; color: var(--muted); }
   h2 { margin: 0 0 10px; padding-bottom: 6px; font-family: var(--font-display); font-weight: 400; font-size: 24px; color: var(--heading); border-bottom: var(--stroke-section) solid var(--gold); }
 
   /* inputs: one height for everything pressed or typed in */
@@ -98,15 +112,15 @@
   .seed-msg.err, .save-msg.err { color: var(--alert); border-color: var(--alert); }
 
   /* the folded sections: Travel Log, creature types, sources, tables */
-  .blades { display: flex; flex-direction: column; }
-  .blades details { border-top: 1px solid var(--tint); }
-  .blades details:last-child { border-bottom: 1px solid var(--tint); }
-  .blades summary { display: flex; align-items: center; gap: 10px; min-height: 46px; list-style: none; cursor: pointer; font-family: var(--font-display); font-size: 20px; color: var(--heading); }
-  .blades summary::-webkit-details-marker { display: none; }
-  .blades summary::before { content: '\25B8'; font-family: var(--font-text); font-size: 13px; color: var(--gold); transition: transform .15s; }
-  .blades details[open] > summary::before { transform: rotate(90deg); }
-  .blades summary:hover { color: var(--ink); }
-  .blades summary small, #srcCount, #typeCount { margin-left: auto; font-family: var(--font-fell); font-style: italic; font-size: 15px; color: var(--muted); }
+  .folds { display: flex; flex-direction: column; }
+  .folds details { border-top: 1px solid var(--tint); }
+  .folds details:last-child { border-bottom: 1px solid var(--tint); }
+  .folds summary { display: flex; align-items: center; gap: 10px; min-height: 46px; list-style: none; cursor: pointer; font-family: var(--font-display); font-size: 20px; color: var(--heading); }
+  .folds summary::-webkit-details-marker { display: none; }
+  .folds summary::before { content: '\25B8'; font-family: var(--font-text); font-size: 13px; color: var(--gold); transition: transform .15s; }
+  .folds details[open] > summary::before { transform: rotate(90deg); }
+  .folds summary:hover { color: var(--ink); }
+  .folds summary small, #srcCount, #typeCount { margin-left: auto; font-family: var(--font-fell); font-style: italic; font-size: 15px; color: var(--muted); }
   .sources { padding: 0 0 14px; }
   .src-help { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .src-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
@@ -139,9 +153,9 @@
   /* the result: a page in a double gold frame */
   .frame { height: 100%; padding: var(--space-frame-inset); border: var(--stroke-frame-outer) solid var(--gold); }
   .sheet { display: flex; flex-direction: column; min-height: 100%; padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
-  .sheet-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 6px; padding-bottom: 8px; border-bottom: var(--stroke-chapter) solid var(--gold); }
+  .sheet-top { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin: 0 0 6px; padding-bottom: 8px; border-bottom: var(--stroke-chapter) solid var(--gold); }
   .sheet-top button.primary { width: auto; padding: 0 24px; }
-  .sheet-head { margin: 0; padding: 0; border: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); }
+  .sheet-head { white-space: nowrap; margin: 0; padding: 0; border: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); }
   .empty { padding: 40px 0; text-align: center; font-family: var(--font-fell); font-style: italic; color: var(--muted); }
   .step { display: grid; grid-template-columns: 64px 1fr; gap: 20px; padding: 18px 0; border-top: 1px solid var(--tint); align-items: start; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
   .step.show { opacity: 1; transform: none; }
@@ -188,9 +202,17 @@
   .loot-out .x { font-size: 15px; color: var(--muted); }
 
   @media (max-width: 900px) {
-    .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'settings' 'stage' 'meta'; grid-template-rows: none; }
-    .meta { padding-top: 16px; border-right: 0; }
-    .settings { border-right: 0; border-bottom: 1px solid var(--tint); }
+    /* on a phone the columns stack above the result, full width, and still fold */
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
+    .stage { overflow: visible; }
+    .columns { display: block; max-width: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--tint); }
+    .col, #col-encounter, #col-journal, .col.collapsed { width: auto !important; border-left: 0; }
+    .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; }
+    .col.collapsed .col-head { margin: 0 28px; }
+    .col.collapsed .col-toggle { flex-direction: row; padding: 8px 0 6px; }
+    .col.collapsed .col-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
+    .col.collapsed .col-chevron { order: 0; margin-left: auto; }
+    .col.collapsed .col-icon { order: 0; margin-right: 10px; }
     .stage { padding: 16px; }
     .sheet { padding: 20px 18px; }
   }
@@ -212,14 +234,20 @@
   </div>
 </header>
 <div class="app">
-  <aside class="settings">
-    <div>
-      <h1>Encounter Roller</h1>
-      <p class="byline">Random encounters for 5.5e, built to the 2024 budgets</p>
-    </div>
+  <!-- the settings in two columns that fold away, like Dungeon Drafter's: a folded column joins the narrow bar at the left -->
+  <div class="columns">
+  <section class="col" id="col-encounter" data-col="encounter">
+    <h2 class="col-head">
+      <button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-encounter-body" title="Collapse Encounter">
+        <svg class="col-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v4l-9 9-4-4 9-9z"/><path d="M5 12l7 7M7.5 16.5L4 20"/></svg>
+        <span class="col-title">Encounter</span>
+        <svg class="col-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </h2>
+    <div class="col-body" id="col-encounter-body">
 
     <section>
-      <h2>Party</h2>
+      <h3>Party</h3>
       <div id="party"></div>
       <div class="party-foot">
         <button type="button" id="addPc">Add character</button>
@@ -228,7 +256,7 @@
     </section>
 
     <section>
-      <h2 id="modeTitle">Enter a Hex</h2>
+      <h3 id="modeTitle">Enter a Hex</h3>
       <div class="modes" role="group" aria-label="Mode">
         <button type="button" id="modeHex" aria-pressed="true" title="Hexploration: the party enters a hex, and the area danger decides whether anything happens">Hexploration</button>
         <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the theme and environment you pick">Single encounter</button>
@@ -297,7 +325,7 @@
       <div class="seed-msg" id="seedMsg"></div>
     </section>
 
-    <div class="blades">
+    <div class="folds">
       <details>
         <summary>Creature types <span id="typeCount"></span></summary>
         <div class="sources">
@@ -307,11 +335,20 @@
         </div>
       </details>
     </div>
-  </aside>
+    </div>
+  </section>
 
   <!-- the second column: things about the trip and the books, not the next roll -->
-  <aside class="meta" aria-label="Log and references">
-    <div class="blades">
+  <section class="col" id="col-journal" data-col="journal">
+    <h2 class="col-head">
+      <button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-journal-body" title="Collapse Journal">
+        <svg class="col-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>
+        <span class="col-title">Journal</span>
+        <svg class="col-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </h2>
+    <div class="col-body" id="col-journal-body">
+    <div class="folds">
       <details id="logCard">
         <summary>Travel Log <small id="logCount"></small></summary>
         <div id="log" class="log-scroll"><div class="empty">No hexes entered yet.</div></div>
@@ -342,14 +379,16 @@
         <table class="ref" id="refSpot"><thead><tr><th>1d4</th><th>Who spots who</th></tr></thead><tbody></tbody></table>
       </details>
     </div>
-  </aside>
+    </div>
+  </section>
+  </div>
 
   <main class="stage">
     <div class="frame">
       <div class="sheet">
-        <!-- the result's heading, with the Roll button at its right, as Dungeon Drafter has its buttons over the map -->
+        <!-- the title, with the Roll button at its right, as Dungeon Drafter has its buttons over the map -->
         <div class="sheet-top">
-          <h2 class="sheet-head">Result</h2>
+          <h1 class="sheet-head">Encounter Roller</h1>
           <button type="button" class="primary" id="roll">Roll Encounter</button>
         </div>
         <div id="resultBox"><div id="result"><div class="empty">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
@@ -391,6 +430,31 @@
     get(k, def) { try { const v = localStorage.getItem("coville-" + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
     set(k, v) { try { localStorage.setItem("coville-" + k, JSON.stringify(v)); } catch (e) {} }
   };
+
+  // ---------- Folding columns ----------
+  // Like Dungeon Drafter's blades: a header button folds a column to an icon in the narrow bar at the left, and the
+  // page remembers which are folded. A first visit opens both, unless the window is too narrow for both beside the result.
+  const COLS = ["encounter", "journal"];
+  let folded = store.get("columns", null);
+  if (!Array.isArray(folded)) folded = window.innerWidth < 1280 && window.innerWidth > 900 ? ["journal"] : [];
+  folded = folded.filter(c => COLS.includes(c));
+  function showColumns() {
+    document.querySelectorAll(".col").forEach(col => {
+      const shut = folded.includes(col.dataset.col);
+      const btn = col.querySelector(".col-toggle");
+      const name = col.querySelector(".col-title").textContent;
+      col.classList.toggle("collapsed", shut);
+      btn.setAttribute("aria-expanded", String(!shut));
+      btn.title = (shut ? "Expand " : "Collapse ") + name;
+    });
+  }
+  document.querySelectorAll(".col-toggle").forEach(btn => btn.addEventListener("click", () => {
+    const id = btn.closest(".col").dataset.col;
+    folded = folded.includes(id) ? folded.filter(c => c !== id) : folded.concat(id);
+    store.set("columns", folded);
+    showColumns();
+  }));
+  showColumns();
 
   // ---------- Party ----------
   let levels = store.get("levels", [3, 3, 3, 3]);

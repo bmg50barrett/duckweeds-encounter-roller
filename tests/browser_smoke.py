@@ -46,6 +46,8 @@ async def main():
         # Button stability: scroll down like a reader, click, check the button didn't move.
         moved = 0
         for _ in range(20):
+            # the button is disabled while a result is revealed; a reader waits for it, so the test does too
+            await pg.wait_for_function("!document.getElementById('roll').disabled")
             await pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
             await pg.wait_for_timeout(50)
             before = (await (await pg.query_selector("#roll")).bounding_box())["y"]
