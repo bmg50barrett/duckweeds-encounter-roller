@@ -765,7 +765,23 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       12: row("Bound guardian", "Something powerful bound to guard the vault.", [T("Bound guardian", "solo", [],
         [F({ t: ["elemental", "celestial", "construct"], n: /invisible stalker|gargoyle|xorn|galeb|naga|sacred statue|shield guardian|clay golem|stone golem|iron golem|efreeti|djinni|dao|marid/i })],
         { text: "A guardian bound here by old magic." })])
-    } }
+    } },
+    // Random monsters: no theme at all. Each row is a kind of group (a lone monster, a pack, a leader and its band) of any
+    // creature type, one theme per type, so a creature-type filter picks among just those types.
+    random: (() => {
+      const kinds = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
+      const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+      const lone = kinds.map(t => T(`${cap(t)}: lone monster`, "solo", [], [F({ t })], { text: `A single ${t}.` }));
+      const pack = kinds.map(t => T(`${cap(t)}: pack`, "pack", [], [F({ t, not: /swarm/i })], { text: `A group of ${t}s of one kind.` }));
+      const band = kinds.map(t => T(`${cap(t)}: leader and band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` }));
+      const r = (name, text, themes) => row(name, text, themes);
+      return { name: "Random monsters", text: "Any creatures, no theme: pick creature types to keep to those, and an environment to fit the place.", types: {
+        2: r("Lone monster", "A single creature.", lone), 3: r("Leader and band", "A leader and its followers.", band),
+        4: r("Pack", "A group of one kind.", pack), 5: r("Pack", "A group of one kind.", pack), 6: r("Leader and band", "A leader and its followers.", band),
+        7: r("Pack", "A group of one kind.", pack), 8: r("Leader and band", "A leader and its followers.", band), 9: r("Pack", "A group of one kind.", pack),
+        10: r("Pack", "A group of one kind.", pack), 11: r("Leader and band", "A leader and its followers.", band), 12: r("Lone monster", "A single creature.", lone)
+      } };
+    })()
   };
   const TABLE_KEYS = Object.keys(TABLES);
   const ENVIRONMENTS = ["arctic", "coastal", "desert", "forest", "grassland", "hill", "mountain", "planar", "swamp", "underdark", "underwater", "urban"];
