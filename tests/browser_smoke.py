@@ -39,6 +39,9 @@ async def main():
 
         await pg.select_option("#zone", "dwarves"); await pg.click("#addPc")
         await pg.click("#roll"); await pg.wait_for_timeout(1700)
+        # the seed is in the Journal column, which starts folded on a narrow window
+        if await pg.is_hidden("#seedText"):
+            await pg.click("#col-journal .col-toggle"); await pg.wait_for_timeout(300)
         await pg.fill("#seedText", seed); await pg.click("#loadSeed"); await pg.wait_for_timeout(2200)
         if flat(await pg.inner_text("#result")) != original:
             failures.append("seed did not replay the same result")

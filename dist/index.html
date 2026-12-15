@@ -301,7 +301,7 @@
   /* exactly the window's height, as in Dungeon Drafter: the columns scroll on their own, and so does the result */
   .app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: calc(100vh - var(--suite-bar)); }
   .columns { display: grid; grid-template-columns: auto auto auto; grid-template-rows: max-content max-content minmax(0, 1fr); min-height: 0; max-width: 80vw; overflow: auto; background: var(--paper); border-right: 1px solid var(--tint); }
-  .col { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-left: 1px solid var(--tint); grid-row: 1 / -1; transition: width 0.22s ease; }
+  .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--tint); grid-row: 1 / -1; transition: width 0.22s ease; }
   .col:first-child { border-left: 0; }
   #col-encounter { width: 440px; }
   #col-journal { width: 380px; }
@@ -310,8 +310,9 @@
   .col.collapsed { width: 48px !important; grid-column: 1; grid-row: auto; border-left: 0; }
   #col-encounter .col-body { min-width: 440px; }
   #col-journal .col-body { min-width: 380px; }
-  .col-body { display: flex; flex-direction: column; gap: 22px; padding: 18px 28px 32px; transition: opacity 0.2s ease 0.05s, visibility 0s; }
-  .col.collapsed .col-body { height: 0; padding: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s ease, visibility 0s 0.22s; }
+  /* each open column scrolls on its own, as in Dungeon Drafter */
+  .col-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 18px 28px 32px; transition: opacity 0.2s ease 0.05s, visibility 0s; }
+  .col.collapsed .col-body { flex: none; height: 0; padding: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s ease, visibility 0s 0.22s; }
   .col-head { margin: 0 28px; border-bottom: var(--stroke-section) solid var(--gold); }
   .col-toggle {
     display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; height: auto; padding: 8px 0 6px;
@@ -333,6 +334,9 @@
 
   /* inputs: one height for everything pressed or typed in */
   label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .grid > .wide { grid-column: 1 / -1; }
+  span.label { display: block; margin-bottom: 6px; font-weight: 600; }
+  span.label .count { font-weight: 400; font-style: italic; color: var(--muted); }
   select, input[type=text], input[type=number] {
     width: 100%; height: var(--tap); margin: 0; padding: 0 12px; font: inherit; font-weight: 400; color: var(--ink);
     background: var(--field); border: 1px solid var(--write-in);
@@ -482,7 +486,7 @@
     .stage { overflow: visible; }
     .columns { display: block; max-width: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--tint); }
     .col, #col-encounter, #col-journal, .col.collapsed { width: auto !important; border-left: 0; }
-    .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; }
+    .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; overflow: visible; }
     .col.collapsed .col-head { margin: 0 28px; }
     .col.collapsed .col-toggle { flex-direction: row; padding: 8px 0 6px; }
     .col.collapsed .col-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
@@ -579,9 +583,9 @@
           <label for="table" id="tableLabel">Encounter table</label>
           <select id="table"></select>
         </div>
-        <div id="envWrap" class="hidden">
-          <label for="env">Environment</label>
-          <select id="env"></select>
+        <div id="envWrap" class="hidden wide" role="group" aria-labelledby="envLabel">
+          <span class="label" id="envLabel">Environments <span class="count" id="envCount"></span></span>
+          <div class="chip-grid" id="env"></div>
         </div>
         <div id="hexWrap">
           <label for="hex">Hex (optional)</label>
@@ -590,15 +594,6 @@
       </div>
     </section>
 
-    <section class="seed">
-      <label for="seedText">Seed</label>
-      <div class="seed-btns">
-        <input type="text" id="seedText" spellcheck="false" autocomplete="off" placeholder="Paste a seed">
-        <button type="button" id="saveSeed" title="Copy the seed to your clipboard">Copy</button>
-        <button type="button" id="loadSeed" title="Load the seed in the field">Load</button>
-      </div>
-      <div class="seed-msg" id="seedMsg"></div>
-    </section>
 
     <div class="folds">
       <details>
@@ -623,6 +618,15 @@
       </button>
     </h2>
     <div class="col-body" id="col-journal-body">
+    <section class="seed">
+      <label for="seedText">Seed</label>
+      <div class="seed-btns">
+        <input type="text" id="seedText" spellcheck="false" autocomplete="off" placeholder="Paste a seed">
+        <button type="button" id="saveSeed" title="Copy the seed to your clipboard">Copy</button>
+        <button type="button" id="loadSeed" title="Load the seed in the field">Load</button>
+      </div>
+      <div class="seed-msg" id="seedMsg"></div>
+    </section>
     <div class="folds">
       <details id="logCard">
         <summary>Travel Log <small id="logCount"></small></summary>
@@ -748,8 +752,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const missing = new Set();
   // Unique named villains and setting-specific NPCs never come out of a filter.
   const UNIQUES = /baphomet|demogorgon|fraz-urb|graz'zt|juiblex|orcus|yeenoghu|zuggtmoy|bael|geryon|hutijin|moloch|titivilus|zariel|arch-hag|elder brain|elemental cataclysm|gulthias|tiamat|vecna|lolth|asmodeus|mephistopheles|dispater|levistus|glasya|belial|fierna|mammon|kostchtchie|pazuzu|sess'inek|ogremoch|imix|olhydra|yan-c-bin|strahd|acererak/i;
-  // env: an environment (a habitat, such as "forest" or "underdark"). Filters then keep only creatures of that habitat (or
-  // "any"); named lists are not touched.
+  // env: an environment (a habitat, such as "forest" or "underdark"), or several joined by "+" ("forest+hill"). Filters
+  // then keep only creatures of one of those habitats (or "any"); named lists are not touched.
   function resolve(sel, env) {
     const out = new Map();
     for (const part of sel) {
@@ -773,6 +777,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     let list = byKey.get(key);
     if (!list) {
       list = [];
+      const envs = env ? env.split("+") : [];
       for (const m of pool) {
         if (!enabledBooks.has(m.book)) continue;
         if (f.t && !(Array.isArray(f.t) ? f.t.includes(m.type) : m.type === f.t)) continue;
@@ -780,7 +785,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         if (f.n && !f.n.test(m.name)) continue;
         if (f.not && f.not.test(m.name)) continue;
         if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
-        if (env && !(m.hab.includes(env) || m.hab.includes("any"))) continue;
+        if (envs.length && !(m.hab.includes("any") || envs.some(e => m.hab.includes(e)))) continue;
         list.push(m);
       }
       byKey.set(key, list);
@@ -1318,7 +1323,13 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const BOOK_KEYS = BOOKS.map(b => b[0]);
   // Two more parts only when they are not the starting values, so older codes are unchanged:
   //   .<table>.<types>.<env>   a TABLES key (blank for Coville overland), creature types joined by "+" (blank for all), and
-  //   an environment (blank for any)
+  //   environments joined by "+" (blank for any; one environment reads as it always did)
+  // Environments as one key: no repeats, in ENVIRONMENTS order, joined by "+" ("" for any), so the same set always gives
+  // the same seed code and one environment stays the plain name it always was.
+  function envKey(list) {
+    const want = new Set((Array.isArray(list) ? list : String(list || "").split("+")).filter(Boolean));
+    return ENVIRONMENTS.filter(k => want.has(k)).join("+");
+  }
   function encodeSeed(s, seed, ops) {
     let mask = 0n; s.b.forEach(k => { const i = BOOK_KEYS.indexOf(k); if (i >= 0) mask |= 1n << BigInt(i); });
     const parts = ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
@@ -1336,8 +1347,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
     if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
-    const env = parts[9] || "";
-    if (env && !ENVIRONMENTS.includes(env)) throw new Error("The environment in this seed is invalid.");
+    const envs = parts[9] ? parts[9].split("+") : [];
+    if (envs.some(k => !ENVIRONMENTS.includes(k))) throw new Error("The environment in this seed is invalid.");
+    const env = envKey(envs);
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
     const o = parts[2];
@@ -1366,7 +1378,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // t reroll the 2d6), table (a TABLES key: coville, the default, or a dungeon table such as crypt or underdark) and
   // types (creature types to keep, such as ["undead", "ooze"]; with a filter, a 2d6 result that can give nothing of those
   // types is rolled again) and env (an environment, such as forest or underdark: filtered themes keep to creatures that
-  // live there). For a single encounter with no hex, use area "certain". Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
+  // live there; or a list of them, or "forest+hill": creatures from any of them). For a single encounter with no hex, use area "certain". Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
   const AREA_NAMES = { wilderness: "6", dangerous: "5", treacherous: "4", certain: "1", always: "1" };
   function settingsFrom(o) {
     const l = (o.levels || [3, 3, 3, 3]).map(Number);
@@ -1386,8 +1398,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const y = o.types ? [...new Set(o.types.map(k => String(k).toLowerCase()))].sort() : [];
     const bad = y.filter(k => !CREATURE_TYPES.includes(k));
     if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
-    const env = o.env ? String(o.env).toLowerCase() : "";
-    if (env && !ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment "${o.env}". Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    const envs = (Array.isArray(o.env) ? o.env : String(o.env || "").split(/[+,\s]+/)).map(k => String(k).toLowerCase()).filter(Boolean);
+    const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
+    if (badEnv.length) throw new Error(`Unknown environment ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    const env = envKey(envs);
     return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
   }
 
@@ -1450,7 +1464,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const out = {
       code: encodeSeed(s, seed, ops), seed,
       settings: { levels: s.l.slice(), area: area.name, difficulty: TIERS[s.d], zone: s.z, gang: s.z === "bandits" ? s.g : null, hex: s.x, books: s.b.slice(),
-        table: s.t || "coville", types: (s.y || []).slice(), env: s.e || null },
+        table: s.t || "coville", types: (s.y || []).slice(), env: s.e || null, envs: s.e ? s.e.split("+") : [] },
       check: { roll: cur.check, hit: cur.hit, needs: area.min },
       type: null, encounter: null, loot: null, spot: null, summary: "No encounter"
     };
@@ -1478,7 +1492,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, tableTypes, roll2d6, viable };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -1576,9 +1590,19 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function updateGang() { $("gangWrap").classList.toggle("hidden", mode === "single" || $("zone").value !== "bandits"); }
   $("modeHex").addEventListener("click", () => setMode("hex"));
   $("modeSingle").addEventListener("click", () => setMode("single"));
-  $("env").innerHTML = `<option value="">Any</option>` + E.ENVIRONMENTS.map(k => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
-  $("env").value = store.get("env", "");
-  $("env").addEventListener("change", () => store.set("env", $("env").value));
+  // Environments: on/off chips; creatures may come from any one turned on, and none on means every environment.
+  // Kept as one key, "forest+hill" (an older single choice reads the same).
+  let env = E.envKey(store.get("env", ""));
+  function renderEnv() {
+    const on = env ? env.split("+") : [];
+    $("env").innerHTML = E.ENVIRONMENTS.map(k => `<label class="chip"><input type="checkbox" data-env="${k}" ${on.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
+    $("envCount").textContent = on.length ? `(${on.length} on)` : "(all)";
+  }
+  $("env").addEventListener("change", () => {
+    env = E.envKey([...$("env").querySelectorAll("input:checked")].map(i => i.dataset.env));
+    store.set("env", env); $("envCount").textContent = env ? `(${env.split("+").length} on)` : "(all)";
+  });
+  renderEnv();
   setMode(mode);
 
   // ---------- Settings ----------
@@ -1680,7 +1704,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "neutral" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
-      x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? $("env").value : "" };
+      x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? env : "" };
   }
   function roll(seed) {
     seed = typeof seed === "number" ? seed : newSeed();
@@ -1857,7 +1881,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     for (const [id, v] of [["difficulty", String(s.d)], ...(s.a === "1" ? [] : [["zone", s.z], ["gang", s.g]])]) { $(id).value = v; store.set(id, v); }
     setMode(s.a === "1" ? "single" : "hex");
     if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
-    $("env").value = s.e || ""; store.set("env", $("env").value);
+    env = E.envKey(s.e || ""); store.set("env", env); renderEnv();
     $("hex").value = s.x;
     $("table").value = s.t || "coville"; store.set("table", $("table").value);
     types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
@@ -1993,7 +2017,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const single = s.a === "1";
     const area = single ? "Single encounter" : AREAS[s.a].name;
     const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
-    const where = single ? `${theme}${s.e ? `, ${s.e}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area`;
+    const where = single ? `${theme}${s.e ? `, ${s.e.split("+").join(" or ")}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area`;
     const faction = res && res.label ? res.label.replace(/^Secondary faction: /, "") : "";
     const zone = ZONE_NAMES[s.z] + (s.z === "bandits" ? ` (${E.GANGS[s.g].name})` : "");
     const spot = SPOT.find(x => x.short === e.spot);
@@ -2001,7 +2025,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", "campaign: The Book Before the Banner",
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e || "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single && s.z === "neutral" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single && s.z === "neutral" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(`### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);

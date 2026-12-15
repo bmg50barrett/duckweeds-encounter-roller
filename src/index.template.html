@@ -26,7 +26,7 @@
   /* exactly the window's height, as in Dungeon Drafter: the columns scroll on their own, and so does the result */
   .app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: calc(100vh - var(--suite-bar)); }
   .columns { display: grid; grid-template-columns: auto auto auto; grid-template-rows: max-content max-content minmax(0, 1fr); min-height: 0; max-width: 80vw; overflow: auto; background: var(--paper); border-right: 1px solid var(--tint); }
-  .col { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-left: 1px solid var(--tint); grid-row: 1 / -1; transition: width 0.22s ease; }
+  .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--tint); grid-row: 1 / -1; transition: width 0.22s ease; }
   .col:first-child { border-left: 0; }
   #col-encounter { width: 440px; }
   #col-journal { width: 380px; }
@@ -35,8 +35,9 @@
   .col.collapsed { width: 48px !important; grid-column: 1; grid-row: auto; border-left: 0; }
   #col-encounter .col-body { min-width: 440px; }
   #col-journal .col-body { min-width: 380px; }
-  .col-body { display: flex; flex-direction: column; gap: 22px; padding: 18px 28px 32px; transition: opacity 0.2s ease 0.05s, visibility 0s; }
-  .col.collapsed .col-body { height: 0; padding: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s ease, visibility 0s 0.22s; }
+  /* each open column scrolls on its own, as in Dungeon Drafter */
+  .col-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 22px; padding: 18px 28px 32px; transition: opacity 0.2s ease 0.05s, visibility 0s; }
+  .col.collapsed .col-body { flex: none; height: 0; padding: 0; overflow: hidden; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.15s ease, visibility 0s 0.22s; }
   .col-head { margin: 0 28px; border-bottom: var(--stroke-section) solid var(--gold); }
   .col-toggle {
     display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; height: auto; padding: 8px 0 6px;
@@ -58,6 +59,9 @@
 
   /* inputs: one height for everything pressed or typed in */
   label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .grid > .wide { grid-column: 1 / -1; }
+  span.label { display: block; margin-bottom: 6px; font-weight: 600; }
+  span.label .count { font-weight: 400; font-style: italic; color: var(--muted); }
   select, input[type=text], input[type=number] {
     width: 100%; height: var(--tap); margin: 0; padding: 0 12px; font: inherit; font-weight: 400; color: var(--ink);
     background: var(--field); border: 1px solid var(--write-in);
@@ -207,7 +211,7 @@
     .stage { overflow: visible; }
     .columns { display: block; max-width: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--tint); }
     .col, #col-encounter, #col-journal, .col.collapsed { width: auto !important; border-left: 0; }
-    .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; }
+    .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; overflow: visible; }
     .col.collapsed .col-head { margin: 0 28px; }
     .col.collapsed .col-toggle { flex-direction: row; padding: 8px 0 6px; }
     .col.collapsed .col-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
@@ -304,9 +308,9 @@
           <label for="table" id="tableLabel">Encounter table</label>
           <select id="table"></select>
         </div>
-        <div id="envWrap" class="hidden">
-          <label for="env">Environment</label>
-          <select id="env"></select>
+        <div id="envWrap" class="hidden wide" role="group" aria-labelledby="envLabel">
+          <span class="label" id="envLabel">Environments <span class="count" id="envCount"></span></span>
+          <div class="chip-grid" id="env"></div>
         </div>
         <div id="hexWrap">
           <label for="hex">Hex (optional)</label>
@@ -315,15 +319,6 @@
       </div>
     </section>
 
-    <section class="seed">
-      <label for="seedText">Seed</label>
-      <div class="seed-btns">
-        <input type="text" id="seedText" spellcheck="false" autocomplete="off" placeholder="Paste a seed">
-        <button type="button" id="saveSeed" title="Copy the seed to your clipboard">Copy</button>
-        <button type="button" id="loadSeed" title="Load the seed in the field">Load</button>
-      </div>
-      <div class="seed-msg" id="seedMsg"></div>
-    </section>
 
     <div class="folds">
       <details>
@@ -348,6 +343,15 @@
       </button>
     </h2>
     <div class="col-body" id="col-journal-body">
+    <section class="seed">
+      <label for="seedText">Seed</label>
+      <div class="seed-btns">
+        <input type="text" id="seedText" spellcheck="false" autocomplete="off" placeholder="Paste a seed">
+        <button type="button" id="saveSeed" title="Copy the seed to your clipboard">Copy</button>
+        <button type="button" id="loadSeed" title="Load the seed in the field">Load</button>
+      </div>
+      <div class="seed-msg" id="seedMsg"></div>
+    </section>
     <div class="folds">
       <details id="logCard">
         <summary>Travel Log <small id="logCount"></small></summary>
@@ -509,9 +513,19 @@
   function updateGang() { $("gangWrap").classList.toggle("hidden", mode === "single" || $("zone").value !== "bandits"); }
   $("modeHex").addEventListener("click", () => setMode("hex"));
   $("modeSingle").addEventListener("click", () => setMode("single"));
-  $("env").innerHTML = `<option value="">Any</option>` + E.ENVIRONMENTS.map(k => `<option value="${k}">${k[0].toUpperCase() + k.slice(1)}</option>`).join("");
-  $("env").value = store.get("env", "");
-  $("env").addEventListener("change", () => store.set("env", $("env").value));
+  // Environments: on/off chips; creatures may come from any one turned on, and none on means every environment.
+  // Kept as one key, "forest+hill" (an older single choice reads the same).
+  let env = E.envKey(store.get("env", ""));
+  function renderEnv() {
+    const on = env ? env.split("+") : [];
+    $("env").innerHTML = E.ENVIRONMENTS.map(k => `<label class="chip"><input type="checkbox" data-env="${k}" ${on.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
+    $("envCount").textContent = on.length ? `(${on.length} on)` : "(all)";
+  }
+  $("env").addEventListener("change", () => {
+    env = E.envKey([...$("env").querySelectorAll("input:checked")].map(i => i.dataset.env));
+    store.set("env", env); $("envCount").textContent = env ? `(${env.split("+").length} on)` : "(all)";
+  });
+  renderEnv();
   setMode(mode);
 
   // ---------- Settings ----------
@@ -613,7 +627,7 @@
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "neutral" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
-      x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? $("env").value : "" };
+      x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? env : "" };
   }
   function roll(seed) {
     seed = typeof seed === "number" ? seed : newSeed();
@@ -790,7 +804,7 @@
     for (const [id, v] of [["difficulty", String(s.d)], ...(s.a === "1" ? [] : [["zone", s.z], ["gang", s.g]])]) { $(id).value = v; store.set(id, v); }
     setMode(s.a === "1" ? "single" : "hex");
     if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
-    $("env").value = s.e || ""; store.set("env", $("env").value);
+    env = E.envKey(s.e || ""); store.set("env", env); renderEnv();
     $("hex").value = s.x;
     $("table").value = s.t || "coville"; store.set("table", $("table").value);
     types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
@@ -926,7 +940,7 @@
     const single = s.a === "1";
     const area = single ? "Single encounter" : AREAS[s.a].name;
     const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
-    const where = single ? `${theme}${s.e ? `, ${s.e}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area`;
+    const where = single ? `${theme}${s.e ? `, ${s.e.split("+").join(" or ")}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area`;
     const faction = res && res.label ? res.label.replace(/^Secondary faction: /, "") : "";
     const zone = ZONE_NAMES[s.z] + (s.z === "bandits" ? ` (${E.GANGS[s.g].name})` : "");
     const spot = SPOT.find(x => x.short === e.spot);
@@ -934,7 +948,7 @@
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", "campaign: The Book Before the Banner",
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e || "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single && s.z === "neutral" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single && s.z === "neutral" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(`### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);

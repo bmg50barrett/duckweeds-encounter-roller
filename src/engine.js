@@ -57,8 +57,8 @@
   const missing = new Set();
   // Unique named villains and setting-specific NPCs never come out of a filter.
   const UNIQUES = /baphomet|demogorgon|fraz-urb|graz'zt|juiblex|orcus|yeenoghu|zuggtmoy|bael|geryon|hutijin|moloch|titivilus|zariel|arch-hag|elder brain|elemental cataclysm|gulthias|tiamat|vecna|lolth|asmodeus|mephistopheles|dispater|levistus|glasya|belial|fierna|mammon|kostchtchie|pazuzu|sess'inek|ogremoch|imix|olhydra|yan-c-bin|strahd|acererak/i;
-  // env: an environment (a habitat, such as "forest" or "underdark"). Filters then keep only creatures of that habitat (or
-  // "any"); named lists are not touched.
+  // env: an environment (a habitat, such as "forest" or "underdark"), or several joined by "+" ("forest+hill"). Filters
+  // then keep only creatures of one of those habitats (or "any"); named lists are not touched.
   function resolve(sel, env) {
     const out = new Map();
     for (const part of sel) {
@@ -82,6 +82,7 @@
     let list = byKey.get(key);
     if (!list) {
       list = [];
+      const envs = env ? env.split("+") : [];
       for (const m of pool) {
         if (!enabledBooks.has(m.book)) continue;
         if (f.t && !(Array.isArray(f.t) ? f.t.includes(m.type) : m.type === f.t)) continue;
@@ -89,7 +90,7 @@
         if (f.n && !f.n.test(m.name)) continue;
         if (f.not && f.not.test(m.name)) continue;
         if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
-        if (env && !(m.hab.includes(env) || m.hab.includes("any"))) continue;
+        if (envs.length && !(m.hab.includes("any") || envs.some(e => m.hab.includes(e)))) continue;
         list.push(m);
       }
       byKey.set(key, list);
@@ -627,7 +628,13 @@
   const BOOK_KEYS = BOOKS.map(b => b[0]);
   // Two more parts only when they are not the starting values, so older codes are unchanged:
   //   .<table>.<types>.<env>   a TABLES key (blank for Coville overland), creature types joined by "+" (blank for all), and
-  //   an environment (blank for any)
+  //   environments joined by "+" (blank for any; one environment reads as it always did)
+  // Environments as one key: no repeats, in ENVIRONMENTS order, joined by "+" ("" for any), so the same set always gives
+  // the same seed code and one environment stays the plain name it always was.
+  function envKey(list) {
+    const want = new Set((Array.isArray(list) ? list : String(list || "").split("+")).filter(Boolean));
+    return ENVIRONMENTS.filter(k => want.has(k)).join("+");
+  }
   function encodeSeed(s, seed, ops) {
     let mask = 0n; s.b.forEach(k => { const i = BOOK_KEYS.indexOf(k); if (i >= 0) mask |= 1n << BigInt(i); });
     const parts = ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
@@ -645,8 +652,9 @@
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
     if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
-    const env = parts[9] || "";
-    if (env && !ENVIRONMENTS.includes(env)) throw new Error("The environment in this seed is invalid.");
+    const envs = parts[9] ? parts[9].split("+") : [];
+    if (envs.some(k => !ENVIRONMENTS.includes(k))) throw new Error("The environment in this seed is invalid.");
+    const env = envKey(envs);
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
     const o = parts[2];
@@ -675,7 +683,7 @@
   // t reroll the 2d6), table (a TABLES key: coville, the default, or a dungeon table such as crypt or underdark) and
   // types (creature types to keep, such as ["undead", "ooze"]; with a filter, a 2d6 result that can give nothing of those
   // types is rolled again) and env (an environment, such as forest or underdark: filtered themes keep to creatures that
-  // live there). For a single encounter with no hex, use area "certain". Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
+  // live there; or a list of them, or "forest+hill": creatures from any of them). For a single encounter with no hex, use area "certain". Returns plain JSON; its "code" is the seed code that replays it, on the page or here.
   const AREA_NAMES = { wilderness: "6", dangerous: "5", treacherous: "4", certain: "1", always: "1" };
   function settingsFrom(o) {
     const l = (o.levels || [3, 3, 3, 3]).map(Number);
@@ -695,8 +703,10 @@
     const y = o.types ? [...new Set(o.types.map(k => String(k).toLowerCase()))].sort() : [];
     const bad = y.filter(k => !CREATURE_TYPES.includes(k));
     if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
-    const env = o.env ? String(o.env).toLowerCase() : "";
-    if (env && !ENVIRONMENTS.includes(env)) throw new Error(`Unknown environment "${o.env}". Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    const envs = (Array.isArray(o.env) ? o.env : String(o.env || "").split(/[+,\s]+/)).map(k => String(k).toLowerCase()).filter(Boolean);
+    const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
+    if (badEnv.length) throw new Error(`Unknown environment ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    const env = envKey(envs);
     return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
   }
 
@@ -759,7 +769,7 @@
     const out = {
       code: encodeSeed(s, seed, ops), seed,
       settings: { levels: s.l.slice(), area: area.name, difficulty: TIERS[s.d], zone: s.z, gang: s.z === "bandits" ? s.g : null, hex: s.x, books: s.b.slice(),
-        table: s.t || "coville", types: (s.y || []).slice(), env: s.e || null },
+        table: s.t || "coville", types: (s.y || []).slice(), env: s.e || null, envs: s.e ? s.e.split("+") : [] },
       check: { roll: cur.check, hit: cur.hit, needs: area.min },
       type: null, encounter: null, loot: null, spot: null, summary: "No encounter"
     };
@@ -787,5 +797,5 @@
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, tableTypes, roll2d6, viable };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable };
 })(typeof window !== "undefined" ? window : globalThis);

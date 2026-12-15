@@ -8,7 +8,7 @@
  *
  * Options: --levels, --difficulty (low|moderate|high), --area (wilderness|dangerous|treacherous|certain), --zone,
  * --gang, --hex, --books (comma-separated keys), --seed (number or any text), --ops (r h e t), --table (coville, crypt,
- * underdark, hideout, temple, lair, vault, wilds), --env (forest, swamp, underdark, ...), --types (comma-separated creature types, like undead,ooze), --json for the full result.
+ * underdark, hideout, temple, lair, vault, wilds), --env (forest, swamp, underdark, ...; several joined by +, like forest+hill), --types (comma-separated creature types, like undead,ooze), --json for the full result.
  */
 'use strict';
 const E = require('../dist/encounters.js');

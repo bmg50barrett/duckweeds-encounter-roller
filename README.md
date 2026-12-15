@@ -19,8 +19,8 @@ The switch on the second card picks the mode:
   anything happens, and every hex goes in the Travel Log.
 - **Single encounter** has no hex and no encounter check. It always rolls an encounter, from the **Theme** (any table: the
   Coville overland table, the dungeon tables, or **Wilderness**, which draws from every creature in the books switched on) in
-  the **Environment** you pick (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
-  live there). It has no Faction zone (or Bandit gang): a single encounter is rolled as in a neutral zone, and the zone
+  the **Environments** you turn on (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
+  live in any of them; none on means every environment). It has no Faction zone (or Bandit gang): a single encounter is rolled as in a neutral zone, and the zone
   you set for Hexploration is kept for when you switch back. The Creature types filter works in both modes. Single encounters don't go in the Travel Log, and Save
   Encounter writes the theme and environment where a hex note has the hex. Their seed codes load back into Single
   encounter mode.
@@ -63,9 +63,9 @@ table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Band
 `temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault), `wilds` (Wilderness: any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter). Dungeon tables have no loot result. `types`
 keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result
 that can give none of them is rolled again. `env` (an environment: arctic, coastal, desert, forest, grassland, hill,
-mountain, planar, swamp, underdark, underwater or urban) keeps filtered themes to creatures that live there; named
-rosters are not filtered. All three are in the seed code, as up to three more parts at the end
-(`...<actions>.wilds.ooze+undead.swamp`), only when they are not the starting values, so older codes are unchanged. A
+mountain, planar, swamp, underdark, underwater or urban; or several, as a list or joined by `+`, like `["forest", "hill"]`
+or `"forest+hill"`) keeps filtered themes to creatures that live in one of them; named rosters are not filtered. All three are in the seed code, as up to three more parts at the end
+(`...<actions>.wilds.ooze+undead.swamp`, or `.forest+hill` for two environments), only when they are not the starting values, so older codes are unchanged. A
 single encounter is `area: "certain"` with no hex. The page has
 them too: **Encounter table** under Enter a Hex, and **Creature types** below the log.
 

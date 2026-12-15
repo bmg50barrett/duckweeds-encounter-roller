@@ -71,6 +71,21 @@ check("an environment keeps filtered creatures to that habitat, and is in the co
   assert.throws(() => E.roll({ env: "moon" }), /environment/);
   assert.strictEqual(E.roll({ seed: 1 }).code.split(".").length, 7, "a plain roll keeps the old code shape");
 });
+check("several environments: creatures from any of them, one code for the same set, and old one-environment codes unchanged", () => {
+  const habitat = new Map(E.catalog.map(m => [m.name, m.hab]));
+  const named = ["Bandits", "Soldiers", "Cultists", "Hunters", "Mercenaries"]; // named lists, not filters
+  for (let s = 0; s < 80; s++) {
+    const r = E.roll({ area: "certain", table: "wilds", env: ["swamp", "desert"], seed: s, levels: [4, 4, 4, 4] });
+    assert.strictEqual(E.decodeSeed(r.code).s.e, "desert+swamp");
+    assert.deepStrictEqual(r.settings.envs, ["desert", "swamp"]);
+    assert.strictEqual(E.roll({ area: "certain", table: "wilds", env: "swamp+desert", seed: s, levels: [4, 4, 4, 4] }).code, r.code);
+    assert.deepStrictEqual(E.roll(r.code), r);
+    if (r.encounter && r.encounter.theme && !named.includes(r.encounter.theme.name))
+      for (const g of r.encounter.groups) { const h = habitat.get(g.monster.name) || []; assert(h.some(x => ["swamp", "desert", "any"].includes(x)), `${g.monster.name} lives in neither`); }
+  }
+  assert.strictEqual(E.roll({ area: "certain", table: "wilds", env: ["swamp"], seed: 9 }).code, E.roll({ area: "certain", table: "wilds", env: "swamp", seed: 9 }).code);
+  assert.throws(() => E.roll({ env: ["swamp", "moon"] }), /environment/);
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 
