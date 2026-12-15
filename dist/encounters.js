@@ -262,7 +262,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
 
   const TABLES = {
     coville: { name: "Coville overland", text: "The Coville Region travel table: factions, wildlife, loot and stranger things.", types: TYPES },
-    wilds: { name: "Wilds (by environment)", text: "Any creatures at all, from the books switched on: pick an environment to make it fit the place.", types: {
+    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: pick an environment to make it fit the place.", types: {
       2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
       3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
       4: row("People", "People: raiders, soldiers, cultists, hunters.", [

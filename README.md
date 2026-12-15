@@ -18,7 +18,7 @@ The switch on the second card picks the mode:
 - **Hexploration** is the roller as it has always been: the party enters a hex, the area danger's d6 decides whether
   anything happens, and every hex goes in the Travel Log.
 - **Single encounter** has no hex and no encounter check. It always rolls an encounter, from the **Theme** (any table: the
-  Coville overland table, the dungeon tables, or **Wilds**, which draws from every creature in the books switched on) in
+  Coville overland table, the dungeon tables, or **Wilderness**, which draws from every creature in the books switched on) in
   the **Environment** you pick (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
   live there). It has no Faction zone (or Bandit gang): a single encounter is rolled as in a neutral zone, and the zone
   you set for Hexploration is kept for when you switch back. The Creature types filter works in both modes. Single encounters don't go in the Travel Log, and Save
@@ -60,7 +60,7 @@ page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, sou
 
 **Tables and creature types.** `table` picks the 2d6 table: `coville` (the overland table, the default) or a dungeon
 table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Bandit hideout, using the zone's gang),
-`temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault), `wilds` (any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter). Dungeon tables have no loot result. `types`
+`temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault), `wilds` (Wilderness: any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter). Dungeon tables have no loot result. `types`
 keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result
 that can give none of them is rolled again. `env` (an environment: arctic, coastal, desert, forest, grassland, hill,
 mountain, planar, swamp, underdark, underwater or urban) keeps filtered themes to creatures that live there; named
