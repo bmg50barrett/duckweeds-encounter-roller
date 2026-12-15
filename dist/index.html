@@ -374,6 +374,16 @@
   .src-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
   .src-grid label { display: flex; align-items: center; gap: 10px; min-height: 36px; margin: 0; font-weight: 400; font-size: 16px; cursor: pointer; }
   .src-grid input { width: 16px; height: 16px; accent-color: var(--fill); }
+  /* on/off chips with the gold diamond, like Dungeon Drafter's room shapes */
+  .chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  label.chip { position: relative; display: block; margin: 0; font-weight: 400; cursor: pointer; }
+  label.chip input { position: absolute; opacity: 0; pointer-events: none; }
+  label.chip span { display: flex; align-items: center; gap: 10px; height: var(--tap); padding: 0 12px; font-size: 16px; color: var(--muted); border: 1px solid var(--write-in); }
+  label.chip span::before { content: '\25C6'; font-size: 12px; color: var(--write-in); }
+  label.chip:hover span { background: var(--tint); }
+  label.chip input:checked + span { color: var(--heading); font-weight: 600; background: var(--tint2); border-color: var(--wine); }
+  label.chip input:checked + span::before { color: var(--gold); }
+  label.chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
   .src-grid .cnt { margin-left: auto; font-size: 14px; color: var(--muted); }
   .log-scroll { overflow-x: auto; }
   .log-foot { display: flex; justify-content: flex-end; padding: 10px 0 14px; }
@@ -556,9 +566,9 @@
       <details>
         <summary>Creature types <span id="typeCount"></span></summary>
         <div class="sources">
-          <p class="src-help">Tick types to keep encounters to them (none ticked means every type). A 2d6 result that can't give
+          <p class="src-help">Turn types on to keep encounters to them (none on means every type). A 2d6 result that can't give
             any of these types is rolled again. Named rosters are filtered too: hobgoblins and goblins are fey.</p>
-          <div class="src-grid" id="types"></div>
+          <div class="chip-grid" id="types"></div>
         </div>
       </details>
       <details>
@@ -1488,7 +1498,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   $("table").addEventListener("change", () => fillRefs());
   let types = store.get("types", []).filter(k => E.CREATURE_TYPES.includes(k));
   function renderTypes() {
-    $("types").innerHTML = E.CREATURE_TYPES.map(k => `<label><input type="checkbox" data-type="${k}" ${types.includes(k) ? "checked" : ""}> ${k[0].toUpperCase() + k.slice(1)}</label>`).join("");
+    $("types").innerHTML = E.CREATURE_TYPES.map(k => `<label class="chip"><input type="checkbox" data-type="${k}" ${types.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
     $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
   }
   $("types").addEventListener("change", () => {
