@@ -118,6 +118,14 @@
   .tag.even { background: rgba(143,168,200,.15); color: var(--even); border: 1px solid rgba(143,168,200,.4); }
   .tag.warn { background: rgba(217,164,65,.13); color: var(--warn); border: 1px solid rgba(217,164,65,.4); }
   .quiet .step-title { color: var(--muted); }
+  .loot-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .loot-bar select { width: auto; }
+  .loot-msg { color: var(--muted); font-size: .85rem; }
+  .loot-out { padding: 0 14px 12px; }
+  .loot-out:empty { display: none; }
+  .loot-out .loot-sum { font-weight: 600; margin-bottom: 6px; }
+  .loot-out ul { margin: 0; padding-left: 20px; line-height: 1.5; }
+  .loot-out .x { color: var(--muted); font-size: .85rem; }
   .empty { padding: 22px 14px; color: var(--muted); text-align: center; }
 
   .roster { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .95rem; }
@@ -279,6 +287,16 @@
   <div class="card">
     <div class="card-h">Result</div>
     <div id="resultBox"><div id="result"><div class="empty">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
+    <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
+    <div class="loot-bar hidden" id="lootBar">
+      <select id="lootKind" aria-label="Kind of loot" title="Individual: pocket coins for each creature group. Hoard: one treasure hoard by the highest CR.">
+        <option value="individual">Individual treasure</option>
+        <option value="hoard">Treasure hoard</option>
+      </select>
+      <button class="thin" id="rollLoot">Roll loot</button>
+      <span class="loot-msg" id="lootMsg"></span>
+    </div>
+    <div class="loot-out" id="lootOut"></div>
   </div>
 
   <details class="card" id="logCard">
@@ -528,6 +546,7 @@
     if (!single) { log.unshift(entry); saveLog(); renderLog(); } // (the travel log is for hexes)
     showSeed();
     updateSaveBtn();
+    resetLoot();
   }
 
   // Rolls 2d6, builds the group, rolls spotting. Used on first roll and on "Reroll the 2d6".
@@ -600,6 +619,7 @@
     session.ops.push(op);
     showSeed();
     updateSaveBtn();
+    resetLoot();
   }
 
   // The result box can grow but doesn't shrink back, so the page above it never jumps when a shorter result replaces a longer one.
@@ -709,6 +729,68 @@
   $("seedText").addEventListener("keydown", e => { if (e.key === "Enter") loadFromField(); });
   $("seedText").addEventListener("input", () => setMsg(""));
 
+  // ---------- Loot (from the Loot Generator) ----------
+  // loot.js is not part of this repo and is never copied in. It loads from a copy of the Loot-Generator repo beside this one
+  // (on GitHub Pages that is the same site), else from the Loot Generator's Pages site. Loot is seeded from the encounter's
+  // seed code, so the same encounter gives the same loot; rolling loot never changes the encounter.
+  const LOOT_PAGE = "https://bmg50barrett.github.io/Loot-Generator/";
+  const LOOT_SOURCES = ["../../Loot-Generator/loot.js", LOOT_PAGE + "loot.js"];
+  let lootLib = null;
+  function loadLoot() {
+    if (!lootLib) lootLib = LOOT_SOURCES.reduce((p, src) => p.then(L => L || new Promise(ok => {
+      const tag = document.createElement("script");
+      tag.src = src; tag.onload = () => ok(window.Loot && window.Loot.forEncounter ? window.Loot : null); tag.onerror = () => { tag.remove(); ok(null); };
+      document.head.appendChild(tag);
+    })), Promise.resolve(window.Loot && window.Loot.forEncounter ? window.Loot : null));
+    return lootLib;
+  }
+  let lootTries = 0;
+  function resetLoot() {
+    if (current) current.lootRes = null;
+    lootTries = 0;
+    $("lootOut").innerHTML = ""; $("lootMsg").textContent = "";
+    $("rollLoot").textContent = "Roll loot";
+    $("lootBar").classList.toggle("hidden", !(current && current.res && current.res.ok));
+  }
+  // The encounter as the Loot Generator takes it: the same party facts the roller uses.
+  function lootInput() {
+    return { code: currentSeed(), levels: session.snap.l,
+      monsters: current.res.groups.map(g => ({ name: g.monster.name, cr: g.monster.cr, count: g.count, type: g.monster.type, subtype: g.monster.sub, xp: g.monster.xp })) };
+  }
+  $("rollLoot").addEventListener("click", async () => {
+    if (!current || !current.res || !current.res.ok) return;
+    $("lootMsg").textContent = "Loading the Loot Generator...";
+    const L = await loadLoot();
+    if (!L) { lootLib = null; $("lootMsg").textContent = "The Loot Generator could not be reached. Put a copy of the Loot-Generator repo beside this one, or try again online."; return; }
+    $("lootMsg").textContent = "";
+    const inp = lootInput();
+    lootTries++;
+    const opts = { kind: $("lootKind").value, seed: inp.code + ":loot" + (lootTries > 1 ? ":" + lootTries : "") };
+    current.lootRes = L.forEncounter(inp, opts);
+    renderLoot(L, current.lootRes);
+    $("rollLoot").textContent = "Reroll loot";
+  });
+  function renderLoot(L, r) {
+    if (!r) { $("lootOut").innerHTML = `<div class="x">No creatures, so no loot.</div>`; return; }
+    let h = `<div class="loot-sum">${esc(r.summary)}</div><ul>`;
+    if (r.kind === "hoard") {
+      const o = r.parts[0];
+      for (const c of o.money) h += `<li>${fmt(c.amount)} ${c.unit.toUpperCase()}</li>`;
+      for (const v of o.valuables) h += `<li>${esc(L.lineText(v))} <span class="x">(${fmt(L.lineGp(v))} GP)</span></li>`;
+      for (const it of o.items) {
+        const url = L.ddbUrl(it.name);
+        h += `<li>${url ? `<a href="${url}" target="_blank" rel="noopener">${esc(it.name)}</a>` : esc(it.name)} <span class="x">(${L.RARITY_LABEL[it.rarity]}, ${fmt(it.value)} GP)</span></li>`;
+      }
+      if (!o.items.length) h += `<li class="x">No magic items</li>`;
+      h += `</ul><div class="x">Theme ${L.THEME_LABEL[r.theme]}, party level ${r.level}. <a href="${LOOT_PAGE + o.link}" target="_blank" rel="noopener">Open in the Loot Generator</a></div>`;
+    } else {
+      for (const o of r.parts) h += `<li>${esc(o.creature)}${o.count > 1 ? ` (${o.count})` : ""}: ${fmt(o.money[0].amount)} ${o.money[0].unit.toUpperCase()} <span class="x">CR ${esc(L.crText(o.cr))}</span></li>`;
+      h += `</ul>`;
+    }
+    $("lootOut").innerHTML = h;
+    holdResultHeight();
+  }
+
   // ---------- Save Encounter (Obsidian markdown) ----------
   const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin territory", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves (Erzmark)", covenant: "Covenant" };
   const savable = () => !!(current && (current.res ? current.res.ok : E.tableTypes(session.snap.t)[current.entry.typeRoll].noCombat));
@@ -784,6 +866,11 @@
       L.push(`* **Difficulty.** ${fmt(res.total)} XP against ${partyPhrase(s.l)}: ${res.tier} (window ${fmt(res.w.floor)} to ${fmt(res.w.ceil)}). Budgets: ${tiers}.`);
       if (res.crowded) L.push(`\t* ${res.bodies} creatures is a crowd. The roster had nothing bigger that fit.`);
       if (spot) L.push(`* **Who spots who.** ${spot.name}. ${spot.effect}`);
+      if (current.lootRes && window.Loot) {
+        const r = current.lootRes;
+        L.push(`* **Loot.** ${r.summary}.${r.kind === "hoard" ? ` [Open in the Loot Generator](${LOOT_PAGE + r.parts[0].link})` : ""}`);
+        for (const line of window.Loot.encounterMarkdown(r)) L.push("\t" + line.replace(/^- /, "* "));
+      }
     }
     L.push(`* **Seed.** \`${currentSeed()}\` replays this exact roll in Duckweed's Encounter Roller.`, "");
     return { md: L.join("\n"), title };

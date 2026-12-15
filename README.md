@@ -75,6 +75,19 @@ node tools/roll.js C1.3-3-3-3.4100..f.abc123.r
 node tools/roll.js --table crypt --types undead,ooze --area certain
 ```
 
+## Loot
+
+Under a rolled encounter, **Roll loot** rolls its treasure with the Loot Generator: **Individual treasure** (pocket coins
+for each creature group, by CR and count) or a **Treasure hoard** (one hoard by the highest CR, items by party level,
+theme picked from the creatures). The party levels go across as they are, and the party level is their average, rounded
+down. Loot is seeded from the encounter's seed code, so loading a seed and pressing Roll loot gives the same loot again;
+Reroll loot rolls fresh, and rolling loot never changes the encounter. Save Encounter adds the loot to the note when it
+has been rolled. The rules are in the Loot-Generator README (`Loot.forEncounter`).
+
+The Loot Generator's `loot.js` is not copied into this repo. The page loads it from a copy of the Loot-Generator repo
+beside this one (`../Loot-Generator/loot.js`, which on GitHub Pages is the same site), else from
+https://bmg50barrett.github.io/Loot-Generator/loot.js. Without either, Roll loot says it could not be reached.
+
 ## How encounters are built
 
 The themes live in `src/engine.js`. There are two kinds:
