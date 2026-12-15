@@ -334,9 +334,6 @@
 
   /* inputs: one height for everything pressed or typed in */
   label { display: block; margin-bottom: 6px; font-weight: 600; }
-  .grid > .wide { grid-column: 1 / -1; }
-  span.label { display: block; margin-bottom: 6px; font-weight: 600; }
-  span.label .count { font-weight: 400; font-style: italic; color: var(--muted); }
   select, input[type=text], input[type=number] {
     width: 100%; height: var(--tap); margin: 0; padding: 0 12px; font: inherit; font-weight: 400; color: var(--ink);
     background: var(--field); border: 1px solid var(--write-in);
@@ -399,7 +396,7 @@
   .folds summary::before { content: '\25B8'; font-family: var(--font-text); font-size: 13px; color: var(--gold); transition: transform .15s; }
   .folds details[open] > summary::before { transform: rotate(90deg); }
   .folds summary:hover { color: var(--ink); }
-  .folds summary small, #srcCount, #typeCount { margin-left: auto; font-family: var(--font-fell); font-style: italic; font-size: 15px; color: var(--muted); }
+  .folds summary small, #srcCount, #typeCount, #envCount { margin-left: auto; font-family: var(--font-fell); font-style: italic; font-size: 15px; color: var(--muted); }
   .sources { padding: 0 0 14px; }
   .src-help { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .src-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
@@ -583,10 +580,6 @@
           <label for="table" id="tableLabel">Encounter table</label>
           <select id="table"></select>
         </div>
-        <div id="envWrap" class="hidden wide" role="group" aria-labelledby="envLabel">
-          <span class="label" id="envLabel">Environments <span class="count" id="envCount"></span></span>
-          <div class="chip-grid" id="env"></div>
-        </div>
         <div id="hexWrap">
           <label for="hex">Hex (optional)</label>
           <input type="text" id="hex" placeholder="e.g. AA24" maxlength="4" autocomplete="off">
@@ -596,6 +589,14 @@
 
 
     <div class="folds">
+      <details id="envWrap" class="hidden">
+        <summary>Environments <span id="envCount"></span></summary>
+        <div class="sources">
+          <p class="src-help">Turn environments on to keep creatures to the places they live (none on means every environment).
+            With several on, a creature from any of them can turn up. Named rosters are not filtered.</p>
+          <div class="chip-grid" id="env" role="group" aria-label="Environments"></div>
+        </div>
+      </details>
       <details>
         <summary>Creature types <span id="typeCount"></span></summary>
         <div class="sources">
