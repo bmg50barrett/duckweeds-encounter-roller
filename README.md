@@ -57,7 +57,7 @@ page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, sou
 
 **Tables and creature types.** `table` picks the 2d6 table: `coville` (the overland table, the default) or a dungeon
 table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Bandit hideout, using the zone's gang),
-`temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault) `wilds` (any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter). Dungeon tables have no loot result. `types`
+`temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault), `wilds` (any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter). Dungeon tables have no loot result. `types`
 keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result
 that can give none of them is rolled again. `env` (an environment: arctic, coastal, desert, forest, grassland, hill,
 mountain, planar, swamp, underdark, underwater or urban) keeps filtered themes to creatures that live there; named
