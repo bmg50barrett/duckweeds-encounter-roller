@@ -139,7 +139,9 @@
   /* the result: a page in a double gold frame */
   .frame { height: 100%; padding: var(--space-frame-inset); border: var(--stroke-frame-outer) solid var(--gold); }
   .sheet { display: flex; flex-direction: column; min-height: 100%; padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
-  .sheet-head { margin: 0 0 6px; padding-bottom: 8px; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); border-bottom: var(--stroke-chapter) solid var(--gold); }
+  .sheet-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 6px; padding-bottom: 8px; border-bottom: var(--stroke-chapter) solid var(--gold); }
+  .sheet-top button.primary { width: auto; padding: 0 24px; }
+  .sheet-head { margin: 0; padding: 0; border: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); }
   .empty { padding: 40px 0; text-align: center; font-family: var(--font-fell); font-style: italic; color: var(--muted); }
   .step { display: grid; grid-template-columns: 64px 1fr; gap: 20px; padding: 18px 0; border-top: 1px solid var(--tint); align-items: start; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
   .step.show { opacity: 1; transform: none; }
@@ -283,7 +285,6 @@
           <input type="text" id="hex" placeholder="e.g. AA24" maxlength="4" autocomplete="off">
         </div>
       </div>
-      <button type="button" class="primary" id="roll">Roll Encounter</button>
     </section>
 
     <section class="seed">
@@ -346,7 +347,11 @@
   <main class="stage">
     <div class="frame">
       <div class="sheet">
-        <h2 class="sheet-head">Result</h2>
+        <!-- the result's heading, with the Roll button at its right, as Dungeon Drafter has its buttons over the map -->
+        <div class="sheet-top">
+          <h2 class="sheet-head">Result</h2>
+          <button type="button" class="primary" id="roll">Roll Encounter</button>
+        </div>
         <div id="resultBox"><div id="result"><div class="empty">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
         <div class="loot-out" id="lootOut"></div>
