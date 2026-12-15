@@ -297,7 +297,20 @@
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
   /* two panes, like Dungeon Drafter: the settings on the left, the encounter in the double gold frame on the right */
-  .app { display: grid; grid-template-columns: 440px minmax(0, 1fr); min-height: calc(100vh - var(--suite-bar)); }
+  /* three columns: the settings, then the log and references, then the encounter (the log column drops under the
+     settings on a narrower screen) */
+  .app {
+    display: grid; grid-template-columns: 440px 380px minmax(0, 1fr); grid-template-areas: 'settings meta stage';
+    min-height: calc(100vh - var(--suite-bar));
+  }
+  .settings { grid-area: settings; }
+  .meta { grid-area: meta; padding: 24px 28px 32px; background: var(--paper); border-right: 1px solid var(--tint); }
+  .meta .blades details:first-child { border-top: 0; }
+  .stage { grid-area: stage; }
+  @media (max-width: 1280px) {
+    .app { grid-template-columns: 440px minmax(0, 1fr); grid-template-areas: 'settings stage' 'meta stage'; grid-template-rows: auto 1fr; }
+    .meta { padding-top: 0; }
+  }
   .settings { display: flex; flex-direction: column; gap: 22px; padding: 24px 28px 32px; background: var(--paper); border-right: 1px solid var(--tint); }
   .stage { padding: 24px 28px; background: var(--paper); }
   h1 { margin: 0; padding-bottom: 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--heading); border-bottom: var(--stroke-chapter) solid var(--gold); }
@@ -448,7 +461,8 @@
   .loot-out .x { font-size: 15px; color: var(--muted); }
 
   @media (max-width: 900px) {
-    .app { grid-template-columns: minmax(0, 1fr); }
+    .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'settings' 'stage' 'meta'; grid-template-rows: none; }
+    .meta { padding-top: 16px; border-right: 0; }
     .settings { border-right: 0; border-bottom: 1px solid var(--tint); }
     .stage { padding: 16px; }
     .sheet { padding: 20px 18px; }
@@ -558,11 +572,6 @@
     </section>
 
     <div class="blades">
-      <details id="logCard">
-        <summary>Travel Log <small id="logCount"></small></summary>
-        <div id="log" class="log-scroll"><div class="empty">No hexes entered yet.</div></div>
-        <div class="log-foot"><button type="button" id="clear">Clear log</button></div>
-      </details>
       <details>
         <summary>Creature types <span id="typeCount"></span></summary>
         <div class="sources">
@@ -570,6 +579,17 @@
             any of these types is rolled again. Named rosters are filtered too: hobgoblins and goblins are fey.</p>
           <div class="chip-grid" id="types"></div>
         </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- the second column: things about the trip and the books, not the next roll -->
+  <aside class="meta" aria-label="Log and references">
+    <div class="blades">
+      <details id="logCard">
+        <summary>Travel Log <small id="logCount"></small></summary>
+        <div id="log" class="log-scroll"><div class="empty">No hexes entered yet.</div></div>
+        <div class="log-foot"><button type="button" id="clear">Clear log</button></div>
       </details>
       <details>
         <summary>Sources <span id="srcCount"></span></summary>
