@@ -20,7 +20,8 @@ The switch on the second card picks the mode:
 - **Single encounter** has no hex and no encounter check. It always rolls an encounter, from the **Theme** (any table: the
   Coville overland table, the dungeon tables, or **Wilds**, which draws from every creature in the books switched on) in
   the **Environment** you pick (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
-  live there). The Creature types filter works in both modes. Single encounters don't go in the Travel Log, and Save
+  live there). It has no Faction zone (or Bandit gang): a single encounter is rolled as in a neutral zone, and the zone
+  you set for Hexploration is kept for when you switch back. The Creature types filter works in both modes. Single encounters don't go in the Travel Log, and Save
   Encounter writes the theme and environment where a hex note has the hex. Their seed codes load back into Single
   encounter mode.
 
