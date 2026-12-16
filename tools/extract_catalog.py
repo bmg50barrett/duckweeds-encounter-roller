@@ -30,6 +30,8 @@ for r in rows:
 # Homebrew stays out, except the creatures a named roster uses (the Ankheg hive).
 ROSTER_HOMEBREW = {"ankheg queen", "ankheg drone", "ankheg youngling", "ankheg broodling"}
 best = {k: r for k, r in best.items() if r["b"] != "Homebrew" or k in ROSTER_HOMEBREW}
+# Acquisitions Incorporated stays out too (Nick, 2026-12-16).
+best = {k: r for k, r in best.items() if r["b"] != "AI"}
 cat = sorted(best.values(), key=lambda r: r["n"])
 for r in cat:
     r["u"] = f"{r['id']}-{slug(r['n'])}" if r["id"] else ""

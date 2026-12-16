@@ -20,7 +20,7 @@
     ["GGtR", "Guildmasters' Guide to Ravnica (5e)", false], ["EGtW", "Explorer's Guide to Wildemount (5e)", false],
     ["ERftLW", "Eberron: Rising from the Last War (5e)", false], ["SACoC", "Strixhaven: A Curriculum of Chaos (5e)", false],
     ["ToA", "Tomb of Annihilation (5e)", false], ["BGDiA", "Baldur's Gate: Descent into Avernus (5e)", false],
-    ["SotDQ", "Shadow of the Dragon Queen (5e)", false], ["AI", "Acquisitions Incorporated (5e)", false],
+    ["SotDQ", "Shadow of the Dragon Queen (5e)", false], ["AI", "Acquisitions Incorporated (5e)", false], // (its creatures were taken out on 2026-12-16; the key stays so seed codes keep their book positions)
     ["BoET", "Book of Ebon Tides (5e)", false], ["AU", "Arcana Unleashed (5.5e)", false]
     // (no Homebrew source: its creatures were taken out on 2026-12-16, except the hive ankhegs a named roster uses)
   ];
