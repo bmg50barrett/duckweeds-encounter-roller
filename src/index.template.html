@@ -497,6 +497,18 @@
   // Hexploration: the party enters a hex; the area danger's d6 decides whether there is an encounter, and the log keeps the
   // trip. Single encounter: no hex and no check, just an encounter from the table (theme) and environment picked.
   let mode = store.get("mode", "hex") === "single" ? "single" : "hex";
+  // Each mode keeps its own table. Hexploration has every table, the Coville overland one first; a single encounter's
+  // themes leave the overland table out (its default is Wilderness). An older single-encounter seed on the overland table
+  // still loads, and the choice is then shown until another theme is picked.
+  const SINGLE_HIDDEN = ["coville"];
+  const tableFor = { hex: store.get("table", "coville"), single: store.get("singleTable", "wilds") };
+  for (const m of ["hex", "single"]) if (!E.TABLES[tableFor[m]]) tableFor[m] = m === "hex" ? "coville" : "wilds";
+  function fillTables() {
+    const cur = tableFor[mode];
+    const keys = E.TABLE_KEYS.filter(k => mode === "hex" || !SINGLE_HIDDEN.includes(k) || k === cur);
+    $("table").innerHTML = keys.map(k => `<option value="${k}">${esc(E.TABLES[k].name)}</option>`).join("");
+    $("table").value = cur;
+  }
   function setMode(m) {
     mode = m;
     store.set("mode", m);
@@ -509,11 +521,12 @@
     $("envWrap").classList.toggle("hidden", m === "hex");
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     $("zoneWrap").classList.toggle("hidden", m === "single");
+    fillTables();
     if ($("zone")) updateGang();
   }
   function updateGang() { $("gangWrap").classList.toggle("hidden", mode === "single" || $("zone").value !== "bandits"); }
-  $("modeHex").addEventListener("click", () => setMode("hex"));
-  $("modeSingle").addEventListener("click", () => setMode("single"));
+  $("modeHex").addEventListener("click", () => { setMode("hex"); fillRefs(); });
+  $("modeSingle").addEventListener("click", () => { setMode("single"); fillRefs(); });
   // Environments: on/off chips; creatures may come from any one turned on, and none on means every environment.
   // Kept as one key, "forest+hill" (an older single choice reads the same).
   let env = E.envKey(store.get("env", ""));
@@ -530,9 +543,11 @@
   setMode(mode);
 
   // ---------- Settings ----------
-  // Encounter table: the Coville overland table, or one of the dungeon tables. Creature types: a filter (none = every type).
-  $("table").innerHTML = E.TABLE_KEYS.map(k => `<option value="${k}">${esc(E.TABLES[k].name)}</option>`).join("");
-  $("table").addEventListener("change", () => fillRefs());
+  // Encounter table (theme): kept for each mode (see fillTables). Creature types: a filter (none = every type).
+  $("table").addEventListener("change", () => {
+    tableFor[mode] = $("table").value; store.set(mode === "hex" ? "table" : "singleTable", tableFor[mode]);
+    fillTables(); fillRefs();
+  });
   let types = store.get("types", []).filter(k => E.CREATURE_TYPES.includes(k));
   function renderTypes() {
     $("types").innerHTML = E.CREATURE_TYPES.map(k => `<label class="chip"><input type="checkbox" data-type="${k}" ${types.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
@@ -543,7 +558,7 @@
     store.set("types", types); $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
   });
   renderTypes();
-  for (const id of ["area", "difficulty", "zone", "gang", "table"]) {
+  for (const id of ["area", "difficulty", "zone", "gang"]) {
     const saved = store.get(id, null); if (saved != null) $(id).value = saved;
     $(id).addEventListener("change", () => { store.set(id, $(id).value); updateHint(); });
   }
@@ -803,11 +818,12 @@
     levels = s.l.slice(); store.set("levels", levels); renderParty();
     // (a single encounter has no faction zone: the hexploration zone and gang are left as they are)
     for (const [id, v] of [["difficulty", String(s.d)], ...(s.a === "1" ? [] : [["zone", s.z], ["gang", s.g]])]) { $(id).value = v; store.set(id, v); }
-    setMode(s.a === "1" ? "single" : "hex");
+    const m = s.a === "1" ? "single" : "hex";
+    tableFor[m] = s.t || "coville"; store.set(m === "hex" ? "table" : "singleTable", tableFor[m]);
+    setMode(m);
     if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
     env = E.envKey(s.e || ""); store.set("env", env); renderEnv();
     $("hex").value = s.x;
-    $("table").value = s.t || "coville"; store.set("table", $("table").value);
     types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
     E.setBooks(s.b); store.set("books", s.b); renderBooks();
     updateHint();
