@@ -18,8 +18,8 @@ The switch on the second card picks the mode:
 - **Hexploration** is the roller as it has always been: the party enters a hex, the area danger's d6 decides whether
   anything happens, and every hex goes in the Travel Log.
 - **Single encounter** has no hex and no encounter check. It always rolls an encounter, from the **Theme** (the dungeon tables,
-  Random monsters, or **Wilderness**, the default, which draws from every creature in the books switched on; the Coville
-  overland table is for Hexploration only, though an older seed that used it still loads) in
+  Random monsters, or **Wilderness**, the default, which draws from every creature in the books switched on; the
+  Countryside table is for Hexploration only, though an older seed that used it still loads) in
   the **Environments** you turn on (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
   live in any of them; none on means every environment). It is not tied to a campaign: there is no Faction zone (or Bandit gang), and a single encounter is rolled in the
   `open` (No campaign) zone, where the campaign's named factions come out as plain versions with the same creatures (the
@@ -33,7 +33,7 @@ The switch on the second card picks the mode:
 Open `dist/index.html` in Chrome or Edge. It's one self-contained file, so no server or install is needed.
 
 - **Party.** Set each character's level. The budgets update as you go.
-- **Encounter Type.** Pick Hexploration or Single encounter, then the area danger, encounter difficulty and theme. Then click **Roll Encounter**. There is no faction zone: on the Coville overland table the Secondary Faction result is a faction picked at random (zone `any` in the seed), and Bandit hideout's gang results a gang at random. Older seeds with a zone still replay with it.
+- **Encounter Type.** Pick Hexploration or Single encounter, then the area danger, encounter difficulty and theme. Then click **Roll Encounter**. There is no faction zone: on the Countryside table the Secondary Faction result is a faction picked at random (zone `any` in the seed), and Bandit hideout's gang results a gang at random. Older seeds with a zone still replay with it.
 - **Rebuild group** rerolls the creatures without changing the type. **Reroll the 2d6** or **Try Moderate/High** show up when nothing in a theme fits the budget.
 - **Seeds.** Every roll has a seed, shown in the field beside **Save seed** and **Load seed**. A seed captures the party, all the settings, the dice and any rebuilds, so loading it replays the exact same result.
 - **Save Encounter** writes the encounter as an Obsidian note in my session beat format: Who, Where, Read Aloud, creatures with links, difficulty math and the seed. Opened as a local file, it uses the browser's Save As dialog.
@@ -61,7 +61,7 @@ harder, `e` easier, `t` reroll the 2d6). It returns plain JSON: `code` (the seed
 page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, source and link, the XP window), `loot`,
 `spot` and a one-line `summary`. Seed codes from the page and from `roll` are interchangeable.
 
-**Tables and creature types.** `table` picks the 2d6 table: `coville` (the overland table, the default) or a dungeon
+**Tables and creature types.** `table` picks the 2d6 table: `coville` (Countryside, the default) or a dungeon
 table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Bandit hideout, using the zone's gang),
 `temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault), `wilds` (Wilderness: any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter). Dungeon tables have no loot result. `types`
 keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result

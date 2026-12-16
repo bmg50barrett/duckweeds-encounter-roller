@@ -964,7 +964,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
 
   // ---------- Dungeon tables ----------
-  // 2d6 tables for dungeons, used in place of the Coville overland table (TYPES) when a roll names one. A table maps each
+  // 2d6 tables for dungeons, used in place of the Countryside table (key coville, TYPES) when a roll names one. A table maps each
   // 2d6 result to a type like TYPES does. "gangs" types use the bandit gang (all four gangs unless the zone is bandits).
   // Dungeon tables have no loot result: loot in a dungeon is the dungeon's business (or Loot-Generator's).
   const row = (name, text, themes, extra) => Object.assign({ name, text, themes: () => themes }, extra || {});
@@ -976,7 +976,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const CULTISTS = N("Cultist", "Cultist Fanatic");
 
   const TABLES = {
-    coville: { name: "Coville overland", text: "The Coville Region travel table: factions, wildlife, loot and stranger things.", types: TYPES },
+    coville: { name: "Countryside", text: "The travel table for open country: factions, wildlife, loot and stranger things.", types: TYPES },
     wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: pick an environment to make it fit the place.", types: {
       2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
       3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
@@ -1300,7 +1300,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types, env); return p.leaderList.length || p.coreList.length; });
   }
 
-  // opts: table (a TABLES key; default the Coville overland table), types (creature types to keep; default all), env (an
+  // opts: table (a TABLES key; default the Countryside table, key coville), types (creature types to keep; default all), env (an
   // environment the filtered creatures must live in; default any).
   function build(typeRoll, zoneKey, gangKey, levels, tierIdx, rnd, opts) {
     rnd = rnd || Math.random;
@@ -1353,7 +1353,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const GANG_KEYS = Object.keys(GANGS);
   const BOOK_KEYS = BOOKS.map(b => b[0]);
   // Two more parts only when they are not the starting values, so older codes are unchanged:
-  //   .<table>.<types>.<env>   a TABLES key (blank for Coville overland), creature types joined by "+" (blank for all), and
+  //   .<table>.<types>.<env>   a TABLES key (blank for Countryside, key coville), creature types joined by "+" (blank for all), and
   //   environments joined by "+" (blank for any; one environment reads as it always did)
   // Environments as one key: no repeats, in ENVIRONMENTS order, joined by "+" ("" for any), so the same set always gives
   // the same seed code and one environment stays the plain name it always was.
@@ -1625,7 +1625,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // Hexploration: the party enters a hex; the area danger's d6 decides whether there is an encounter, and the log keeps the
   // trip. Single encounter: no hex and no check, just an encounter from the table (theme) and environment picked.
   let mode = store.get("mode", "hex") === "single" ? "single" : "hex";
-  // Each mode keeps its own table. Hexploration has every table, the Coville overland one first; a single encounter's
+  // Each mode keeps its own table. Hexploration has every table, Countryside (key coville) first; a single encounter's
   // themes leave the overland table out (its default is Wilderness). An older single-encounter seed on the overland table
   // still loads, and the choice is then shown until another theme is picked.
   const SINGLE_HIDDEN = ["coville"];
