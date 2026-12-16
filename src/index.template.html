@@ -187,6 +187,10 @@
   .bar { position: relative; height: 12px; background: var(--field); border: 1px solid var(--write-in); }
   .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); }
   .bar .win { position: absolute; top: -4px; bottom: -4px; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+  /* the key under the bar, in the colors of the lines it names: the budget (Target) and the top of the window (Max) */
+  .meter-key { display: flex; gap: 14px; }
+  .meter-key .key-tgt { color: var(--heading); font-weight: 600; }
+  .meter-key .key-max { color: var(--ink); font-weight: 600; }
   .bar .tgt { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--heading); }
   .meter-text { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 15px; color: var(--muted); }
   .meter-text b { font-weight: 600; color: var(--ink); }
@@ -640,7 +644,7 @@
       </div>
       <div class="meter-text">
         <span>Spent <b>${fmt(res.total)} XP</b> of ${fmt(w.target)} ${esc(res.tier)} budget${res.total > w.target ? ` (${fmt(res.total - w.target)} into the 10% grace)` : ` (${fmt(w.target - res.total)} left)`}</span>
-        <span>Window ${fmt(w.floor)} to ${fmt(w.ceil)}</span>
+        <span class="meter-key"><span class="key-tgt">Target: ${fmt(w.target)}</span> <span class="key-max">Max: ${fmt(w.ceil)}</span></span>
       </div>
     </div>
     <div class="actions"><button data-act="rebuild">Rebuild group</button></div>`;
