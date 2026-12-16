@@ -591,7 +591,7 @@
     <section>
       <div class="modes" role="group" aria-label="Mode">
         <button type="button" id="modeHex" aria-pressed="true" title="Hexploration: the party enters a hex, and the area danger decides whether anything happens">Hexploration</button>
-        <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the creature types and environments you pick">Single encounter</button>
+        <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the creature types and habitats you pick">Single encounter</button>
       </div>
       <div class="grid">
         <div class="tipped" id="areaWrap">
@@ -620,12 +620,12 @@
 
     <div class="folds">
       <details id="envWrap">
-        <summary>Environments <span class="allnone" data-group="env"><a data-all>All</a> / <a data-none>None</a></span> <span id="envCount"></span></summary>
+        <summary>Habitats <span class="allnone" data-group="env"><a data-all>All</a> / <a data-none>None</a></span> <span id="envCount"></span></summary>
         <div class="sources">
-          <p class="src-help">Turn environments off to keep out creatures that live there. A creature can still turn up if any of
-            its habitats is on. Creatures with no habitat listed only turn up when every environment is on. Named rosters are not filtered.</p>
-          <div class="chip-grid" id="env" role="group" aria-label="Environments"></div>
-          <p class="need-one hidden" id="envNeed">At least 1 environment must be selected.</p>
+          <p class="src-help">Turn habitats off to keep out creatures that live there. A creature can still turn up if any of
+            its habitats is on. Creatures with no habitat listed only turn up when every habitat is on. Named rosters are not filtered.</p>
+          <div class="chip-grid" id="env" role="group" aria-label="Habitats"></div>
+          <p class="need-one hidden" id="envNeed">At least 1 habitat must be selected.</p>
         </div>
       </details>
       <details>
@@ -1002,7 +1002,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   const TABLES = {
     coville: { name: "Countryside", text: "The travel table for open country: factions, wildlife, loot and stranger things.", types: TYPES },
-    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: turn environments off to make it fit the place.", types: {
+    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: turn habitats off to make it fit the place.", types: {
       2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
       3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
       4: row("People", "People: raiders, soldiers, cultists, hunters.", [
@@ -1170,7 +1170,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       const pack = kinds.map(t => T(`${cap(t)}: pack`, "pack", [], [F({ t, not: /swarm/i })], { text: `A group of ${t}s of one kind.` }));
       const band = kinds.map(t => T(`${cap(t)}: leader and band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` }));
       const r = (name, text, themes) => row(name, text, themes);
-      return { name: "Random monsters", text: "Any creatures, no theme: turn creature types and environments off to narrow it down.", types: {
+      return { name: "Random monsters", text: "Any creatures, no theme: turn creature types and habitats off to narrow it down.", types: {
         2: r("Lone monster", "A single creature.", lone), 3: r("Leader and band", "A leader and its followers.", band),
         4: r("Pack", "A group of one kind.", pack), 5: r("Pack", "A group of one kind.", pack), 6: r("Leader and band", "A leader and its followers.", band),
         7: r("Pack", "A group of one kind.", pack), 8: r("Leader and band", "A leader and its followers.", band), 9: r("Pack", "A group of one kind.", pack),
@@ -1192,7 +1192,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         ...kinds.map(t => T(`${cap(t)}: wounded band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` + hurt }))];
       const brood = kinds.map(t => T(`${cap(t)}: mother and young`, "brood", [], [F({ t, not: /swarm/i })], { text: `A grown ${t} and its young.` }));
       const r = (name, text, themes) => row(name, text, themes);
-      return { name: "Random encounter", singleOnly: true, text: "Any creatures in a group shape: turn creature types and environments off to narrow it down.", types: {
+      return { name: "Random encounter", singleOnly: true, text: "Any creatures in a group shape: turn creature types and habitats off to narrow it down.", types: {
         2: r("Rivals", "Two groups that hate each other.", [T("Rivals", "rivals", [], all, { needTwo: true, text: "Two groups at each other's throats. The party can side with one or wait it out." })]),
         3: r("Predator and prey", "A hunt already under way.", [T("Predator and prey", "prey", [], all, { text: "A predator and its prey, already fighting when the party arrives." })]),
         4: r("Elite pair", "Two strong creatures.", [T("Elite pair", "elite", [], all, { text: "Two strong creatures, and nothing else." })]),
@@ -1555,7 +1555,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const y = parts[8] ? parts[8].split("+") : [];
     if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
     const envs = parts[9] ? parts[9].split("+") : [];
-    if (envs.some(k => !ENVIRONMENTS.includes(k))) throw new Error("The environment in this seed is invalid.");
+    if (envs.some(k => !ENVIRONMENTS.includes(k))) throw new Error("The habitat in this seed is invalid.");
     const env = envKey(envs);
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
@@ -1607,7 +1607,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
     const envs = (Array.isArray(o.env) ? o.env : String(o.env || "").split(/[+,\s]+/)).map(k => String(k).toLowerCase()).filter(Boolean);
     const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
-    if (badEnv.length) throw new Error(`Unknown environment ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    if (badEnv.length) throw new Error(`Unknown habitat ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
     const env = envKey(envs);
     return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
   }
@@ -1826,7 +1826,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     fillTables();
     // what an empty result asks for, and the Travel Log, which is for hexes only
-    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and theme, and roll when the party enters a hex." : "Set the party, turn on the difficulties, creature types and environments you want, and roll.";
+    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and theme, and roll when the party enters a hex." : "Set the party, turn on the difficulties, creature types and habitats you want, and roll.";
     $("logCard").classList.toggle("hidden", m === "single");
     $("checkRef").classList.toggle("hidden", m === "single");
   }
@@ -1862,7 +1862,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     $("envNeed").classList.toggle("hidden", !envNone);
     $("typeNeed").classList.toggle("hidden", !typesNone);
     $("roll").classList.toggle("blocked", blocked());
-    $("roll").title = noBooks() ? "At least 1 source must be selected." : !diffs.length ? "At least 1 difficulty must be selected." : envNone ? "At least 1 environment must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
+    $("roll").title = noBooks() ? "At least 1 source must be selected." : !diffs.length ? "At least 1 difficulty must be selected." : envNone ? "At least 1 habitat must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
     if (blocked()) $("roll").disabled = true; else if (!revealing) $("roll").disabled = false;
   }
   let revealing = false;
@@ -1960,12 +1960,12 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     if (types.length) for (const [k, n] of Object.entries(scope.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 4))
       btns.push(`<button data-addtype="${k}">Turn on ${cap(k)} (${n})</button>`);
     if (env) {
-      if (scope.anyEnv > 0) btns.push(`<button data-anyenv="1">All environments (${scope.anyEnv})</button>`);
+      if (scope.anyEnv > 0) btns.push(`<button data-anyenv="1">All habitats (${scope.anyEnv})</button>`);
       const on = env.split("+");
       for (const [k, n] of Object.entries(scope.byEnv).filter(([k, n]) => !on.includes(k) && n > 0).sort((x, y) => y[1] - x[1]).slice(0, 3))
         btns.push(`<button data-addenv="${k}">Turn on ${cap(k)} (${n})</button>`);
     }
-    const tip = btns.length ? (whole ? "To get an encounter from it, try:" : "Try one of these (the number is how many creatures it adds):") : "No other type or environment opens it up: try another theme.";
+    const tip = btns.length ? (whole ? "To get an encounter from it, try:" : "Try one of these (the number is how many creatures it adds):") : "No other type or habitat opens it up: try another theme.";
     return `<div class="step-text filter-help">${esc(where)} ${tip}</div>${btns.length ? `<div class="actions">${btns.join("")}</div>` : ""}`;
   }
   // A crowd: nothing in the roster was big enough for the budget. Say so, and offer one-click ways out: creature types
@@ -2374,7 +2374,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", ...(single ? [] : ["campaign: The Book Before the Banner"]),
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`, ...(s.e ? [`environment: ${yml(s.e.split("+").join(", "))}`] : [])]), ...(single || s.z === "any" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `habitat: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`, ...(s.e ? [`habitat: ${yml(s.e.split("+").join(", "))}`] : [])]), ...(single || s.z === "any" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(single ? `### Encounter: ${title}` : `### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);

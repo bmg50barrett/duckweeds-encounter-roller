@@ -274,7 +274,7 @@
 
   const TABLES = {
     coville: { name: "Countryside", text: "The travel table for open country: factions, wildlife, loot and stranger things.", types: TYPES },
-    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: turn environments off to make it fit the place.", types: {
+    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: turn habitats off to make it fit the place.", types: {
       2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
       3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
       4: row("People", "People: raiders, soldiers, cultists, hunters.", [
@@ -442,7 +442,7 @@
       const pack = kinds.map(t => T(`${cap(t)}: pack`, "pack", [], [F({ t, not: /swarm/i })], { text: `A group of ${t}s of one kind.` }));
       const band = kinds.map(t => T(`${cap(t)}: leader and band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` }));
       const r = (name, text, themes) => row(name, text, themes);
-      return { name: "Random monsters", text: "Any creatures, no theme: turn creature types and environments off to narrow it down.", types: {
+      return { name: "Random monsters", text: "Any creatures, no theme: turn creature types and habitats off to narrow it down.", types: {
         2: r("Lone monster", "A single creature.", lone), 3: r("Leader and band", "A leader and its followers.", band),
         4: r("Pack", "A group of one kind.", pack), 5: r("Pack", "A group of one kind.", pack), 6: r("Leader and band", "A leader and its followers.", band),
         7: r("Pack", "A group of one kind.", pack), 8: r("Leader and band", "A leader and its followers.", band), 9: r("Pack", "A group of one kind.", pack),
@@ -464,7 +464,7 @@
         ...kinds.map(t => T(`${cap(t)}: wounded band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` + hurt }))];
       const brood = kinds.map(t => T(`${cap(t)}: mother and young`, "brood", [], [F({ t, not: /swarm/i })], { text: `A grown ${t} and its young.` }));
       const r = (name, text, themes) => row(name, text, themes);
-      return { name: "Random encounter", singleOnly: true, text: "Any creatures in a group shape: turn creature types and environments off to narrow it down.", types: {
+      return { name: "Random encounter", singleOnly: true, text: "Any creatures in a group shape: turn creature types and habitats off to narrow it down.", types: {
         2: r("Rivals", "Two groups that hate each other.", [T("Rivals", "rivals", [], all, { needTwo: true, text: "Two groups at each other's throats. The party can side with one or wait it out." })]),
         3: r("Predator and prey", "A hunt already under way.", [T("Predator and prey", "prey", [], all, { text: "A predator and its prey, already fighting when the party arrives." })]),
         4: r("Elite pair", "Two strong creatures.", [T("Elite pair", "elite", [], all, { text: "Two strong creatures, and nothing else." })]),
@@ -827,7 +827,7 @@
     const y = parts[8] ? parts[8].split("+") : [];
     if (y.some(k => !CREATURE_TYPES.includes(k))) throw new Error("The creature types in this seed are invalid.");
     const envs = parts[9] ? parts[9].split("+") : [];
-    if (envs.some(k => !ENVIRONMENTS.includes(k))) throw new Error("The environment in this seed is invalid.");
+    if (envs.some(k => !ENVIRONMENTS.includes(k))) throw new Error("The habitat in this seed is invalid.");
     const env = envKey(envs);
     const l = parts[1].split("-").map(Number);
     if (!l.length || l.some(n => !Number.isInteger(n) || n < 1 || n > 20)) throw new Error("The character levels in this seed are invalid.");
@@ -879,7 +879,7 @@
     if (bad.length) throw new Error(`Unknown creature type ${bad.map(k => `"${k}"`).join(", ")}. Use: ${CREATURE_TYPES.join(", ")}.`);
     const envs = (Array.isArray(o.env) ? o.env : String(o.env || "").split(/[+,\s]+/)).map(k => String(k).toLowerCase()).filter(Boolean);
     const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
-    if (badEnv.length) throw new Error(`Unknown environment ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
+    if (badEnv.length) throw new Error(`Unknown habitat ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
     const env = envKey(envs);
     return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
   }

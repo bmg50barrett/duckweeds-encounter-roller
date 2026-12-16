@@ -68,7 +68,7 @@ check("an environment keeps filtered creatures to that habitat, and is in the co
     if (r.encounter && r.encounter.theme && !named.includes(r.encounter.theme.name))
       for (const g of r.encounter.groups) { const h = habitat.get(g.monster.name) || []; assert(h.includes("swamp") || h.includes("any"), `${g.monster.name} does not live in swamps`); }
   }
-  assert.throws(() => E.roll({ env: "moon" }), /environment/);
+  assert.throws(() => E.roll({ env: "moon" }), /habitat/);
   assert.strictEqual(E.roll({ seed: 1 }).code.split(".").length, 7, "a plain roll keeps the old code shape");
 });
 check("several environments: creatures from any of them, one code for the same set, and old one-environment codes unchanged", () => {
@@ -84,7 +84,7 @@ check("several environments: creatures from any of them, one code for the same s
       for (const g of r.encounter.groups) { const h = habitat.get(g.monster.name) || []; assert(h.some(x => ["swamp", "desert", "any"].includes(x)), `${g.monster.name} lives in neither`); }
   }
   assert.strictEqual(E.roll({ area: "certain", table: "wilds", env: ["swamp"], seed: 9 }).code, E.roll({ area: "certain", table: "wilds", env: "swamp", seed: 9 }).code);
-  assert.throws(() => E.roll({ env: ["swamp", "moon"] }), /environment/);
+  assert.throws(() => E.roll({ env: ["swamp", "moon"] }), /habitat/);
 });
 check("the No campaign zone: same creatures as neutral, but no campaign names", () => {
   const campaign = /covenant|coville|erzmark|merrowyn|kingless|red pike|black mere|brackenlow|severed weave/i;

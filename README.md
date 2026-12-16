@@ -17,20 +17,20 @@ The switch on the second card picks the mode:
 
 - **Hexploration** is the roller as it has always been: the party enters a hex, the area danger's d6 decides whether
   anything happens, and every hex goes in the Travel Log.
-- **Environments** and **Creature types** work in both modes. Every chip starts on; turn some off to keep them out (a
+- **Habitats** and **Creature types** work in both modes. Every chip starts on; turn some off to keep them out (a
   mountain hex, say, with Underwater off). A creature can turn up if any of its habitats is on, and creatures with no
-  habitat listed only when every environment is on. All / None beside each heading turns them all on or off; with none
-  on, Roll Encounter is greyed out until at least one is back on. Named rosters are not filtered by environment.
+  habitat listed only when every habitat is on. All / None beside each heading turns them all on or off; with none
+  on, Roll Encounter is greyed out until at least one is back on. Named rosters are not filtered by habitat.
 - **Single encounter** (the mode a first visit starts in) has no hex, no encounter check and no theme. It rolls the
   Random encounter table (key `shapes`), a 2d6 of group shapes over every creature the **Creature types** and
-  **Environments** left on allow: 2 Rivals (two groups of different types that share a habitat), 3 Predator and prey,
+  **Habitats** left on allow: 2 Rivals (two groups of different types that share a habitat), 3 Predator and prey,
   4 Elite pair, 5-6 Lone monster, 7-8 Pack, 9 Leader and band, 10 Mother and young, 11 Swarm with a heart (one real
   threat in a crowd of CR 1/4 or lower), 12 Wounded (a pack or band that starts at half hit points, or is fleeing).
   Older single-encounter seeds (with a theme, or Random monsters) still load and replay with it. It is not tied to a campaign: there is no Faction zone (or Bandit gang), and a single encounter is rolled in the
   `open` (No campaign) zone, where the campaign's named factions come out as plain versions with the same creatures (the
   bandit gangs become Deserters, Cutthroats, Cultist bandits and Backwoods clan; the Covenant becomes a Rival wizard).  The Creature types filter works in both modes. The Travel
   Log and the encounter-check table are hidden, Roll tables shows only the group shapes, and Save Encounter writes a
-  plain note (theme and environment, no campaign or vault links). Their seed codes load back into Single
+  plain note (theme and habitat, no campaign or vault links). Their seed codes load back into Single
   encounter mode.
 
 ## Using it
@@ -70,7 +70,7 @@ page), `check`, `type`, `encounter` (theme, groups of creatures with CR, XP, sou
 table: `crypt` (Crypt or tomb), `underdark` (Underdark caverns), `hideout` (Bandit hideout, using the zone's gang),
 `temple` (Fiendish temple), `lair` (Monster lair), `vault` (Arcane vault), `wilds` (Wilderness: any creature, best with an `env`) or `random` (Random monsters: no theme, one group of a single creature type, made for a `types` filter) or `shapes` (Random encounter, the group shapes Single encounter mode rolls). Dungeon tables have no loot result. `types`
 keeps encounters to some creature types (like `["undead", "ooze"]`): every theme is filtered to them, and a 2d6 result
-that can give none of them is rolled again. `env` (an environment: arctic, coastal, desert, forest, grassland, hill,
+that can give none of them is rolled again. `env` (a habitat: arctic, coastal, desert, forest, grassland, hill,
 mountain, planar, swamp, underdark, underwater or urban; or several, as a list or joined by `+`, like `["forest", "hill"]`
 or `"forest+hill"`) keeps filtered themes to creatures that live in one of them; named rosters are not filtered. All three are in the seed code, as up to three more parts at the end
 (`...<actions>.wilds.ooze+undead.swamp`, or `.forest+hill` for two environments), only when they are not the starting values, so older codes are unchanged. A
