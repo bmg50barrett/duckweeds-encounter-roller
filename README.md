@@ -21,14 +21,13 @@ The switch on the second card picks the mode:
   mountain hex, say, with Underwater off). A creature can turn up if any of its habitats is on, and creatures with no
   habitat listed only when every environment is on. All / None beside each heading turns them all on or off; with none
   on, Roll Encounter is greyed out until at least one is back on. Named rosters are not filtered by environment.
-- **Single encounter** (the mode a first visit starts in) has no hex and no encounter check. It always rolls an encounter, from the **Theme** (the dungeon tables,
-  Random monsters, or **Wilderness**, the default, which draws from every creature in the books switched on; the
-  Countryside table is for Hexploration only, though an older seed that used it still loads) in
-  the **Environments** left on (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
-  live in any of them). It is not tied to a campaign: there is no Faction zone (or Bandit gang), and a single encounter is rolled in the
+- **Single encounter** (the mode a first visit starts in) has no hex, no encounter check and no theme. It always rolls
+  Random monsters: a lone monster, a pack or a leader and band, of one creature type picked from the **Creature types**
+  and **Environments** left on (so a tomb is, say, Undead with Underdark on). Older single-encounter seeds with a theme
+  still load and replay with it. It is not tied to a campaign: there is no Faction zone (or Bandit gang), and a single encounter is rolled in the
   `open` (No campaign) zone, where the campaign's named factions come out as plain versions with the same creatures (the
   bandit gangs become Deserters, Cutthroats, Cultist bandits and Backwoods clan; the Covenant becomes a Rival wizard).  The Creature types filter works in both modes. The Travel
-  Log and the encounter-check table are hidden, Tables and themes shows only the chosen theme, and Save Encounter writes a
+  Log and the encounter-check table are hidden, Roll tables shows only the group shapes, and Save Encounter writes a
   plain note (theme and environment, no campaign or vault links). Their seed codes load back into Single
   encounter mode.
 

@@ -588,7 +588,7 @@
     <section>
       <div class="modes" role="group" aria-label="Mode">
         <button type="button" id="modeHex" aria-pressed="true" title="Hexploration: the party enters a hex, and the area danger decides whether anything happens">Hexploration</button>
-        <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the theme and environment you pick">Single encounter</button>
+        <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the creature types and environments you pick">Single encounter</button>
       </div>
       <div class="grid">
         <div class="tipped" id="areaWrap">
@@ -672,7 +672,7 @@
         </div>
       </details>
       <details>
-        <summary>Tables and themes</summary>
+        <summary>Roll tables</summary>
         <table class="ref" id="checkRef">
           <thead><tr><th>1d6</th><th>Encounter check</th></tr></thead>
           <tbody>
@@ -1670,7 +1670,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   // ---------- Mode ----------
   // Hexploration: the party enters a hex; the area danger's d6 decides whether there is an encounter, and the log keeps the
-  // trip. Single encounter: no hex and no check, just an encounter from the table (theme) and environment picked.
+  // trip. Single encounter: no hex and no check, just an encounter from the creature types and environments turned on.
   let mode = store.get("mode", "single") === "hex" ? "hex" : "single"; // (a first visit starts on Single encounter)
   // Each mode keeps its own table. Hexploration has every table, Countryside (key coville) first; a single encounter's
   // themes leave the overland table out (its default is Wilderness). An older single-encounter seed on the overland table
@@ -1678,6 +1678,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const SINGLE_HIDDEN = ["coville"];
   const tableFor = { hex: store.get("table", "coville"), single: store.get("singleTable", "wilds") };
   for (const m of ["hex", "single"]) if (!E.TABLES[tableFor[m]]) tableFor[m] = m === "hex" ? "coville" : "wilds";
+  // A single encounter has no theme (Nick's call, 2026-12-16): it always rolls Random monsters, a group of one creature
+  // type out of the types and environments turned on. Older single seeds with a theme keep it in their own snapshot.
+  const curTable = () => mode === "single" ? "random" : $("table").value;
   function fillTables() {
     const cur = tableFor[mode];
     const keys = E.TABLE_KEYS.filter(k => mode === "hex" || !SINGLE_HIDDEN.includes(k) || k === cur);
@@ -1690,10 +1693,11 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     $("modeHex").setAttribute("aria-pressed", String(m === "hex"));
     $("modeSingle").setAttribute("aria-pressed", String(m === "single"));
     $("areaWrap").classList.toggle("hidden", m === "single");
+    $("tableWrap").classList.toggle("hidden", m === "single");
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     fillTables();
     // what an empty result asks for, and the Travel Log, which is for hexes only
-    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and theme, and roll when the party enters a hex." : "Set the party, pick a theme, and roll.";
+    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and theme, and roll when the party enters a hex." : "Set the party, turn on the difficulties, creature types and environments you want, and roll.";
     $("logCard").classList.toggle("hidden", m === "single");
     $("checkRef").classList.toggle("hidden", m === "single");
   }
@@ -1820,7 +1824,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const whole = a.table.now === 0, scope = whole ? a.table : a.row;
     const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
     const lacks = [types.length ? `no ${types.map(cap).join(" or ")} creatures` : "", env ? `nothing that lives in ${env.split("+").map(cap).join(" or ")}` : ""].filter(Boolean).join(", and ");
-    const where = whole ? `The ${theme} theme has ${lacks}, in any of its results.` : `This result has ${lacks}.`;
+    const where = s.a === "1" && s.t === "random" ? `The books switched on have ${lacks}.`
+      : whole ? `The ${theme} theme has ${lacks}, in any of its results.` : `This result has ${lacks}.`;
     const btns = [];
     if (types.length) for (const [k, n] of Object.entries(scope.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 4))
       btns.push(`<button data-addtype="${k}">Turn on ${cap(k)} (${n})</button>`);
@@ -1902,7 +1907,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function snapshot(seed) {
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
-    return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: $("table").value, y: types.slice(),
+    return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: curTable(), y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
       b: E.getBooks(), e: env };
   }
@@ -2059,11 +2064,11 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       if (t.zoned) return "A faction at random: the Hobgoblins, a bandit gang, a Coville road patrol, the Erzmark side (dwarves, Duergar, Drow, ankhegs) or the Covenant.";
       return "Themes: " + t.themes().map(x => x.name).join(", ");
     };
-    const tbl = E.TABLES[$("table").value] || E.TABLES.coville;
+    const tbl = E.TABLES[curTable()] || E.TABLES.coville;
     // a single encounter: only the chosen theme's 2d6, its themes as a single encounter rolls them (no campaign factions)
     const single = mode === "single";
-    const names = (k, t) => single ? (t.noCombat ? "" : "Themes: " + E.themesFor(+k, "open", "kingless", $("table").value).themes.map(x => x.name).join(", ")) : themeNames(t);
-    $("refTypesHead").textContent = single ? `Theme: ${tbl.name}` : `Random encounter (${tbl.name})`;
+    const names = (k, t) => single ? "One creature type, picked at random from those turned on." : themeNames(t);
+    $("refTypesHead").textContent = single ? "Group shape" : `Random encounter (${tbl.name})`;
     $("refTypes").querySelector("tbody").innerHTML = Object.entries(tbl.types)
       .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(names(k, t))}</div></td></tr>`).join("");
     $("refLoot").classList.toggle("hidden", single || !Object.values(tbl.types).some(t => t.noCombat));
