@@ -363,7 +363,8 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
   let openInfo = null; // the "i" whose tip is showing
   let pinnedInfo = false; // opened by a click or tap (stays until closed), not by hover or focus
   const tipFor = (btn) => document.getElementById(btn.getAttribute('aria-controls'));
-  const infoAt = (el) => (el instanceof Element ? el.closest('button.info') : null);
+  // (also the warning triangle on a button that can't be pressed yet: its tip says what is missing)
+  const infoAt = (el) => (el instanceof Element ? el.closest('button.info, .warn-mark[aria-controls]') : null);
   function placeInfo() {
     const tip = openInfo && tipFor(openInfo);
     if (!tip) return;
@@ -382,7 +383,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
     if (!tip) return;
     openInfo = btn;
     pinnedInfo = pin;
-    btn.setAttribute('aria-expanded', 'true');
+    if (btn.matches('button')) btn.setAttribute('aria-expanded', 'true');
     tip.classList.add('open');
     placeInfo();
   }
@@ -390,7 +391,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
     if (!openInfo) return;
     const tip = tipFor(openInfo);
     if (tip) tip.classList.remove('open');
-    openInfo.setAttribute('aria-expanded', 'false');
+    if (openInfo.matches('button')) openInfo.setAttribute('aria-expanded', 'false');
     openInfo = null;
     pinnedInfo = false;
   }
@@ -561,7 +562,10 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
   .need-one { margin: 10px 0 0; font-size: 15px; color: var(--wine); font-weight: 600; }
   .need-one::before { content: '\25C6'; margin-right: 8px; font-size: 12px; color: var(--gold); }
   #roll .warn-mark { display: none; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
-  #roll.blocked .warn-mark { display: inline-block; }
+  #roll.blocked .warn-mark { display: inline-block; cursor: help; }
+  /* blocked is not disabled (a disabled button gets no hover, and the triangle's tip says what is missing): it looks it, and does nothing */
+  #roll.blocked { opacity: 0.5; cursor: not-allowed; }
+  #roll.blocked:hover { color: var(--on-fill); background: var(--fill); border-color: var(--fill); }
   #diffWrap { grid-column: 1 / -1; order: -1; }
   .grid:has(#areaWrap.hidden) #tableWrap { grid-column: 1 / -1; }
   .label-row { display: flex; align-items: baseline; gap: 10px; }
@@ -833,7 +837,8 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
         <!-- the title, with the Roll button at its right, as Dungeon Drafter has its buttons over the map -->
         <div class="sheet-top">
           <h1 class="sheet-head">Encounter Roller</h1>
-          <button type="button" class="primary" id="roll"><svg class="warn-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Roll Encounter</button>
+          <button type="button" class="primary" id="roll"><svg class="warn-mark" viewBox="0 0 24 24" aria-hidden="true" aria-controls="blockedTip"><path d="M12 2 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Roll Encounter</button>
+          <div class="info-tip" id="blockedTip" role="tooltip"></div>
         </div>
         <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and theme, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
@@ -1992,8 +1997,15 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     $("envNeed").classList.toggle("hidden", !envNone);
     $("typeNeed").classList.toggle("hidden", !typesNone);
     $("roll").classList.toggle("blocked", blocked());
-    $("roll").title = noBooks() ? "At least 1 source must be selected." : !diffs.length ? "At least 1 difficulty must be selected." : envNone ? "At least 1 habitat must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
-    if (blocked()) $("roll").disabled = true; else if (!revealing) $("roll").disabled = false;
+    // the warning triangle's tip: what is missing (the button is marked aria-disabled, not disabled, so the triangle can be hovered)
+    const why = [!diffs.length && "No difficulties are selected.", envNone && "No habitats are selected.", typesNone && "No creature types are selected.", noBooks() && "No sources are selected."].filter(Boolean);
+    const tip = $("blockedTip");
+    tip.innerHTML = why.length > 1 ? `Nothing can be rolled yet:<ul class="info-list">${why.map(w => `<li>${w}</li>`).join("")}</ul>` : why.join("");
+    if (!why.length && tip.classList.contains("open") && window.Aeldara) Aeldara.hideInfo();
+    $("roll").title = "";
+    if (why.length) { $("roll").setAttribute("aria-disabled", "true"); $("roll").setAttribute("aria-describedby", "blockedTip"); }
+    else { $("roll").removeAttribute("aria-disabled"); $("roll").removeAttribute("aria-describedby"); }
+    if (!revealing) $("roll").disabled = false;
   }
   let revealing = false;
   setMode(mode);
@@ -2300,7 +2312,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const steps = [...$("result").querySelectorAll(".step:not(.show)")];
     $("roll").disabled = true; revealing = true;
     steps.forEach((s, i) => setTimeout(() => s.classList.add("show"), 120 + i * 420));
-    setTimeout(() => { revealing = false; $("roll").disabled = blocked(); }, 120 + steps.length * 420);
+    setTimeout(() => { revealing = false; $("roll").disabled = false; }, 120 + steps.length * 420);
   }
 
   // ---------- Log ----------
@@ -2613,7 +2625,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   });
   renderBooks();
 
-  $("roll").addEventListener("click", () => { const s = pendingSeed; pendingSeed = null; roll(s == null ? undefined : s); });
+  $("roll").addEventListener("click", () => { if (blocked()) return; const s = pendingSeed; pendingSeed = null; roll(s == null ? undefined : s); });
   renderParty();
   fillRefs();
   renderLog();
