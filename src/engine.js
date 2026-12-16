@@ -144,7 +144,11 @@
       T("Ankheg hive", "pack", [N("Ankheg Queen")], [N("Ankheg", "Ankheg Drone", "Ankheg Youngling", "Ankheg Broodling")],
         { text: "Ankhegs boiling up out of the ground, like the hive that broke into an Erzmark forge." })
     ] },
-    covenant: { name: "Covenant", themes: COVENANT }
+    covenant: { name: "Covenant", themes: COVENANT },
+    // No campaign: the zone of a single encounter. Like neutral, but the campaign's own factions (the named bandit gangs, the
+    // Covenant) come out as plain versions of themselves, same creatures, no names. Last in the list, so older seed codes
+    // (whose zone digit is an index here) are unchanged.
+    open: { name: "No campaign", fallback: true, open: true }
   };
 
   const GANGS = {
@@ -169,6 +173,17 @@
         { text: "Backwoods kin who viciously protect their land, with their half-wild hogs, badgers and dogs." })
     ] }
   };
+
+  // The campaign's named themes and their plain versions for the No campaign zone (same rosters, so the same creatures).
+  const PLAIN = {
+    "Kingless Company deserters": { name: "Deserters", text: "Former soldiers turned bandit. They still fight like an army." },
+    "Red Pike cutthroats": { name: "Cutthroats", text: "True bandits and murderers. No parley unless the party looks like easy money." },
+    "Black Mere Knaves": { name: "Cultist bandits", text: "Bandits who share occult beliefs. Their leader speaks for something unseen." },
+    "Brackenlow kin": { name: "Backwoods clan", text: "Backwoods kin who viciously protect their land, with their half-wild hogs, badgers and dogs." },
+    "Covenant agents": { name: "Rival wizard", text: "A wizard's operative and the hired hands who don't know who they really serve." },
+    "Arcane wards": { name: "Arcane wards", text: "Animated guardians left to watch something someone wants kept hidden." }
+  };
+  const plainTheme = th => (PLAIN[th.name] ? Object.assign({}, th, PLAIN[th.name]) : th);
 
   const TYPES = {
     2: { name: "Hobgoblins", text: "A group from the Hobgoblin Faction encounters the party, led by a significant officer.",
@@ -335,7 +350,7 @@
         [F({ t: ["monstrosity", "aberration", "dragon"], h: ["underdark"], n: /purple worm|umber hulk|behir|roper|beholder|death kiss|froghemoth|shadow dragon|spectator|gauth|otyugh|carrion crawler|hook horror|grell|cloaker/i })],
         { text: "One of the great hunters of the deep." })])
     } },
-    hideout: { name: "Bandit hideout", text: "A gang's hideout: the gang (the zone's gang, or any), its guards and what it keeps.", types: {
+    hideout: { name: "Bandit hideout", text: "A gang's hideout: the gang, its guards and what it keeps.", types: {
       2: row("The boss", "The gang's leader, with bodyguards.", [T("The boss", "leader", [N("Bandit Captain", "Tough Boss", "Assassin", "Bandit Deceiver", "Warrior Veteran")],
         [N("Tough", "Bandit")], { requireLeader: true, text: "The boss and the toughs who keep the boss alive." })]),
       3: row("Hired spellcaster", "Someone the gang pays to do what swords can't.", [T("Hired spellcaster", "leader", [N("Mage", "Priest", "Cultist Fanatic", "Mage Apprentice")],
@@ -398,10 +413,10 @@
         [F({ t: ["monstrosity", "dragon"], n: /purple worm|behir|roc|remorhaz|chimera|manticore|wyvern|bulette|hydra|owlbear|gorgon/i })],
         { text: "The biggest thing in the lair." })])
     } },
-    vault: { name: "Arcane vault", text: "A wizard's vault: guardians, constructs, elementals and the Covenant.", types: {
+    vault: { name: "Arcane vault", text: "A wizard's vault: guardians, constructs, elementals and rival wizards.", types: {
       2: row("The vault's master", "Whoever built this place is still here.", [T("The vault's master", "leader", [N("Archmage", "Mage")],
         [N("Animated Armor", "Homunculus", "Mage Apprentice", "Shield Guardian")], { requireLeader: true, text: "A mage, at home and not pleased." })]),
-      3: row("Covenant agents", "The Covenant got here first.", [COVENANT[0]]),
+      3: row("Rival wizards", "Another wizard got here first.", [COVENANT[0]]),
       4: row("Golem", "A golem, still following its orders.", [T("Golem", "solo", [], [F({ t: "construct", n: /golem|shield guardian|helmed horror/i })], { text: "A golem that has waited a long time." })]),
       5: row("Arcane wards", "Animated guardians.", [COVENANT[1]]),
       6: row("Animated objects", "The furniture fights back.", [T("Animated objects", "pack", [], [F({ t: "construct", n: /animated/i })], { text: "Brooms, swords, rugs and armor, all moving." })]),
@@ -492,6 +507,10 @@
   }
 
   function themesFor(typeRoll, zoneKey, gangKey, tableKey) {
+    const out = themesForZone(typeRoll, zoneKey, gangKey, tableKey);
+    return ZONES[zoneKey] && ZONES[zoneKey].open ? { themes: out.themes.map(plainTheme), label: null } : out;
+  }
+  function themesForZone(typeRoll, zoneKey, gangKey, tableKey) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
     if (t.gangs) return zoneKey === "bandits" ? { themes: GANGS[gangKey].themes, label: "The gang: " + GANGS[gangKey].name } : { themes: t.themes(), label: null };
     if (t.noCombat) return { themes: [], label: null };
@@ -797,5 +816,5 @@
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor };
 })(typeof window !== "undefined" ? window : globalThis);

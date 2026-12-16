@@ -370,7 +370,7 @@
       </details>
       <details>
         <summary>Tables and themes</summary>
-        <table class="ref">
+        <table class="ref" id="checkRef">
           <thead><tr><th>1d6</th><th>Encounter check</th></tr></thead>
           <tbody>
             <tr><td class="num">1-3</td><td>No encounter</td></tr>
@@ -396,7 +396,7 @@
           <h1 class="sheet-head">Encounter Roller</h1>
           <button type="button" class="primary" id="roll">Roll Encounter</button>
         </div>
-        <div id="resultBox"><div id="result"><div class="empty">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
+        <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
         <div class="loot-out" id="lootOut"></div>
         <div class="sheet-foot">
@@ -521,6 +521,10 @@
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     $("zoneWrap").classList.toggle("hidden", m === "single");
     fillTables();
+    // what an empty result asks for, and the Travel Log, which is for hexes only
+    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and zone, and roll when the party enters a hex." : "Set the party, pick a theme, and roll.";
+    $("logCard").classList.toggle("hidden", m === "single");
+    $("checkRef").classList.toggle("hidden", m === "single");
     if ($("zone")) updateGang();
   }
   function updateGang() { $("gangWrap").classList.toggle("hidden", mode === "single" || $("zone").value !== "bandits"); }
@@ -641,7 +645,7 @@
   function snapshot() {
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
-    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "neutral" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
+    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
       x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? env : "" };
   }
   function roll(seed) {
@@ -788,9 +792,13 @@
       return "Themes: " + t.themes().map(x => x.name).join(", ");
     };
     const tbl = E.TABLES[$("table").value] || E.TABLES.coville;
-    $("refTypesHead").textContent = `Random encounter (${tbl.name})`;
+    // a single encounter: only the chosen theme's 2d6, its themes as a single encounter rolls them (no campaign factions)
+    const single = mode === "single";
+    const names = (k, t) => single ? (t.noCombat ? "" : "Themes: " + E.themesFor(+k, "open", "kingless", $("table").value).themes.map(x => x.name).join(", ")) : themeNames(t);
+    $("refTypesHead").textContent = single ? `Theme: ${tbl.name}` : `Random encounter (${tbl.name})`;
     $("refTypes").querySelector("tbody").innerHTML = Object.entries(tbl.types)
-      .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(themeNames(t))}</div></td></tr>`).join("");
+      .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(names(k, t))}</div></td></tr>`).join("");
+    $("refLoot").classList.toggle("hidden", single || !Object.values(tbl.types).some(t => t.noCombat));
     $("refLoot").querySelector("tbody").innerHTML = Object.entries(LOOT)
       .map(([k, l]) => `<tr><td class="num">${k}</td><td><b>${esc(l.name)}</b><br>${esc(l.text)}<div class="themes">${esc(l.use)}</div></td></tr>`).join("");
     $("refSpot").querySelector("tbody").innerHTML = SPOT
@@ -917,7 +925,7 @@
   }
 
   // ---------- Save Encounter (Obsidian markdown) ----------
-  const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin territory", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves (Erzmark)", covenant: "Covenant" };
+  const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin territory", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves (Erzmark)", covenant: "Covenant", open: "No campaign" };
   const savable = () => !!(current && (current.res ? current.res.ok : E.tableTypes(session.snap.t)[current.entry.typeRoll].noCombat));
   function updateSaveBtn() {
     const ok = savable();
@@ -963,13 +971,13 @@
     const loot = current.loot;
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
-    L.push("---", "type: encounter", "status: rolled", "campaign: The Book Before the Banner",
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single && s.z === "neutral" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+    L.push("---", "type: encounter", "status: rolled", ...(single ? [] : ["campaign: The Book Before the Banner"]),
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
-    L.push(`### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
+    L.push(single ? `### Encounter: ${title}` : `### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
     const who = res ? res.groups.map(g => `${g.count} ${g.count > 1 ? plural(g.monster.name) : g.monster.name}`).join(", ") : "";
-    L.push(`Who: [[PCs#Adventuring Party|Adventuring Party]]${who ? ", " + who : ""}`);
+    L.push(single ? `Who: the party${who ? ", " + who : ""}` : `Who: [[PCs#Adventuring Party|Adventuring Party]]${who ? ", " + who : ""}`);
     L.push(`Where: ${where}`, "");
     L.push(">[!cite] Read Aloud", res ? ">What the party sees, hears, and smells as the encounter begins. Two to four sentences, ending on a roll for initiative, a check, or a line of dialogue." : `>${loot ? loot.text : "What the party finds, and where."}`, "");
     L.push(`* **The roll.** ${single ? `${theme} table:` : `d6 ${e.check} (encounter in ${area} areas),`} 2d6 ${e.typeRoll} ${type.name}${loot && !res ? `, loot 2d6 ${loot.roll}` : ""}${e.spotRoll ? `, d4 ${e.spotRoll} ${spot ? spot.short.toLowerCase() : ""}` : ""}.`);

@@ -86,6 +86,16 @@ check("several environments: creatures from any of them, one code for the same s
   assert.strictEqual(E.roll({ area: "certain", table: "wilds", env: ["swamp"], seed: 9 }).code, E.roll({ area: "certain", table: "wilds", env: "swamp", seed: 9 }).code);
   assert.throws(() => E.roll({ env: ["swamp", "moon"] }), /environment/);
 });
+check("the No campaign zone: same creatures as neutral, but no campaign names", () => {
+  const campaign = /covenant|coville|erzmark|merrowyn|kingless|red pike|black mere|brackenlow|severed weave/i;
+  for (const table of ["hideout", "vault", "temple", "wilds", "lair"]) for (let s = 0; s < 60; s++) {
+    const o = { area: "certain", table, seed: s, levels: [5, 5, 5, 5] };
+    const open = E.roll({ ...o, zone: "open" }), neutral = E.roll({ ...o, zone: "neutral" });
+    assert.strictEqual(open.summary, neutral.summary, `${table} ${s}`);
+    assert(!campaign.test(JSON.stringify(open.encounter || {})), `${table} ${s}: ${JSON.stringify(open.encounter && open.encounter.theme)}`);
+    assert.deepStrictEqual(E.roll(open.code), open);
+  }
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

@@ -645,7 +645,7 @@
       </details>
       <details>
         <summary>Tables and themes</summary>
-        <table class="ref">
+        <table class="ref" id="checkRef">
           <thead><tr><th>1d6</th><th>Encounter check</th></tr></thead>
           <tbody>
             <tr><td class="num">1-3</td><td>No encounter</td></tr>
@@ -671,7 +671,7 @@
           <h1 class="sheet-head">Encounter Roller</h1>
           <button type="button" class="primary" id="roll">Roll Encounter</button>
         </div>
-        <div id="resultBox"><div id="result"><div class="empty">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
+        <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
         <div class="loot-out" id="lootOut"></div>
         <div class="sheet-foot">
@@ -840,7 +840,11 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       T("Ankheg hive", "pack", [N("Ankheg Queen")], [N("Ankheg", "Ankheg Drone", "Ankheg Youngling", "Ankheg Broodling")],
         { text: "Ankhegs boiling up out of the ground, like the hive that broke into an Erzmark forge." })
     ] },
-    covenant: { name: "Covenant", themes: COVENANT }
+    covenant: { name: "Covenant", themes: COVENANT },
+    // No campaign: the zone of a single encounter. Like neutral, but the campaign's own factions (the named bandit gangs, the
+    // Covenant) come out as plain versions of themselves, same creatures, no names. Last in the list, so older seed codes
+    // (whose zone digit is an index here) are unchanged.
+    open: { name: "No campaign", fallback: true, open: true }
   };
 
   const GANGS = {
@@ -865,6 +869,17 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         { text: "Backwoods kin who viciously protect their land, with their half-wild hogs, badgers and dogs." })
     ] }
   };
+
+  // The campaign's named themes and their plain versions for the No campaign zone (same rosters, so the same creatures).
+  const PLAIN = {
+    "Kingless Company deserters": { name: "Deserters", text: "Former soldiers turned bandit. They still fight like an army." },
+    "Red Pike cutthroats": { name: "Cutthroats", text: "True bandits and murderers. No parley unless the party looks like easy money." },
+    "Black Mere Knaves": { name: "Cultist bandits", text: "Bandits who share occult beliefs. Their leader speaks for something unseen." },
+    "Brackenlow kin": { name: "Backwoods clan", text: "Backwoods kin who viciously protect their land, with their half-wild hogs, badgers and dogs." },
+    "Covenant agents": { name: "Rival wizard", text: "A wizard's operative and the hired hands who don't know who they really serve." },
+    "Arcane wards": { name: "Arcane wards", text: "Animated guardians left to watch something someone wants kept hidden." }
+  };
+  const plainTheme = th => (PLAIN[th.name] ? Object.assign({}, th, PLAIN[th.name]) : th);
 
   const TYPES = {
     2: { name: "Hobgoblins", text: "A group from the Hobgoblin Faction encounters the party, led by a significant officer.",
@@ -1031,7 +1046,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         [F({ t: ["monstrosity", "aberration", "dragon"], h: ["underdark"], n: /purple worm|umber hulk|behir|roper|beholder|death kiss|froghemoth|shadow dragon|spectator|gauth|otyugh|carrion crawler|hook horror|grell|cloaker/i })],
         { text: "One of the great hunters of the deep." })])
     } },
-    hideout: { name: "Bandit hideout", text: "A gang's hideout: the gang (the zone's gang, or any), its guards and what it keeps.", types: {
+    hideout: { name: "Bandit hideout", text: "A gang's hideout: the gang, its guards and what it keeps.", types: {
       2: row("The boss", "The gang's leader, with bodyguards.", [T("The boss", "leader", [N("Bandit Captain", "Tough Boss", "Assassin", "Bandit Deceiver", "Warrior Veteran")],
         [N("Tough", "Bandit")], { requireLeader: true, text: "The boss and the toughs who keep the boss alive." })]),
       3: row("Hired spellcaster", "Someone the gang pays to do what swords can't.", [T("Hired spellcaster", "leader", [N("Mage", "Priest", "Cultist Fanatic", "Mage Apprentice")],
@@ -1094,10 +1109,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         [F({ t: ["monstrosity", "dragon"], n: /purple worm|behir|roc|remorhaz|chimera|manticore|wyvern|bulette|hydra|owlbear|gorgon/i })],
         { text: "The biggest thing in the lair." })])
     } },
-    vault: { name: "Arcane vault", text: "A wizard's vault: guardians, constructs, elementals and the Covenant.", types: {
+    vault: { name: "Arcane vault", text: "A wizard's vault: guardians, constructs, elementals and rival wizards.", types: {
       2: row("The vault's master", "Whoever built this place is still here.", [T("The vault's master", "leader", [N("Archmage", "Mage")],
         [N("Animated Armor", "Homunculus", "Mage Apprentice", "Shield Guardian")], { requireLeader: true, text: "A mage, at home and not pleased." })]),
-      3: row("Covenant agents", "The Covenant got here first.", [COVENANT[0]]),
+      3: row("Rival wizards", "Another wizard got here first.", [COVENANT[0]]),
       4: row("Golem", "A golem, still following its orders.", [T("Golem", "solo", [], [F({ t: "construct", n: /golem|shield guardian|helmed horror/i })], { text: "A golem that has waited a long time." })]),
       5: row("Arcane wards", "Animated guardians.", [COVENANT[1]]),
       6: row("Animated objects", "The furniture fights back.", [T("Animated objects", "pack", [], [F({ t: "construct", n: /animated/i })], { text: "Brooms, swords, rugs and armor, all moving." })]),
@@ -1188,6 +1203,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
 
   function themesFor(typeRoll, zoneKey, gangKey, tableKey) {
+    const out = themesForZone(typeRoll, zoneKey, gangKey, tableKey);
+    return ZONES[zoneKey] && ZONES[zoneKey].open ? { themes: out.themes.map(plainTheme), label: null } : out;
+  }
+  function themesForZone(typeRoll, zoneKey, gangKey, tableKey) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
     if (t.gangs) return zoneKey === "bandits" ? { themes: GANGS[gangKey].themes, label: "The gang: " + GANGS[gangKey].name } : { themes: t.themes(), label: null };
     if (t.noCombat) return { themes: [], label: null };
@@ -1493,7 +1512,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -1598,6 +1617,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     $("zoneWrap").classList.toggle("hidden", m === "single");
     fillTables();
+    // what an empty result asks for, and the Travel Log, which is for hexes only
+    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and zone, and roll when the party enters a hex." : "Set the party, pick a theme, and roll.";
+    $("logCard").classList.toggle("hidden", m === "single");
+    $("checkRef").classList.toggle("hidden", m === "single");
     if ($("zone")) updateGang();
   }
   function updateGang() { $("gangWrap").classList.toggle("hidden", mode === "single" || $("zone").value !== "bandits"); }
@@ -1718,7 +1741,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function snapshot() {
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
-    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "neutral" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
+    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
       x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? env : "" };
   }
   function roll(seed) {
@@ -1865,9 +1888,13 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       return "Themes: " + t.themes().map(x => x.name).join(", ");
     };
     const tbl = E.TABLES[$("table").value] || E.TABLES.coville;
-    $("refTypesHead").textContent = `Random encounter (${tbl.name})`;
+    // a single encounter: only the chosen theme's 2d6, its themes as a single encounter rolls them (no campaign factions)
+    const single = mode === "single";
+    const names = (k, t) => single ? (t.noCombat ? "" : "Themes: " + E.themesFor(+k, "open", "kingless", $("table").value).themes.map(x => x.name).join(", ")) : themeNames(t);
+    $("refTypesHead").textContent = single ? `Theme: ${tbl.name}` : `Random encounter (${tbl.name})`;
     $("refTypes").querySelector("tbody").innerHTML = Object.entries(tbl.types)
-      .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(themeNames(t))}</div></td></tr>`).join("");
+      .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(names(k, t))}</div></td></tr>`).join("");
+    $("refLoot").classList.toggle("hidden", single || !Object.values(tbl.types).some(t => t.noCombat));
     $("refLoot").querySelector("tbody").innerHTML = Object.entries(LOOT)
       .map(([k, l]) => `<tr><td class="num">${k}</td><td><b>${esc(l.name)}</b><br>${esc(l.text)}<div class="themes">${esc(l.use)}</div></td></tr>`).join("");
     $("refSpot").querySelector("tbody").innerHTML = SPOT
@@ -1994,7 +2021,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
 
   // ---------- Save Encounter (Obsidian markdown) ----------
-  const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin territory", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves (Erzmark)", covenant: "Covenant" };
+  const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin territory", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves (Erzmark)", covenant: "Covenant", open: "No campaign" };
   const savable = () => !!(current && (current.res ? current.res.ok : E.tableTypes(session.snap.t)[current.entry.typeRoll].noCombat));
   function updateSaveBtn() {
     const ok = savable();
@@ -2040,13 +2067,13 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const loot = current.loot;
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
-    L.push("---", "type: encounter", "status: rolled", "campaign: The Book Before the Banner",
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single && s.z === "neutral" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+    L.push("---", "type: encounter", "status: rolled", ...(single ? [] : ["campaign: The Book Before the Banner"]),
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
-    L.push(`### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
+    L.push(single ? `### Encounter: ${title}` : `### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
     const who = res ? res.groups.map(g => `${g.count} ${g.count > 1 ? plural(g.monster.name) : g.monster.name}`).join(", ") : "";
-    L.push(`Who: [[PCs#Adventuring Party|Adventuring Party]]${who ? ", " + who : ""}`);
+    L.push(single ? `Who: the party${who ? ", " + who : ""}` : `Who: [[PCs#Adventuring Party|Adventuring Party]]${who ? ", " + who : ""}`);
     L.push(`Where: ${where}`, "");
     L.push(">[!cite] Read Aloud", res ? ">What the party sees, hears, and smells as the encounter begins. Two to four sentences, ending on a roll for initiative, a check, or a line of dialogue." : `>${loot ? loot.text : "What the party finds, and where."}`, "");
     L.push(`* **The roll.** ${single ? `${theme} table:` : `d6 ${e.check} (encounter in ${area} areas),`} 2d6 ${e.typeRoll} ${type.name}${loot && !res ? `, loot 2d6 ${loot.roll}` : ""}${e.spotRoll ? `, d4 ${e.spotRoll} ${spot ? spot.short.toLowerCase() : ""}` : ""}.`);

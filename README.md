@@ -21,9 +21,12 @@ The switch on the second card picks the mode:
   Random monsters, or **Wilderness**, the default, which draws from every creature in the books switched on; the Coville
   overland table is for Hexploration only, though an older seed that used it still loads) in
   the **Environments** you turn on (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
-  live in any of them; none on means every environment). It has no Faction zone (or Bandit gang): a single encounter is rolled as in a neutral zone, and the zone
-  you set for Hexploration is kept for when you switch back. The Creature types filter works in both modes. Single encounters don't go in the Travel Log, and Save
-  Encounter writes the theme and environment where a hex note has the hex. Their seed codes load back into Single
+  live in any of them; none on means every environment). It is not tied to a campaign: there is no Faction zone (or Bandit gang), and a single encounter is rolled in the
+  `open` (No campaign) zone, where the campaign's named factions come out as plain versions with the same creatures (the
+  bandit gangs become Deserters, Cutthroats, Cultist bandits and Backwoods clan; the Covenant becomes a Rival wizard). The
+  zone you set for Hexploration is kept for when you switch back. The Creature types filter works in both modes. The Travel
+  Log and the encounter-check table are hidden, Tables and themes shows only the chosen theme, and Save Encounter writes a
+  plain note (theme and environment, no campaign or vault links). Their seed codes load back into Single
   encounter mode.
 
 ## Using it
