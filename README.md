@@ -17,6 +17,8 @@ The switch on the second card picks the mode:
 
 - **Hexploration** is the roller as it has always been: the party enters a hex, the area danger's d6 decides whether
   anything happens, and every hex goes in the Travel Log.
+- **Environments** work in both modes: turn some on to keep filtered themes to creatures that live in any of them (a
+  mountain hex, say, with no underwater creatures), or none for every environment. Named rosters are not filtered.
 - **Single encounter** (the mode a first visit starts in) has no hex and no encounter check. It always rolls an encounter, from the **Theme** (the dungeon tables,
   Random monsters, or **Wilderness**, the default, which draws from every creature in the books switched on; the
   Countryside table is for Hexploration only, though an older seed that used it still loads) in

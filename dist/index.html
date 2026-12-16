@@ -606,7 +606,7 @@
 
 
     <div class="folds">
-      <details id="envWrap" class="hidden">
+      <details id="envWrap">
         <summary>Environments <span id="envCount"></span></summary>
         <div class="sources">
           <p class="src-help">Turn environments on to keep creatures to the places they live (none on means every environment).
@@ -1653,7 +1653,6 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     $("modeHex").setAttribute("aria-pressed", String(m === "hex"));
     $("modeSingle").setAttribute("aria-pressed", String(m === "single"));
     $("areaWrap").classList.toggle("hidden", m === "single");
-    $("envWrap").classList.toggle("hidden", m === "hex");
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     fillTables();
     // what an empty result asks for, and the Travel Log, which is for hexes only
@@ -1779,7 +1778,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : "any", g: "kingless", t: $("table").value, y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
-      b: E.getBooks(), e: single ? env : "" };
+      b: E.getBooks(), e: env };
   }
   function roll(seed) {
     seed = typeof seed === "number" ? seed : newSeed();
@@ -2096,7 +2095,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const single = s.a === "1";
     const area = single ? "Single encounter" : AREAS[s.a].name;
     const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
-    const where = single ? `${theme}${s.e ? `, ${s.e.split("+").join(" or ")}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area`;
+    const where = single ? `${theme}${s.e ? `, ${s.e.split("+").join(" or ")}` : ""}` : s.x ? `Hex ${s.x}, ${area.toLowerCase()} area` : `${area} area${s.e ? `, ${s.e.split("+").join(" or ")}` : ""}`;
     const faction = res && res.label ? res.label.replace(/^Secondary faction: /, "") : "";
     const zone = ZONE_NAMES[s.z] + (s.z === "bandits" ? ` (${E.GANGS[s.g].name})` : "");
     const spot = SPOT.find(x => x.short === e.spot);
@@ -2104,7 +2103,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", ...(single ? [] : ["campaign: The Book Before the Banner"]),
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`]), ...(single || s.z === "any" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`, ...(s.e ? [`environment: ${yml(s.e.split("+").join(", "))}`] : [])]), ...(single || s.z === "any" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(single ? `### Encounter: ${title}` : `### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
