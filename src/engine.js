@@ -448,6 +448,33 @@
         7: r("Pack", "A group of one kind.", pack), 8: r("Leader and band", "A leader and its followers.", band), 9: r("Pack", "A group of one kind.", pack),
         10: r("Pack", "A group of one kind.", pack), 11: r("Leader and band", "A leader and its followers.", band), 12: r("Lone monster", "A single creature.", lone)
       } };
+    })(),
+    // Random encounter: Single encounter mode's table (2026-12-16; single seeds before it used Random monsters, which they
+    // keep). Rows are group shapes over every creature the type and environment filters leave. The two-sided shapes
+    // (rivals, predator and prey) and the mixed ones pick creatures that share a habitat. singleOnly: not a theme to pick.
+    shapes: (() => {
+      const kinds = ["aberration", "beast", "celestial", "construct", "dragon", "elemental", "fey", "fiend", "giant", "humanoid", "monstrosity", "ooze", "plant", "undead"];
+      const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+      const all = [F({ not: /swarm/i })];
+      const lone = kinds.map(t => T(`${cap(t)}: lone monster`, "solo", [], [F({ t })], { text: `A single ${t}.` }));
+      const pack = kinds.map(t => T(`${cap(t)}: pack`, "pack", [], [F({ t, not: /swarm/i })], { text: `A group of ${t}s of one kind.` }));
+      const band = kinds.map(t => T(`${cap(t)}: leader and band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` }));
+      const hurt = " They're already hurt: they start at half their hit points, or they're running from something bigger.";
+      const wounded = [...kinds.map(t => T(`${cap(t)}: wounded pack`, "pack", [], [F({ t, not: /swarm/i })], { text: `A group of ${t}s of one kind.` + hurt })),
+        ...kinds.map(t => T(`${cap(t)}: wounded band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` + hurt }))];
+      const brood = kinds.map(t => T(`${cap(t)}: mother and young`, "brood", [], [F({ t, not: /swarm/i })], { text: `A grown ${t} and its young.` }));
+      const r = (name, text, themes) => row(name, text, themes);
+      return { name: "Random encounter", singleOnly: true, text: "Any creatures in a group shape: turn creature types and environments off to narrow it down.", types: {
+        2: r("Rivals", "Two groups that hate each other.", [T("Rivals", "rivals", [], all, { needTwo: true, text: "Two groups at each other's throats. The party can side with one or wait it out." })]),
+        3: r("Predator and prey", "A hunt already under way.", [T("Predator and prey", "prey", [], all, { text: "A predator and its prey, already fighting when the party arrives." })]),
+        4: r("Elite pair", "Two strong creatures.", [T("Elite pair", "elite", [], all, { text: "Two strong creatures, and nothing else." })]),
+        5: r("Lone monster", "A single creature.", lone), 6: r("Lone monster", "A single creature.", lone),
+        7: r("Pack", "A group of one kind.", pack), 8: r("Pack", "A group of one kind.", pack),
+        9: r("Leader and band", "A leader and its followers.", band),
+        10: r("Mother and young", "A grown creature and its young.", brood),
+        11: r("Swarm with a heart", "One real threat in a crowd of small ones.", [T("Swarm with a heart", "heart", [], all, { text: "One real threat, with a crowd of small creatures around it." })]),
+        12: r("Wounded", "A group that's already hurt.", wounded)
+      } };
     })()
   };
   const TABLE_KEYS = Object.keys(TABLES);
@@ -548,7 +575,103 @@
     return total;
   }
 
+  // ---- Group shapes (the Random encounter table) ----
+  // Habitats two creatures share ("any" goes with every habitat). Untagged creatures share none.
+  const habsOf = m => m.hab.filter(h => h !== "any");
+  const shares = (a, b) => (a.hab.includes("any") && b.hab.length) || (b.hab.includes("any") && a.hab.length) || habsOf(a).some(h => b.hab.includes(h));
+  const plural = m => (/s$/.test(m.name) ? m.name : /[^aeiou]y$/.test(m.name) ? m.name.slice(0, -1) + "ies" : m.name + "s").toLowerCase();
+  const an = m => (/^[aeiou]/i.test(m.name) ? "an " : "a ") + m.name;
+  const some = (m, n) => n > 1 ? plural(m) : an(m);
+  const up = t => t.charAt(0).toUpperCase() + t.slice(1);
+  // n of one kind, totalling between lo and hi XP, near aim, at most max bodies: [creature, n] or null.
+  function kindFor(pool, lo, hi, aim, rnd, max) {
+    const opts = [];
+    for (const c of pool) {
+      const n = Math.max(1, Math.min(max, Math.round(aim / c.xp)));
+      if (c.xp * n >= lo && c.xp * n <= hi) opts.push([c, n]);
+    }
+    if (!opts.length) return null;
+    const few = opts.filter(([, n]) => n <= 6);
+    return pick(few.length ? few : opts, rnd);
+  }
+  function shapeAttempt(th, w, rnd) {
+    const pool = th.coreList;
+    const out = (group, extra) => group.length ? Object.assign({ group, total: group.reduce((t, c) => t + c.xp, 0) }, extra) : null;
+    if (th.style === "elite") {
+      // two creatures, each about half the budget (the same kind twice, or two kinds that share a habitat)
+      const first = pool.filter(c => c.xp >= w.target * 0.3 && c.xp <= w.ceil * 0.7);
+      if (!first.length) return null;
+      const a = pick(first, rnd);
+      const seconds = pool.filter(c => a.xp + c.xp >= w.floor && a.xp + c.xp <= w.ceil && c.xp >= a.xp / 2 && c.xp <= a.xp * 2 && (c === a || shares(a, c)));
+      if (!seconds.length) return null;
+      const others = seconds.filter(c => c !== a);
+      const b = others.length && rnd() < 0.6 ? pick(others, rnd) : pick(seconds, rnd);
+      return out([a, b], b === a ? {} : { text: `Two strong creatures, and nothing else: ${an(a)} and ${an(b)}.` });
+    }
+    if (th.style === "brood") {
+      // one grown creature (half to three quarters of the budget) and 2 to 4 smaller ones of its type, sharing a habitat;
+      // young that share a word of its name (Young Green Dragon, Green Dragon Wyrmling) come first
+      const adults = pool.filter(c => c.xp >= w.target * 0.4 && c.xp <= w.ceil * 0.8);
+      if (!adults.length) return null;
+      const a = pick(adults, rnd);
+      const words = a.name.toLowerCase().split(/\s+/).filter(x => x.length > 3 && !/young|adult|ancient|giant|greater|lesser/.test(x));
+      const small = pool.filter(c => c !== a && c.xp <= a.xp / 2 && (shares(a, c) || !a.hab.length));
+      const kin = small.filter(c => words.some(x => c.name.toLowerCase().includes(x)));
+      const sub = a.sub ? small.filter(c => c.sub === a.sub) : [];
+      const room = w.target - a.xp;
+      for (const list of [kin, sub, small]) {
+        const y = list.length && kindFor(list, w.floor - a.xp, w.ceil - a.xp, room, rnd, 4);
+        if (y && y[1] >= 2) return out([a, ...Array(y[1]).fill(y[0])],
+          { text: list === kin ? `${up(an(a))} and its young.` : `${up(an(a))} and the smaller ${plural(y[0])} that keep close to it.` });
+      }
+      return null;
+    }
+    if (th.style === "heart") {
+      // one creature worth a third to two thirds of the budget, and a crowd of CR 1/4 or lower that share its habitat
+      const hearts = pool.filter(c => c.xp >= w.target * 0.25 && c.xp <= w.target * 0.7);
+      if (!hearts.length) return null;
+      const h = pick(hearts, rnd);
+      const tiny = pool.filter(c => c !== h && c.xp <= 50 && shares(h, c));
+      const sameType = tiny.filter(c => c.type === h.type);
+      const list = sameType.length && rnd() < 0.7 ? sameType : tiny;
+      if (!list.length) return null;
+      const m = pick(list, rnd);
+      const n = Math.min(16, Math.floor((w.ceil - h.xp) / m.xp), Math.round((w.target - h.xp) / m.xp));
+      if (n < 3) return null;
+      return out([h, ...Array(n).fill(m)], { text: `One real threat, ${an(h)}, with a crowd of ${plural(m)} around it.` });
+    }
+    if (th.style === "prey") {
+      // a predator (about 60% of the budget, in one to three bodies) fighting weaker prey that shares its habitat
+      const p = kindFor(pool.filter(c => c.xp >= 50), w.target * 0.45, w.target * 0.75, w.target * 0.6, rnd, 3);
+      if (!p) return null;
+      const [pc, pn] = p;
+      const preyPool = pool.filter(c => c !== pc && c.xp < pc.xp && shares(pc, c));
+      const beasts = preyPool.filter(c => c.type === "beast" || c.type === "humanoid");
+      const left = w.target - pc.xp * pn;
+      const q = kindFor(beasts.length && rnd() < 0.6 ? beasts : preyPool, w.floor - pc.xp * pn, w.ceil - pc.xp * pn, left, rnd, 6);
+      if (!q) return null;
+      return out([...Array(pn).fill(pc), ...Array(q[1]).fill(q[0])],
+        { text: `${up(some(pc, pn))} attacking ${some(q[0], q[1])}, already fighting when the party arrives.` });
+    }
+    if (th.style === "rivals") {
+      // two groups of different creature types, each about half the budget, that share a habitat
+      const sideA = kindFor(pool, w.target * 0.35, w.target * 0.6, w.target / 2, rnd, 6);
+      if (!sideA) return null;
+      const [a, na] = sideA;
+      const bPool = pool.filter(c => c.type !== a.type && shares(a, c));
+      const left = w.target - a.xp * na;
+      const sideB = kindFor(bPool, w.floor - a.xp * na, w.ceil - a.xp * na, left, rnd, 6);
+      if (!sideB) return null;
+      const [b, bn] = sideB;
+      return out([...Array(na).fill(a), ...Array(bn).fill(b)],
+        { text: `Two groups at each other's throats: ${some(a, na)} and ${some(b, bn)}. The party can side with one or wait it out.` });
+    }
+    return undefined;
+  }
+
   function attempt(th, w, rnd) {
+    const shaped = shapeAttempt(th, w, rnd);
+    if (shaped !== undefined) return shaped;
     const group = [];
     let total = 0;
     if (th.style === "solo") {
@@ -620,7 +743,8 @@
   function viable(typeRoll, zoneKey, gangKey, tableKey, types, env) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
     if (t.noCombat) return true;
-    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types, env); return p.leaderList.length || p.coreList.length; });
+    return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types, env);
+      return th.needTwo ? new Set(p.coreList.map(m => m.type)).size >= 2 : p.leaderList.length || p.coreList.length; });
   }
 
   // opts: table (a TABLES key; default the Countryside table, key coville), types (creature types to keep; default all), env (an
@@ -652,6 +776,7 @@
       for (const [c, n] of counts) groups.push({ monster: c, count: n, xp: c.xp * n });
       groups.sort((a, b) => b.monster.xp - a.monster.xp);
     }
+    if (best && best.text) bestTheme = Object.assign({}, bestTheme, { text: best.text });
     return { ok, w, label, theme: bestTheme, total: best ? best.total : 0, groups, tier: TIERS[tierIdx],
       crowded: !!best && best.group.length > CROWD, bodies: best ? best.group.length : 0 };
   }

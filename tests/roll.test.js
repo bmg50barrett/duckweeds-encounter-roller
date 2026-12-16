@@ -112,6 +112,24 @@ check("availability: what the filters leave, and what each type or environment w
   const b = E.availability(6, "open", "kingless", "wilds", [], "underwater");
   assert(b.row.anyEnv > b.row.now && b.row.byEnv.forest > b.row.now);
 });
+check("Random encounter (group shapes): every shape builds, keeps to the filters, and replays", () => {
+  const seen = {};
+  for (let s = 0; s < 600; s++) {
+    const r = E.roll({ area: "certain", zone: "open", table: "shapes", seed: s, levels: [5, 5, 5, 5], difficulty: "moderate" });
+    assert.deepStrictEqual(E.roll(r.code), r);
+    seen[r.type.name] = (seen[r.type.name] || 0) + (r.encounter.ok ? 1 : 0);
+    if (r.type.name === "Rivals" && r.encounter.ok) assert.strictEqual(new Set(r.encounter.groups.map(g => g.monster.type)).size, 2);
+    if (r.type.name === "Elite pair" && r.encounter.ok) assert.strictEqual(r.encounter.groups.reduce((n, g) => n + g.count, 0), 2);
+  }
+  for (const k of ["Rivals", "Predator and prey", "Elite pair", "Lone monster", "Pack", "Leader and band", "Mother and young", "Swarm with a heart", "Wounded"])
+    assert(seen[k] > 0, `${k} never built: ${JSON.stringify(seen)}`);
+  // filters: undead in the Underdark only
+  for (let s = 0; s < 150; s++) {
+    const r = E.roll({ area: "certain", zone: "open", table: "shapes", seed: s, levels: [5, 5, 5, 5], types: ["undead"], env: "underdark" });
+    if (r.encounter && r.encounter.ok) for (const g of r.encounter.groups) assert.strictEqual(g.monster.type, "undead", r.summary);
+    assert.notStrictEqual(r.type.name, "Rivals"); // (rivals need two creature types on)
+  }
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

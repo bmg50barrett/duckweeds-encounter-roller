@@ -536,12 +536,12 @@
   const SINGLE_HIDDEN = ["coville"];
   const tableFor = { hex: store.get("table", "coville"), single: store.get("singleTable", "wilds") };
   for (const m of ["hex", "single"]) if (!E.TABLES[tableFor[m]]) tableFor[m] = m === "hex" ? "coville" : "wilds";
-  // A single encounter has no theme (Nick's call, 2026-12-16): it always rolls Random monsters, a group of one creature
-  // type out of the types and environments turned on. Older single seeds with a theme keep it in their own snapshot.
-  const curTable = () => mode === "single" ? "random" : $("table").value;
+  // A single encounter has no theme (Nick's call, 2026-12-16): it always rolls the Random encounter table (key shapes),
+  // group shapes over the creature types and environments turned on (seeds from earlier that day used Random monsters). Older single seeds with a theme keep it in their own snapshot.
+  const curTable = () => mode === "single" ? "shapes" : $("table").value;
   function fillTables() {
     const cur = tableFor[mode];
-    const keys = E.TABLE_KEYS.filter(k => mode === "hex" || !SINGLE_HIDDEN.includes(k) || k === cur);
+    const keys = E.TABLE_KEYS.filter(k => (mode === "hex" || !SINGLE_HIDDEN.includes(k) || k === cur) && (!E.TABLES[k].singleOnly || k === cur));
     $("table").innerHTML = keys.map(k => `<option value="${k}">${esc(E.TABLES[k].name)}</option>`).join("");
     $("table").value = cur;
   }
@@ -682,7 +682,7 @@
     const whole = a.table.now === 0, scope = whole ? a.table : a.row;
     const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
     const lacks = [types.length ? `no ${types.map(cap).join(" or ")} creatures` : "", env ? `nothing that lives in ${env.split("+").map(cap).join(" or ")}` : ""].filter(Boolean).join(", and ");
-    const where = s.a === "1" && s.t === "random" ? `The books switched on have ${lacks}.`
+    const where = s.a === "1" && (s.t === "random" || s.t === "shapes") ? `The books switched on have ${lacks}.`
       : whole ? `The ${theme} theme has ${lacks}, in any of its results.` : `This result has ${lacks}.`;
     const btns = [];
     if (types.length) for (const [k, n] of Object.entries(scope.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 4))
@@ -925,7 +925,7 @@
     const tbl = E.TABLES[curTable()] || E.TABLES.coville;
     // a single encounter: only the chosen theme's 2d6, its themes as a single encounter rolls them (no campaign factions)
     const single = mode === "single";
-    const names = (k, t) => single ? "One creature type, picked at random from those turned on." : themeNames(t);
+    const names = (k, t) => single ? "" : themeNames(t);
     $("refTypesHead").textContent = single ? "Group shape" : `Random encounter (${tbl.name})`;
     $("refTypes").querySelector("tbody").innerHTML = Object.entries(tbl.types)
       .map(([k, t]) => `<tr><td class="num">${k}</td><td><b>${esc(t.name)}</b><br>${esc(t.text)}<div class="themes">${esc(names(k, t))}</div></td></tr>`).join("");
