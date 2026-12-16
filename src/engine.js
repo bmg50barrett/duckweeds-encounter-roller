@@ -125,14 +125,14 @@
 
   const ZONES = {
     neutral: { name: "Neutral", fallback: true },
-    hobgoblin: { name: "Hobgoblin territory", fallback: true },
+    hobgoblin: { name: "Hobgoblin", fallback: true },
     bandits: { name: "Bandits", gangs: true },
     coville: { name: "Coville", themes: [
       T("Coville road patrol", "leader", [N("Guard Captain", "Knight", "Warrior Veteran", "Priest")],
         [N("Guard", "Warrior Infantry", "Scout", "Priest Acolyte")],
         { text: "Coville's soldiers keeping the roads. Hostile only if given reason; often a parley." })
     ] },
-    dwarves: { name: "Dwarves (Erzmark)", themes: [
+    dwarves: { name: "Dwarves", themes: [
       T("Erzmark patrol", "leader", [N("Knight", "Warrior Veteran", "Priest")], [N("Warrior Infantry", "Guard")],
         { text: "Dwarven soldiers of the Erzmark (reskinned human stat blocks). Territorial, not always hostile." }),
       T("Duergar raiders", "leader", [N("Duergar Warlord", "Duergar Screamer", "Duergar Mind Master", "Duergar Kavalrachni", "Duergar Hammerer", "Duergar Xarrorn", "Duergar Stone Guard")],
