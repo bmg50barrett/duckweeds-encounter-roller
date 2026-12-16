@@ -105,6 +105,13 @@ check("the any-faction zone: Secondary Faction picks among every faction, and it
   }
   assert(names.size >= 5, `only ${[...names].join(", ")}`);
 });
+check("availability: what the filters leave, and what each type or environment would add", () => {
+  const a = E.availability(8, "open", "kingless", "hideout", ["fiend"], "");
+  assert.strictEqual(a.row.now, 0); assert.strictEqual(a.table.now, 0);
+  assert(a.table.byType.humanoid > 0 && !a.table.byType.fiend);
+  const b = E.availability(6, "open", "kingless", "wilds", [], "underwater");
+  assert(b.row.anyEnv > b.row.now && b.row.byEnv.forest > b.row.now);
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

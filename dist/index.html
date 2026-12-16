@@ -1303,6 +1303,31 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const keep = types && types.length ? list => list.filter(m => types.includes(m.type)) : list => list;
     return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders, env)), coreList: keep(resolve(theme.core, env)) });
   }
+  // What the filters leave, for a result that came up empty: the creatures this 2d6 result (and the whole table) could
+  // still use with the creature types and environments picked, and how many each other type or environment would add.
+  // { row, table } each { now, byType: { type: n }, byEnv: { env: n }, anyEnv: n }, n = distinct creatures.
+  function availability(typeRoll, zoneKey, gangKey, tableKey, types, env) {
+    const pool = (rolls, ty, en) => {
+      const out = new Map();
+      for (const r of rolls) {
+        const t = (TABLES[tableKey] || TABLES.coville).types[r];
+        if (!t || t.noCombat) continue;
+        for (const th of themesFor(r, zoneKey, gangKey, tableKey).themes) {
+          const p = prepare(th, ty, en);
+          for (const m of [...p.leaderList, ...p.coreList]) out.set(m.name, m);
+        }
+      }
+      return [...out.values()];
+    };
+    const sum = rolls => {
+      const byType = {}, byEnv = {};
+      for (const m of pool(rolls, [], env)) byType[m.type] = (byType[m.type] || 0) + 1;
+      for (const e of ENVIRONMENTS) byEnv[e] = pool(rolls, types, envKey([...(env ? env.split("+") : []), e])).length;
+      return { now: pool(rolls, types, env).length, byType, byEnv, anyEnv: pool(rolls, types, "").length };
+    };
+    const all = Object.keys((TABLES[tableKey] || TABLES.coville).types).map(Number);
+    return { row: sum([typeRoll]), table: sum(all) };
+  }
   // Can a 2d6 result on this table give anything with this filter? (No combat, such as loot, always can.)
   function viable(typeRoll, zoneKey, gangKey, tableKey, types, env) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
@@ -1533,7 +1558,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor, availability };
 })(typeof window !== "undefined" ? window : globalThis);
 
 </script>
@@ -1724,6 +1749,31 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     return `<a href="${esc(mon.url)}"${ext}>${esc(mon.name)}</a>${mon.src !== "MM 2024" ? `<span class="src">${esc(mon.src)}</span>` : ""}`;
   }
 
+  // When the creature types or environments picked leave this result with no creatures at all, say so, and offer the
+  // types or environments that would open it up, with how many creatures each adds (one click adds it and rolls again).
+  function filterHelp() {
+    if (!session || !current) return "";
+    const s = session.snap, types = s.y || [], env = s.e || "";
+    if (!types.length && !env) return "";
+    const a = E.availability(current.entry.typeRoll, s.z, s.g, s.t, types, env);
+    if (a.row.now > 0) return ""; // (creatures are there; it's the XP budget that none of them fits)
+    const cap = k => k[0].toUpperCase() + k.slice(1);
+    const whole = a.table.now === 0, scope = whole ? a.table : a.row;
+    const theme = (E.TABLES[s.t] || E.TABLES.coville).name;
+    const lacks = [types.length ? `no ${types.map(cap).join(" or ")} creatures` : "", env ? `nothing that lives in ${env.split("+").map(cap).join(" or ")}` : ""].filter(Boolean).join(", and ");
+    const where = whole ? `The ${theme} theme has ${lacks}, in any of its results.` : `This result has ${lacks}.`;
+    const btns = [];
+    if (types.length) for (const [k, n] of Object.entries(scope.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 4))
+      btns.push(`<button data-addtype="${k}">Add ${cap(k)} (${n})</button>`);
+    if (env) {
+      if (scope.anyEnv > 0) btns.push(`<button data-anyenv="1">Any environment (${scope.anyEnv})</button>`);
+      const on = env.split("+");
+      for (const [k, n] of Object.entries(scope.byEnv).filter(([k, n]) => !on.includes(k) && n > 0).sort((x, y) => y[1] - x[1]).slice(0, 3))
+        btns.push(`<button data-addenv="${k}">Add ${cap(k)} (${n})</button>`);
+    }
+    const tip = btns.length ? (whole ? "To get an encounter from it, try:" : "Try one of these (the number is how many creatures it adds):") : "No other type or environment opens it up: try another theme.";
+    return `<div class="step-text filter-help">${esc(where)} ${tip}</div>${btns.length ? `<div class="actions">${btns.join("")}</div>` : ""}`;
+  }
   function encounterBody(res) {
     const w = res.w;
     let html = "";
@@ -1732,6 +1782,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       const tooBig = res.groups.length === 0;
       html += `<span class="tag warn">Nothing in this roster fits a ${esc(E.TIERS[res.tierIdx])} encounter (${fmt(w.floor)} to ${fmt(w.ceil)} XP) for this party.${tooBig ? "" : " Closest attempt shown below."}</span>`;
       if (!tooBig) html += rosterHTML(res);
+      html += filterHelp();
       html += `<div class="actions"><button data-act="retype">Reroll the 2d6</button>${res.tierIdx < 2 ? `<button data-act="harder">Try ${esc(E.TIERS[res.tierIdx + 1])}</button>` : ""}${res.tierIdx > 0 ? `<button data-act="easier">Try ${esc(E.TIERS[res.tierIdx - 1])}</button>` : ""}</div>`;
       return html;
     }
@@ -1866,6 +1917,15 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
 
   $("result").addEventListener("click", ev => {
+    // the filter suggestions: change the creature types or environments, then roll again
+    const fb = ev.target.closest("button[data-addtype], button[data-addenv], button[data-anyenv]");
+    if (fb) {
+      if (fb.dataset.addtype) { types = [...new Set([...types, fb.dataset.addtype])].sort(); store.set("types", types); renderTypes(); }
+      if (fb.dataset.addenv) { env = E.envKey([...(env ? env.split("+") : []), fb.dataset.addenv]); store.set("env", env); renderEnv(); }
+      if (fb.dataset.anyenv) { env = ""; store.set("env", env); renderEnv(); }
+      roll();
+      return;
+    }
     const act = ev.target.closest("button") && ev.target.closest("button").dataset.act;
     if (!act || !current || !session) return;
     doAction({ rebuild: "r", harder: "h", easier: "e", retype: "t" }[act]);

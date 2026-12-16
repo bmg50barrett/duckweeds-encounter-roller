@@ -590,6 +590,31 @@
     const keep = types && types.length ? list => list.filter(m => types.includes(m.type)) : list => list;
     return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders, env)), coreList: keep(resolve(theme.core, env)) });
   }
+  // What the filters leave, for a result that came up empty: the creatures this 2d6 result (and the whole table) could
+  // still use with the creature types and environments picked, and how many each other type or environment would add.
+  // { row, table } each { now, byType: { type: n }, byEnv: { env: n }, anyEnv: n }, n = distinct creatures.
+  function availability(typeRoll, zoneKey, gangKey, tableKey, types, env) {
+    const pool = (rolls, ty, en) => {
+      const out = new Map();
+      for (const r of rolls) {
+        const t = (TABLES[tableKey] || TABLES.coville).types[r];
+        if (!t || t.noCombat) continue;
+        for (const th of themesFor(r, zoneKey, gangKey, tableKey).themes) {
+          const p = prepare(th, ty, en);
+          for (const m of [...p.leaderList, ...p.coreList]) out.set(m.name, m);
+        }
+      }
+      return [...out.values()];
+    };
+    const sum = rolls => {
+      const byType = {}, byEnv = {};
+      for (const m of pool(rolls, [], env)) byType[m.type] = (byType[m.type] || 0) + 1;
+      for (const e of ENVIRONMENTS) byEnv[e] = pool(rolls, types, envKey([...(env ? env.split("+") : []), e])).length;
+      return { now: pool(rolls, types, env).length, byType, byEnv, anyEnv: pool(rolls, types, "").length };
+    };
+    const all = Object.keys((TABLES[tableKey] || TABLES.coville).types).map(Number);
+    return { row: sum([typeRoll]), table: sum(all) };
+  }
   // Can a 2d6 result on this table give anything with this filter? (No combat, such as loot, always can.)
   function viable(typeRoll, zoneKey, gangKey, tableKey, types, env) {
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
@@ -820,5 +845,5 @@
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor };
+    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor, availability };
 })(typeof window !== "undefined" ? window : globalThis);
