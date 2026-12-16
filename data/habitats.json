@@ -1,0 +1,2640 @@
+{
+"Aberrant Host": [
+"planar",
+"underdark",
+"urban"
+],
+"Abyssal Chicken": [
+"planar"
+],
+"Academy Apprentice": [
+"planar",
+"underdark",
+"urban"
+],
+"Academy Grandmaster": [
+"planar",
+"underdark",
+"urban"
+],
+"Academy Mage": [
+"planar",
+"underdark",
+"urban"
+],
+"Academy Outcast": [
+"planar",
+"underdark",
+"urban"
+],
+"Acererak": [
+"underdark"
+],
+"Adult Delerium Dragon": [
+"planar",
+"underdark",
+"urban"
+],
+"Adult Void Dragon": [
+"planar"
+],
+"Aeorian Absorber": [
+"arctic"
+],
+"Aeorian Nullifier": [
+"arctic"
+],
+"Aeorian Reverser": [
+"arctic"
+],
+"Agog": [
+"forest",
+"hill",
+"planar",
+"swamp",
+"underdark",
+"urban"
+],
+"Air Elemental Myrmidon": [
+"desert",
+"mountain",
+"planar"
+],
+"Albino Dwarf Spirit Warrior": [
+"forest",
+"mountain"
+],
+"Albino Dwarf Warrior": [
+"forest",
+"mountain"
+],
+"Aldani (Lobsterfolk)": [
+"coastal",
+"swamp",
+"underwater"
+],
+"Alienist": [
+"planar",
+"underdark",
+"urban"
+],
+"Allopine": [
+"planar",
+"underdark",
+"urban"
+],
+"Almiraj": [
+"forest",
+"grassland"
+],
+"Amalgamation": [
+"planar",
+"underdark",
+"urban"
+],
+"Amnizu": [
+"planar"
+],
+"Amnizu (Summoner Variant)": [
+"planar"
+],
+"Amrik Vanthampur": [
+"urban"
+],
+"Anarch": [
+"urban"
+],
+"Ancient Delerium Dragon": [
+"planar",
+"underdark",
+"urban"
+],
+"Anhkolox": [
+"mountain",
+"underdark"
+],
+"Animated Delerium Sludge": [
+"planar",
+"underdark",
+"urban"
+],
+"Animated Knife": [
+"urban"
+],
+"Ankylosaurus Zombie": [
+"planar",
+"underdark",
+"urban"
+],
+"Anomollusk": [
+"planar",
+"underdark",
+"urban"
+],
+"Apex": [
+"planar",
+"underdark",
+"urban"
+],
+"Arcanaloth (summoner variant)": [
+"planar"
+],
+"Arcane Wraith": [
+"planar",
+"underdark",
+"urban"
+],
+"Archaic": [
+"planar"
+],
+"Archduke Zariel of Avernus": [
+"planar"
+],
+"Archon of the Triumvirate": [
+"planar",
+"urban"
+],
+"Arclight Phoenix": [
+"desert",
+"mountain"
+],
+"Arkhan the Cruel": [
+"planar"
+],
+"Art Elemental Mascot": [
+"urban"
+],
+"Artus Cimber": [
+"forest"
+],
+"Ascendant Vladimir von Drakken": [
+"planar",
+"underdark",
+"urban"
+],
+"Assassin Vine": [
+"forest",
+"swamp"
+],
+"Asteroid Spider": [
+"planar"
+],
+"Astral Dreadnought": [
+"planar"
+],
+"Atropal": [
+"planar",
+"underdark"
+],
+"Aurak Draconian": [
+"mountain",
+"urban"
+],
+"Aurelia": [
+"planar",
+"urban"
+],
+"Avatar of Death": [
+"any"
+],
+"Azer": [
+"mountain",
+"planar"
+],
+"Baaz Draconian": [
+"grassland",
+"mountain",
+"urban"
+],
+"Bael": [
+"planar"
+],
+"Balor (Summoner Variant)": [
+"planar"
+],
+"Baphomet": [
+"planar"
+],
+"Barbed Devil (Summoner Variant)": [
+"planar"
+],
+"Barlgura (summoner variant)": [
+"planar"
+],
+"Battleforce Angel": [
+"planar",
+"urban"
+],
+"Bearded Devil (Summoner Variant)": [
+"planar"
+],
+"Bearfolk Druid": [
+"any"
+],
+"Bearfolk Thunderstomper": [
+"forest",
+"hill"
+],
+"Beetle Knight": [
+"planar",
+"underdark",
+"urban"
+],
+"Bel": [
+"planar"
+],
+"Belashyrra": [
+"planar",
+"underdark"
+],
+"Beledros Witherbloom": [
+"swamp"
+],
+"Belfray": [
+"planar",
+"underdark",
+"urban"
+],
+"Big Linda": [
+"planar",
+"underdark",
+"urban"
+],
+"Bigger Linda": [
+"planar",
+"underdark",
+"urban"
+],
+"Biomancer": [
+"urban"
+],
+"Birch Siren": [
+"forest"
+],
+"Black Gauntlet of Bane": [
+"urban"
+],
+"Blackjack Mel": [
+"planar",
+"underdark",
+"urban"
+],
+"Blistercoil Weird": [
+"urban"
+],
+"Bloated Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Bloated Hive": [
+"planar",
+"underdark",
+"urban"
+],
+"Blood Drinker Vampire": [
+"underdark",
+"urban"
+],
+"Blood Hunter": [
+"any"
+],
+"Blood Leech": [
+"planar",
+"underdark",
+"urban"
+],
+"Blood Witch": [
+"urban"
+],
+"Bloodfray Giant": [
+"urban"
+],
+"Blue Slaad (control gem variant)": [
+"planar"
+],
+"Body Snatcher": [
+"planar",
+"underdark",
+"urban"
+],
+"Bojack": [
+"planar",
+"underdark",
+"urban"
+],
+"Bol'bara": [
+"forest",
+"hill"
+],
+"Bone Devil (Polearm Variant)": [
+"planar"
+],
+"Bone Devil (Summoner Variant)": [
+"planar"
+],
+"Bone Knight": [
+"any"
+],
+"Bone Whelk": [
+"planar"
+],
+"Borborygmos": [
+"urban"
+],
+"Bozak Draconian": [
+"mountain",
+"urban"
+],
+"Brackish Trudge": [
+"swamp"
+],
+"Bristled Moorbounder": [
+"grassland",
+"hill"
+],
+"Bulezau": [
+"planar"
+],
+"Cackler": [
+"planar",
+"urban"
+],
+"Cacophonous Chimera": [
+"planar",
+"underdark",
+"urban"
+],
+"Captain Ansom Lang": [
+"planar",
+"underdark",
+"urban"
+],
+"Caradoc": [
+"mountain"
+],
+"Category 1 Krasis": [
+"urban"
+],
+"Category 2 Krasis": [
+"urban"
+],
+"Category 3 Krasis": [
+"urban"
+],
+"Cave Bear": [
+"arctic",
+"forest",
+"mountain"
+],
+"Cerebrograft": [
+"planar",
+"underdark",
+"urban"
+],
+"Changeling": [
+"urban"
+],
+"Chasme (summoner variant)": [
+"planar"
+],
+"Chemist": [
+"planar",
+"underdark",
+"urban"
+],
+"Chemystral": [
+"coastal",
+"desert",
+"forest",
+"grassland",
+"hill",
+"mountain",
+"planar",
+"swamp",
+"underdark",
+"urban"
+],
+"Chitinous Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Chitter": [
+"planar",
+"underdark",
+"urban"
+],
+"Chorus": [
+"planar",
+"underdark",
+"urban"
+],
+"Chwinga": [
+"forest"
+],
+"Clawfoot": [
+"forest",
+"grassland"
+],
+"Clawfoot Raptor": [
+"forest",
+"grassland"
+],
+"Clockwork Horror": [
+"planar"
+],
+"Cogwork Archivist": [
+"urban"
+],
+"Conclave Dryad": [
+"forest"
+],
+"Congregation": [
+"planar",
+"underdark",
+"urban"
+],
+"Core Spawn Crawler": [
+"underdark"
+],
+"Core Spawn Emissary": [
+"underdark"
+],
+"Core Spawn Seer": [
+"underdark"
+],
+"Core Spawn Worm": [
+"underdark"
+],
+"Cosmotronic Blastseeker": [
+"urban"
+],
+"Counterflux Blastseeker": [
+"urban"
+],
+"Crater Wurm": [
+"planar",
+"underdark",
+"urban"
+],
+"Crimson Countess": [
+"planar",
+"underdark",
+"urban"
+],
+"Crimson Knight": [
+"planar",
+"underdark",
+"urban"
+],
+"Crokek'toeck": [
+"planar"
+],
+"Crypt-Starved Vladimir von Drakken": [
+"planar",
+"underdark",
+"urban"
+],
+"Crystalline Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Cyclopean Hulk": [
+"planar",
+"underdark",
+"urban"
+],
+"Daemogoth": [
+"planar"
+],
+"Daemogoth Titan": [
+"planar"
+],
+"Damaged Flesh Golem": [
+"any"
+],
+"Darakhul General": [
+"underdark"
+],
+"Dark Confessor": [
+"planar",
+"underdark",
+"urban"
+],
+"Dark Growth": [
+"planar",
+"underdark",
+"urban"
+],
+"Dark Growth Shambler": [
+"planar",
+"underdark",
+"urban"
+],
+"Death Slaad (control gem variant)": [
+"planar"
+],
+"Death's Head of Bhaal": [
+"urban"
+],
+"Deathlock Wight": [
+"urban"
+],
+"Deathpact Angel": [
+"planar",
+"urban"
+],
+"Deep Dreg Warrior": [
+"planar",
+"underdark",
+"urban"
+],
+"Deep Knight": [
+"planar",
+"underdark",
+"urban"
+],
+"Deep Siren": [
+"planar",
+"underdark",
+"urban"
+],
+"Delerium Dragon Wyrmling": [
+"planar",
+"underdark",
+"urban"
+],
+"Delerium Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Demilich (Variant)": [
+"underdark"
+],
+"Demogorgon": [
+"planar"
+],
+"Devkarin Lich": [
+"any"
+],
+"Digipede": [
+"planar",
+"underdark",
+"urban"
+],
+"Disembodied Psyche": [
+"planar",
+"underdark",
+"urban"
+],
+"Displacer Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Dolgaunt": [
+"underdark"
+],
+"Dolgrim": [
+"underdark"
+],
+"Dr. Everett Freed, Reanimator": [
+"planar",
+"underdark",
+"urban"
+],
+"Dracophage Subject": [
+"urban"
+],
+"Dragon Army Dragonnel": [
+"grassland",
+"mountain"
+],
+"Dragon Army Officer": [
+"grassland",
+"urban"
+],
+"Dragon Army Soldier": [
+"grassland",
+"urban"
+],
+"Dragonbait": [
+"forest",
+"swamp"
+],
+"Drakkenheim Sewer Gator": [
+"planar",
+"underdark",
+"urban"
+],
+"Drow Priestess of Lolth": [
+"underdark"
+],
+"Druid of the Old Ways": [
+"any"
+],
+"Druid of the Sanguine Rite": [
+"planar",
+"underdark",
+"urban"
+],
+"Duke Thalamra Vanthampur": [
+"urban"
+],
+"Duodrone": [
+"planar"
+],
+"Dusk Hag": [
+"forest",
+"urban"
+],
+"Dyrrn": [
+"planar",
+"underdark"
+],
+"Earth Elemental Myrmidon": [
+"mountain",
+"planar",
+"underdark"
+],
+"Eblis": [
+"forest",
+"swamp"
+],
+"Effulgent Cnidarian": [
+"planar",
+"underdark",
+"urban"
+],
+"Eldrick Runeweaver": [
+"planar",
+"underdark",
+"urban"
+],
+"Eldritch Cataclysm": [
+"planar",
+"underdark",
+"urban"
+],
+"Eldritch Crawler": [
+"planar",
+"underdark",
+"urban"
+],
+"Eldritch Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Eldritch Lich": [
+"any"
+],
+"Eldritch Trickster": [
+"planar",
+"underdark",
+"urban"
+],
+"Eldritch Troll": [
+"planar",
+"underdark",
+"urban"
+],
+"Empyrean": [
+"planar"
+],
+"Entropic Flame": [
+"planar",
+"underdark",
+"urban"
+],
+"Entropic Watcher": [
+"planar",
+"underdark",
+"urban"
+],
+"Eonic Drifter": [
+"planar"
+],
+"Erinyes (Rope Variant)": [
+"planar"
+],
+"Erinyes (Summoner Variant)": [
+"planar"
+],
+"Executioner": [
+"planar",
+"underdark",
+"urban"
+],
+"Exorcist": [
+"planar",
+"underdark",
+"urban"
+],
+"Expeditious Messenger": [
+"urban"
+],
+"Faerie Host": [
+"planar",
+"underdark",
+"urban"
+],
+"Far Dweller Abductor": [
+"planar",
+"underdark",
+"urban"
+],
+"Far Dweller Corruptor": [
+"planar",
+"underdark",
+"urban"
+],
+"Far Dweller Mastermind": [
+"planar",
+"underdark",
+"urban"
+],
+"Fastieth": [
+"forest",
+"grassland"
+],
+"Felidar": [
+"grassland",
+"urban"
+],
+"Fewmaster Gholcag": [
+"grassland",
+"mountain"
+],
+"Fiendish Flesh Golem": [
+"any"
+],
+"Fiendish Host": [
+"planar",
+"underdark",
+"urban"
+],
+"Fire Elemental Myrmidon": [
+"desert",
+"planar"
+],
+"Firefist": [
+"urban"
+],
+"Firemane Angel": [
+"planar",
+"urban"
+],
+"First-Year Student": [
+"urban"
+],
+"Fist of Bane": [
+"urban"
+],
+"Flamekeeper": [
+"planar",
+"underdark",
+"urban"
+],
+"Flux Blastseeker": [
+"urban"
+],
+"Fluxcharger": [
+"urban"
+],
+"Flying Dagger": [
+"urban"
+],
+"Flying Horror": [
+"urban"
+],
+"Flying Monkey": [
+"forest"
+],
+"Flying Sword": [
+"underdark",
+"urban"
+],
+"Fractal Lepidoptera": [
+"planar",
+"underdark",
+"urban"
+],
+"Fractal Mascot": [
+"urban"
+],
+"Fractine": [
+"planar"
+],
+"Fraz-Urb'luu": [
+"planar"
+],
+"Frenzied Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Frontline Medic": [
+"urban"
+],
+"Frost Giant Zombie": [
+"planar",
+"underdark",
+"urban"
+],
+"Frost Worm": [
+"arctic"
+],
+"Fungal Trolling": [
+"planar",
+"underdark",
+"urban"
+],
+"Gadabout": [
+"planar"
+],
+"Galazeth Prismari": [
+"urban"
+],
+"Galvanic Blastseeker": [
+"urban"
+],
+"Galvanice Weird": [
+"urban"
+],
+"Garmyr Berserker": [
+"planar",
+"underdark",
+"urban"
+],
+"Garmyr Bloodhound": [
+"planar",
+"underdark",
+"urban"
+],
+"Garmyr Thaumaturge": [
+"planar",
+"underdark",
+"urban"
+],
+"Garmyr War Dog": [
+"planar",
+"underdark",
+"urban"
+],
+"Garmyr Warrior": [
+"planar",
+"underdark",
+"urban"
+],
+"Gearkeeper Construct": [
+"underdark",
+"urban"
+],
+"Geryon": [
+"planar"
+],
+"Geryon (Variant)": [
+"planar"
+],
+"Ghoul Lord": [
+"planar",
+"underdark",
+"urban"
+],
+"Ghoul Priest": [
+"planar",
+"underdark",
+"urban"
+],
+"Giant Fly": [
+"swamp",
+"urban"
+],
+"Giant Four-Armed Gargoyle": [
+"underdark",
+"urban"
+],
+"Giant Ratling": [
+"planar",
+"underdark",
+"urban"
+],
+"Giant Snapping Turtle": [
+"coastal",
+"swamp"
+],
+"Gideon Lightward": [
+"planar"
+],
+"Girallon Zombie": [
+"planar",
+"underdark",
+"urban"
+],
+"Githzerai Anarch": [
+"planar"
+],
+"Glabrezu (summoner variant)": [
+"planar"
+],
+"Gloamwing": [
+"urban"
+],
+"Gloomstalker": [
+"underdark"
+],
+"Gnomish Distiller": [
+"forest",
+"hill",
+"underdark"
+],
+"Goblin Gang Member": [
+"forest",
+"grassland",
+"hill",
+"underdark"
+],
+"Golgari Shaman": [
+"underdark",
+"urban"
+],
+"Goon Balloon": [
+"planar"
+],
+"Graffiti": [
+"planar",
+"underdark",
+"urban"
+],
+"Grasping Shadow": [
+"planar",
+"underdark",
+"urban"
+],
+"Gravekeeper": [
+"planar",
+"underdark",
+"urban"
+],
+"Gray Slaad (control gem variant)": [
+"planar"
+],
+"Graz'zt": [
+"planar"
+],
+"Greater Death Dragon": [
+"any"
+],
+"Green Slaad (control gem variant)": [
+"planar"
+],
+"Grim Custodian": [
+"planar",
+"underdark",
+"urban"
+],
+"Groff": [
+"forest",
+"swamp"
+],
+"Grotesque Gargantuan": [
+"planar",
+"underdark",
+"urban"
+],
+"Guardian Giant": [
+"urban"
+],
+"Guardian Wolf": [
+"arctic"
+],
+"Gutbuster Hulk": [
+"planar",
+"underdark",
+"urban"
+],
+"Gutwretch Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Half-Red Dragon Veteran": [
+"arctic",
+"coastal",
+"forest",
+"grassland",
+"hill",
+"mountain",
+"underdark",
+"urban"
+],
+"Hashalaq Quori": [
+"planar"
+],
+"Haze Hulk": [
+"planar",
+"underdark",
+"urban"
+],
+"Haze Husk": [
+"planar",
+"underdark",
+"urban"
+],
+"Haze Regent Lenore von Kessel": [
+"planar",
+"underdark",
+"urban"
+],
+"Haze Wight": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazeblood Vampire": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazewind Harpy Crone": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazewind Harpy Hunter": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazewind Harpy Valkyrie": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazewing Moth Adult": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazewing Moth Caterpillar": [
+"planar",
+"underdark",
+"urban"
+],
+"Hazewing Moth Chrysalis": [
+"planar",
+"underdark",
+"urban"
+],
+"He Who Laughs Last": [
+"planar",
+"underdark",
+"urban"
+],
+"Hellfire Engine": [
+"planar"
+],
+"Hellwasp": [
+"planar"
+],
+"Helpful Hand": [
+"planar",
+"underdark",
+"urban"
+],
+"Hezrou (Summoner Variant)": [
+"planar"
+],
+"High Flamekeeper Ophelia Reed": [
+"planar",
+"underdark",
+"urban"
+],
+"Hollyphant": [
+"planar"
+],
+"Hooded Lantern Apothecary": [
+"planar",
+"underdark",
+"urban"
+],
+"Hooded Lantern Scout": [
+"planar",
+"underdark",
+"urban"
+],
+"Hooded Lantern Trapper": [
+"planar",
+"underdark",
+"urban"
+],
+"Hooded Lantern Veteran": [
+"planar",
+"underdark",
+"urban"
+],
+"Horizonback Tortoise": [
+"desert",
+"grassland"
+],
+"Horncaller": [
+"urban"
+],
+"Horned Devil (Summoner Variant)": [
+"planar"
+],
+"Humongous Fungus Troll": [
+"planar",
+"underdark",
+"urban"
+],
+"Hunter Hulk": [
+"planar",
+"underdark",
+"urban"
+],
+"Husk Zombie": [
+"planar",
+"underdark",
+"urban"
+],
+"Husk Zombie Burster": [
+"planar",
+"underdark",
+"urban"
+],
+"Hutijin": [
+"planar"
+],
+"Hybrid Brute": [
+"underwater",
+"urban"
+],
+"Hybrid Flier": [
+"urban"
+],
+"Hybrid Poisoner": [
+"underwater",
+"urban"
+],
+"Hybrid Shocker": [
+"underwater",
+"urban"
+],
+"Hybrid Spy": [
+"urban"
+],
+"Hydroloth": [
+"planar"
+],
+"Hypnotic Eldritch Blossom": [
+"planar",
+"underdark",
+"urban"
+],
+"Ice Devil (Spear Variant)": [
+"planar"
+],
+"Ice Devil (Summoner Variant)": [
+"planar"
+],
+"Imp (Familiar Variant)": [
+"any"
+],
+"Incomplete Dragon Skeleton": [
+"planar",
+"underdark",
+"urban"
+],
+"Indentured Spirit": [
+"urban"
+],
+"Injector": [
+"planar",
+"underdark",
+"urban"
+],
+"Inkling Mascot": [
+"urban"
+],
+"Innocent Harvester": [
+"planar",
+"underdark",
+"urban"
+],
+"Inspired": [
+"urban"
+],
+"Inspired (Hashalaq variant)": [
+"urban"
+],
+"Inspired (Kalaraq variant)": [
+"urban"
+],
+"Inspired (Tsucora variant)": [
+"urban"
+],
+"Interloper": [
+"planar",
+"underdark",
+"urban"
+],
+"Iron Consul": [
+"planar"
+],
+"Iron Defender": [
+"urban"
+],
+"Isperia": [
+"urban"
+],
+"Istarian Drone": [
+"underdark",
+"urban"
+],
+"Jaculi": [
+"forest"
+],
+"Jarad Vod Savo": [
+"underdark",
+"urban"
+],
+"Juggernaut Hulk": [
+"planar",
+"underdark",
+"urban"
+],
+"Juiblex": [
+"planar"
+],
+"Juvenile Mimic": [
+"underdark",
+"urban"
+],
+"Kalaman Soldier": [
+"grassland",
+"urban"
+],
+"Kalaraq Quori": [
+"planar"
+],
+"Kalashtar": [
+"urban"
+],
+"Kamadan": [
+"forest"
+],
+"Kansaldi Fire-Eyes": [
+"grassland",
+"urban"
+],
+"Kapak Draconian": [
+"mountain",
+"urban"
+],
+"Karrnathi Undead Soldier": [
+"grassland",
+"urban"
+],
+"Keeper of Hounds": [
+"forest",
+"planar",
+"urban"
+],
+"Keeper of Ravens": [
+"forest",
+"planar",
+"urban"
+],
+"Kender Skirmisher": [
+"grassland",
+"urban"
+],
+"Kingkiller Hydra": [
+"planar",
+"underdark",
+"urban"
+],
+"Knight of Shadows": [
+"any"
+],
+"Knight-Captain Theodore Marshal": [
+"planar",
+"underdark",
+"urban"
+],
+"Kostchtchie": [
+"planar"
+],
+"Kraul Death Priest": [
+"any"
+],
+"Kraul Warrior": [
+"underdark",
+"urban"
+],
+"Krenko": [
+"urban"
+],
+"Kronen": [
+"planar",
+"underdark",
+"urban"
+],
+"Krull": [
+"coastal"
+],
+"Lady Illmarrow": [
+"urban"
+],
+"Lambent Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Last Memory": [
+"planar",
+"underdark",
+"urban"
+],
+"Lawmage": [
+"urban"
+],
+"Lazav": [
+"urban"
+],
+"Leedara": [
+"forest"
+],
+"Lenore von Kessel": [
+"planar",
+"underdark",
+"urban"
+],
+"Lesser Death Dragon": [
+"any"
+],
+"Lesser Lunar Devil": [
+"forest"
+],
+"Lesser Lunar Devil (Devil Summoning Variant)": [
+"forest"
+],
+"Liara Portyr": [
+"coastal",
+"urban"
+],
+"Lieutenant Petra Lang": [
+"planar",
+"underdark",
+"urban"
+],
+"Liminal Herald": [
+"planar",
+"underdark",
+"urban"
+],
+"Living Biohazard": [
+"planar",
+"underdark",
+"urban"
+],
+"Living Burning Hands": [
+"any"
+],
+"Living City": [
+"planar",
+"underdark",
+"urban"
+],
+"Living Cloudkill": [
+"any"
+],
+"Living Deep Haze": [
+"planar",
+"underdark",
+"urban"
+],
+"Living Lightning Bolt": [
+"any"
+],
+"Lizard King/Queen": [
+"swamp"
+],
+"Loading Rig": [
+"urban"
+],
+"Loathsome Gag Fly": [
+"planar",
+"underdark",
+"urban"
+],
+"Lob Frog": [
+"planar",
+"underdark",
+"urban"
+],
+"Lohezet": [
+"urban"
+],
+"Lord Commander Elias Drexel": [
+"planar",
+"underdark",
+"urban"
+],
+"Lord Soth": [
+"grassland",
+"urban"
+],
+"Lord of the Feast": [
+"planar",
+"underdark",
+"urban"
+],
+"Lorehold Apprentice": [
+"urban"
+],
+"Lorehold Pledgemage": [
+"urban"
+],
+"Lorehold Professor of Chaos": [
+"urban"
+],
+"Lorehold Professor of Order": [
+"urban"
+],
+"Lucretia Mathias": [
+"planar",
+"underdark",
+"urban"
+],
+"Lurker on the Threshold": [
+"planar",
+"underdark",
+"urban"
+],
+"Lurking Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Mage Hunter": [
+"forest",
+"urban"
+],
+"Magewright": [
+"urban"
+],
+"Magma Troll": [
+"planar",
+"underdark",
+"urban"
+],
+"Mahadi the Rakshasa": [
+"planar",
+"urban"
+],
+"Mantrap": [
+"forest",
+"swamp"
+],
+"Marilith (Summoner Variant)": [
+"planar"
+],
+"Marut": [
+"planar"
+],
+"Master Mage": [
+"planar",
+"underdark",
+"urban"
+],
+"Master of Cruelties": [
+"planar",
+"urban"
+],
+"Master of Souls": [
+"urban"
+],
+"Maw Vermin": [
+"planar",
+"underdark",
+"urban"
+],
+"Memory Thief": [
+"planar",
+"urban"
+],
+"Merregon": [
+"planar"
+],
+"Merrow Shallowpriest": [
+"coastal",
+"underwater"
+],
+"Mezzoloth (summoner variant)": [
+"planar"
+],
+"Mighty Servant of Leuk-o": [
+"any"
+],
+"Minazorond": [
+"planar",
+"underdark",
+"urban"
+],
+"Mind Drinker Vampire": [
+"underdark",
+"urban"
+],
+"Mind Leech": [
+"planar",
+"underdark",
+"urban"
+],
+"Mind Mage": [
+"any"
+],
+"Missionary": [
+"planar",
+"underdark",
+"urban"
+],
+"Molefolk": [
+"hill",
+"underdark"
+],
+"Moloch": [
+"planar"
+],
+"Molydeus": [
+"planar"
+],
+"Molydeus (Summoner Variant)": [
+"planar"
+],
+"Monodrone": [
+"planar"
+],
+"Moonshadow Catcher": [
+"forest",
+"planar",
+"urban"
+],
+"Moorbounder": [
+"grassland",
+"hill"
+],
+"Mordakhesh": [
+"planar",
+"underdark"
+],
+"Mortlock Vanthampur": [
+"urban"
+],
+"Mossback Steward": [
+"forest",
+"swamp"
+],
+"Murgaxor": [
+"swamp"
+],
+"Mutagenist": [
+"planar",
+"underdark",
+"urban"
+],
+"Mwaxanaré": [
+"urban"
+],
+"Nalfeshnee (Summoner Variant)": [
+"planar"
+],
+"Narzugon": [
+"planar"
+],
+"Nathaniel Flint, Pilgrimage Leader": [
+"planar",
+"underdark",
+"urban"
+],
+"Necromite of Myrkul": [
+"urban"
+],
+"Nergaliid": [
+"planar"
+],
+"Night Blade": [
+"planar",
+"underdark",
+"urban"
+],
+"Night Hag (Coven Variant)": [
+"forest",
+"planar",
+"swamp"
+],
+"Nightmare Beast": [
+"forest",
+"planar"
+],
+"Nightveil Specter": [
+"underdark",
+"urban"
+],
+"Nine-Fingers Keene": [
+"urban"
+],
+"Niv-Mizzet": [
+"urban"
+],
+"Nivix Cyclops": [
+"coastal",
+"desert",
+"grassland",
+"hill",
+"mountain",
+"underdark"
+],
+"Nupperibo": [
+"planar"
+],
+"Nycaloth (summoner variant)": [
+"planar"
+],
+"Oak Troll": [
+"planar",
+"underdark",
+"urban"
+],
+"Obzedat Ghost": [
+"underdark",
+"urban"
+],
+"Octarine Tree": [
+"planar",
+"underdark",
+"urban"
+],
+"Oma Rattenfanger": [
+"forest",
+"planar"
+],
+"Oracle of Strixhaven": [
+"urban"
+],
+"Oracle of the Rat God": [
+"planar",
+"underdark",
+"urban"
+],
+"Orc War Chief": [
+"forest",
+"grassland",
+"hill",
+"mountain"
+],
+"Orcus": [
+"planar"
+],
+"Oriq Blood Mage": [
+"any"
+],
+"Oriq Recruiter": [
+"urban"
+],
+"Orzhov Giant": [
+"urban"
+],
+"Pale Man": [
+"planar",
+"underdark",
+"urban"
+],
+"Pathogenist": [
+"planar",
+"underdark",
+"urban"
+],
+"Pentadrone": [
+"planar"
+],
+"Pest Mascot": [
+"urban"
+],
+"Phage": [
+"planar",
+"underdark",
+"urban"
+],
+"Pilgrim": [
+"planar",
+"underdark",
+"urban"
+],
+"Pit Fiend (Summoner Variant)": [
+"planar"
+],
+"Plague Carrier": [
+"planar",
+"underdark",
+"urban"
+],
+"Precognitive Mage": [
+"any"
+],
+"Prismari Apprentice": [
+"urban"
+],
+"Prismari Pledgemage": [
+"urban"
+],
+"Prismari Professor of Expression": [
+"urban"
+],
+"Prismari Professor of Perfection": [
+"urban"
+],
+"Protean Abomination": [
+"planar",
+"underdark",
+"urban"
+],
+"Psychophant": [
+"planar",
+"underdark",
+"urban"
+],
+"Pterafolk": [
+"coastal",
+"mountain"
+],
+"Puppeteer Parasite": [
+"planar"
+],
+"Pyknic Maunder": [
+"planar",
+"underdark",
+"urban"
+],
+"Quadrone": [
+"planar"
+],
+"Quandrix Apprentice": [
+"urban"
+],
+"Quandrix Pledgemage": [
+"urban"
+],
+"Quandrix Professor of Substance": [
+"urban"
+],
+"Quandrix Professor of Theory": [
+"urban"
+],
+"Quasit (familiar variant)": [
+"any"
+],
+"Queen of Thieves": [
+"planar",
+"underdark",
+"urban"
+],
+"Radiant Idol": [
+"planar"
+],
+"Radiant Lord": [
+"forest",
+"planar"
+],
+"Rak Tulkhesh": [
+"planar",
+"underdark"
+],
+"Rakdos": [
+"planar",
+"urban"
+],
+"Rakdos Lampooner": [
+"urban"
+],
+"Rakdos Performer": [
+"any"
+],
+"Ras Nsi": [
+"forest",
+"swamp"
+],
+"Rat Crown-Prince": [
+"planar",
+"underdark",
+"urban"
+],
+"Rat God": [
+"planar",
+"underdark",
+"urban"
+],
+"Rat King": [
+"planar",
+"underdark",
+"urban"
+],
+"Rat Prince": [
+"planar",
+"underdark",
+"urban"
+],
+"Ratling Alchemist": [
+"planar",
+"underdark",
+"urban"
+],
+"Ratling Burrow Warden": [
+"planar",
+"underdark",
+"urban"
+],
+"Ratling Guttersnipe": [
+"planar",
+"underdark",
+"urban"
+],
+"Ratling Pathogenist": [
+"planar",
+"underdark",
+"urban"
+],
+"Ratling Warrior": [
+"planar",
+"underdark",
+"urban"
+],
+"Ravenous Flora": [
+"planar",
+"underdark",
+"urban"
+],
+"Ravenous Ghoul": [
+"planar",
+"underdark",
+"urban"
+],
+"Reality Cyst": [
+"planar",
+"underdark",
+"urban"
+],
+"Reaper of Bhaal": [
+"urban"
+],
+"Reautomata": [
+"planar",
+"underdark",
+"urban"
+],
+"Reautomata Wrecker": [
+"planar",
+"underdark",
+"urban"
+],
+"Reborn Vladimir von Drakken": [
+"planar",
+"underdark",
+"urban"
+],
+"Reckoner": [
+"urban"
+],
+"Red Ruin": [
+"grassland",
+"urban"
+],
+"Red Slaad (control gem variant)": [
+"planar"
+],
+"Relic Sloth": [
+"underdark",
+"urban"
+],
+"Rilsa Rael": [
+"urban"
+],
+"Ripper": [
+"planar",
+"underdark",
+"urban"
+],
+"River Giant": [
+"coastal",
+"swamp"
+],
+"River Spirit": [
+"forest",
+"planar",
+"swamp"
+],
+"River, Amethyst Academy Liaison": [
+"planar",
+"underdark",
+"urban"
+],
+"Rose Golem": [
+"forest",
+"planar"
+],
+"Royal Assassin": [
+"planar",
+"underdark",
+"urban"
+],
+"Rubblebelt Stalker": [
+"urban"
+],
+"Rug of Smothering": [
+"urban"
+],
+"Ruin Grinder": [
+"urban"
+],
+"Rutterkin": [
+"planar"
+],
+"Sable Elf": [
+"forest",
+"planar",
+"urban"
+],
+"Sable Elf Hierophant": [
+"forest",
+"planar",
+"urban"
+],
+"Sacred Statue": [
+"urban"
+],
+"Sahuagin Warlock of Uk'otoa": [
+"coastal",
+"underwater"
+],
+"Sahuagin Warlock of Uk'otoa (variant)": [
+"coastal",
+"underwater"
+],
+"Sanctified Knight": [
+"planar",
+"underdark",
+"urban"
+],
+"Sanctified Monk": [
+"planar",
+"underdark",
+"urban"
+],
+"Sanctified Soul": [
+"planar",
+"underdark",
+"urban"
+],
+"Sanguine Witch": [
+"planar",
+"underdark",
+"urban"
+],
+"Scorchbringer Guard": [
+"any"
+],
+"Scrap Reautomata": [
+"planar",
+"underdark",
+"urban"
+],
+"Scufflecup Teacup": [
+"urban"
+],
+"Sea Elf Scout": [
+"any"
+],
+"Sea Fury": [
+"coastal",
+"underwater"
+],
+"Sea Horse": [
+"underwater"
+],
+"Sentient Planetoid": [
+"planar",
+"underdark",
+"urban"
+],
+"Servitor Thrull": [
+"urban"
+],
+"Sewer Thing": [
+"planar",
+"underdark",
+"urban"
+],
+"Shadow Fey Bandit": [
+"urban"
+],
+"Shadow Goblin Chieftain": [
+"forest",
+"grassland",
+"hill",
+"underdark"
+],
+"Shadow Goblin Scribe": [
+"forest",
+"grassland",
+"hill",
+"underdark"
+],
+"Shadow Horror": [
+"urban"
+],
+"Shadowghast": [
+"underdark"
+],
+"Shadowspider Swarm": [
+"forest",
+"planar",
+"underdark"
+],
+"Shadrix Silverquill": [
+"urban"
+],
+"Shardmaul Manticore": [
+"planar",
+"underdark",
+"urban"
+],
+"Shifter": [
+"forest",
+"grassland",
+"urban"
+],
+"Silver Order Cavalier": [
+"planar",
+"underdark",
+"urban"
+],
+"Silver Order Paladin": [
+"planar",
+"underdark",
+"urban"
+],
+"Silver Order Recruit": [
+"planar",
+"underdark",
+"urban"
+],
+"Silver Order Squire": [
+"planar",
+"underdark",
+"urban"
+],
+"Silverquill Apprentice": [
+"urban"
+],
+"Silverquill Pledgemage": [
+"urban"
+],
+"Silverquill Professor of Radiance": [
+"urban"
+],
+"Silverquill Professor of Shadow": [
+"urban"
+],
+"Sire of Insanity": [
+"planar",
+"urban"
+],
+"Sivak Draconian": [
+"mountain",
+"urban"
+],
+"Skeletal Knight": [
+"grassland",
+"urban"
+],
+"Skeleton Archer": [
+"planar",
+"underdark",
+"urban"
+],
+"Skeleton Mage": [
+"planar",
+"underdark",
+"urban"
+],
+"Skeleton Soldier": [
+"planar",
+"underdark",
+"urban"
+],
+"Sken Zabriss": [
+"mountain"
+],
+"Skin Crawler": [
+"planar",
+"underdark",
+"urban"
+],
+"Skinwing": [
+"planar",
+"underdark",
+"urban"
+],
+"Skittering Horror": [
+"urban"
+],
+"Skretch": [
+"planar",
+"underdark",
+"urban"
+],
+"Skull Lasher of Myrkul": [
+"urban"
+],
+"Skyjek Roc": [
+"mountain",
+"urban"
+],
+"Skyswimmer": [
+"urban"
+],
+"Smiler the Defiler": [
+"planar"
+],
+"Soldier": [
+"urban"
+],
+"Speaking Skull": [
+"planar",
+"underdark",
+"urban"
+],
+"Spell Leech": [
+"planar",
+"underdark",
+"urban"
+],
+"Spined Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Spirit Statue Mascot": [
+"urban"
+],
+"Star Lancer": [
+"planar"
+],
+"Star Spawn Hulk": [
+"planar",
+"underdark"
+],
+"Star Spawn Mangler": [
+"planar",
+"underdark"
+],
+"Star Warden": [
+"planar",
+"underdark",
+"urban"
+],
+"Stench Kow": [
+"planar"
+],
+"Stitcher": [
+"planar",
+"underdark",
+"urban"
+],
+"Stone Juggernaut": [
+"forest",
+"urban"
+],
+"Storm Troll": [
+"planar",
+"underdark",
+"urban"
+],
+"Striga": [
+"planar",
+"underdark",
+"urban"
+],
+"Strixhaven Campus Guide": [
+"urban"
+],
+"Styx Giant": [
+"planar"
+],
+"Su-monster": [
+"forest"
+],
+"Sul Khatesh": [
+"planar",
+"underdark"
+],
+"Sunder Shaman": [
+"urban"
+],
+"Swarm of Contaminated Insects": [
+"planar",
+"underdark",
+"urban"
+],
+"Swarm of Ratlings": [
+"planar",
+"underdark",
+"urban"
+],
+"Swavain Basilisk": [
+"mountain",
+"underdark"
+],
+"Sword Wraith Commander": [
+"planar",
+"underdark"
+],
+"Sword Wraith Warrior": [
+"planar",
+"underdark"
+],
+"Tabaxi Hunter": [
+"forest"
+],
+"Tabaxi Minstrel": [
+"forest",
+"urban"
+],
+"Tanazir Quandrix": [
+"urban"
+],
+"Tanker": [
+"planar",
+"underdark",
+"urban"
+],
+"Tarkanan Assassin": [
+"any"
+],
+"Tentacled Dreg": [
+"planar",
+"underdark",
+"urban"
+],
+"Terracotta Warrior": [
+"underdark",
+"urban"
+],
+"Thavius Kreeg": [
+"planar"
+],
+"The Algorithm": [
+"planar",
+"underdark",
+"urban"
+],
+"The Duchess": [
+"planar",
+"underdark",
+"urban"
+],
+"The Lord of Blades": [
+"mountain",
+"urban"
+],
+"The Whispered Promise": [
+"planar",
+"underdark",
+"urban"
+],
+"The World Ender": [
+"planar",
+"underdark",
+"urban"
+],
+"Thing with the Writhing Tail": [
+"planar",
+"underdark",
+"urban"
+],
+"Think Tank": [
+"planar",
+"underdark",
+"urban"
+],
+"Thought Spy": [
+"urban"
+],
+"Thurstwell Vanthampur": [
+"urban"
+],
+"Tiamat": [
+"planar"
+],
+"Tiny Servant": [
+"any"
+],
+"Titivilus": [
+"planar"
+],
+"Tomb Guardian": [
+"underdark",
+"urban"
+],
+"Torogar Steelfist": [
+"planar"
+],
+"Tower Dragon": [
+"planar",
+"underdark",
+"urban"
+],
+"Tressym": [
+"forest",
+"urban"
+],
+"Tri-flower Frond": [
+"forest"
+],
+"Tridrone": [
+"planar"
+],
+"Troll Hag": [
+"planar",
+"underdark",
+"urban"
+],
+"Troll Hag (Coven Variant)": [
+"planar",
+"underdark",
+"urban"
+],
+"Trostani": [
+"forest",
+"urban"
+],
+"Tsucora Quori": [
+"planar"
+],
+"Tyrannosaurus Zombie": [
+"planar",
+"underdark",
+"urban"
+],
+"Udaak": [
+"forest",
+"mountain"
+],
+"Ulder Ravengard": [
+"urban"
+],
+"Ultroloth (summoner variant)": [
+"planar"
+],
+"Umbral Tailor": [
+"forest",
+"planar",
+"urban"
+],
+"Uncontained Growth": [
+"planar",
+"underdark",
+"urban"
+],
+"Undercity Medusa": [
+"desert"
+],
+"Undulating Polyp": [
+"planar",
+"underdark",
+"urban"
+],
+"Undying Councilor": [
+"forest",
+"urban"
+],
+"Undying Soldier": [
+"forest",
+"urban"
+],
+"Valenar Hawk": [
+"forest",
+"grassland"
+],
+"Valenar Hound": [
+"forest",
+"grassland"
+],
+"Valenar Steed": [
+"forest",
+"grassland"
+],
+"Valindra Shadowmantle": [
+"forest",
+"urban"
+],
+"Vecna the Archlich": [
+"planar"
+],
+"Velomachus Lorehold": [
+"urban"
+],
+"Venger": [
+"planar"
+],
+"Virruza": [
+"urban"
+],
+"Void Pirate Captain": [
+"planar",
+"underdark",
+"urban"
+],
+"Void Pirate Herald": [
+"planar",
+"underdark",
+"urban"
+],
+"Void Pirate Quartermaster": [
+"planar",
+"underdark",
+"urban"
+],
+"Void Pirate Squib": [
+"planar",
+"underdark",
+"urban"
+],
+"Volothamp “Volo” Geddarm": [
+"urban"
+],
+"Vox Seeker": [
+"underdark",
+"urban"
+],
+"Vrock (Summoner Variant)": [
+"planar"
+],
+"Walking Delerium Geode": [
+"planar",
+"underdark",
+"urban"
+],
+"Wall Gargoyle": [
+"planar",
+"underdark",
+"urban"
+],
+"Wandering Pond": [
+"forest",
+"swamp"
+],
+"Warforged Colossus": [
+"any"
+],
+"Warforged Soldier": [
+"grassland",
+"urban"
+],
+"Warforged Titan": [
+"grassland",
+"urban"
+],
+"Warlock of the Rat God": [
+"planar",
+"underdark",
+"urban"
+],
+"Warp Marauder": [
+"planar",
+"underdark",
+"urban"
+],
+"Warp Witch": [
+"planar",
+"underdark",
+"urban"
+],
+"Wasteland Dragonnel": [
+"desert",
+"grassland"
+],
+"Water Elemental Myrmidon": [
+"coastal",
+"planar",
+"swamp",
+"underwater"
+],
+"Wersten Kern": [
+"forest",
+"urban"
+],
+"Winged Thrull": [
+"urban"
+],
+"Winter Troll": [
+"planar",
+"underdark",
+"urban"
+],
+"Witchlight": [
+"any"
+],
+"Witherbloom Apprentice": [
+"swamp",
+"urban"
+],
+"Witherbloom Pledgemage": [
+"swamp",
+"urban"
+],
+"Witherbloom Professor of Decay": [
+"swamp",
+"urban"
+],
+"Witherbloom Professor of Growth": [
+"swamp",
+"urban"
+],
+"Wretched Patient": [
+"planar",
+"underdark",
+"urban"
+],
+"Wurm": [
+"grassland",
+"urban"
+],
+"Xandala": [
+"forest"
+],
+"Y'demi": [
+"urban"
+],
+"Yeenoghu": [
+"planar"
+],
+"Yellow Musk Creeper": [
+"forest",
+"swamp"
+],
+"Yellow Musk Zombie": [
+"planar",
+"underdark",
+"urban"
+],
+"Yggdrasti": [
+"planar"
+],
+"Yinra Emberwind": [
+"urban"
+],
+"Yochlol (Summoner Variant)": [
+"planar"
+],
+"Young Delerium Dragon": [
+"planar",
+"underdark",
+"urban"
+],
+"Zakya Rakshasa": [
+"planar",
+"urban"
+],
+"Zariel": [
+"planar"
+],
+"Zealot": [
+"planar",
+"underdark",
+"urban"
+],
+"Zealot of Morrigan": [
+"planar",
+"underdark",
+"urban"
+],
+"Zegana": [
+"underwater",
+"urban"
+],
+"Zindar": [
+"forest"
+],
+"Zorbo": [
+"forest"
+],
+"Zuggtmoy": [
+"planar"
+]
+}

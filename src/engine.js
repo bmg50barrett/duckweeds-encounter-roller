@@ -34,7 +34,7 @@
   const byName = new Map();
   const catalog = (root.CATALOG || []).map(r => {
     const m = { name: r.n, cr: r.cr, xp: r.xp, type: r.t, sub: r.st || "", hab: r.h || [], book: r.b, legacy: !!r.leg,
-      url: r.u ? DDB + r.u : "", src: r.b };
+      url: r.u ? DDB + r.u : "", src: r.b, filled: r.hf || null };
     byName.set(r.n.toLowerCase(), m);
     return m;
   });
@@ -77,9 +77,14 @@
   // going through the whole catalog each time made a creature-type filter slow. Same creatures, same order, as before.
   let pool = null; // the catalog without legacy, variant and unique creatures (these never come out of a filter)
   const filterCache = new WeakMap();
+  // Filled habitats (data/habitats.json, 2026-12-16) count only in rolls made with them on (seed code part "h"), so
+  // older codes, and other tools until they opt in, keep the habitats they rolled with.
+  let fullHab = false;
+  function useHabitats(on) { fullHab = !!on; }
+  const habOf = m => (fullHab && m.filled) || m.hab;
   function filtered(f, env) {
     if (!pool) pool = catalog.filter(m => !(m.legacy || /variant/i.test(m.name) || UNIQUES.test(m.name) || NAMED.has(m.name.toLowerCase())));
-    const key = [...enabledBooks].sort().join(",") + "|" + (env || "");
+    const key = [...enabledBooks].sort().join(",") + "|" + (env || "") + (fullHab ? "|h" : "");
     let byKey = filterCache.get(f);
     if (!byKey) filterCache.set(f, byKey = new Map());
     let list = byKey.get(key);
@@ -92,8 +97,9 @@
         if (f.st && !f.st.test(m.sub)) continue;
         if (f.n && !f.n.test(m.name)) continue;
         if (f.not && f.not.test(m.name)) continue;
-        if (f.h && !(m.hab.some(h => f.h.includes(h)) || (f.noHabOk && !m.hab.length))) continue;
-        if (envs.length && !(m.hab.includes("any") || envs.some(e => m.hab.includes(e)))) continue;
+        const hab = habOf(m);
+        if (f.h && !(hab.some(h => f.h.includes(h)) || (f.noHabOk && !hab.length))) continue;
+        if (envs.length && !(hab.includes("any") || envs.some(e => hab.includes(e)))) continue;
         list.push(m);
       }
       byKey.set(key, list);
@@ -817,14 +823,15 @@
     const parts = ["C1", s.l.join("-"), `${s.a}${s.d}${ZONE_KEYS.indexOf(s.z)}${GANG_KEYS.indexOf(s.g)}`,
       s.x.replace(/[^A-Z0-9]/g, ""), mask.toString(36), seed.toString(36), ops.join("")];
     const table = s.t && s.t !== "coville" ? s.t : "", types = (s.y || []).join("+"), env = s.e || "";
-    if (table || types || env) parts.push(table);
-    if (types || env) parts.push(types);
-    if (env) parts.push(env);
+    if (table || types || env || s.hf) parts.push(table);
+    if (types || env || s.hf) parts.push(types);
+    if (env || s.hf) parts.push(env);
+    if (s.hf) parts.push("h"); // rolled with the filled habitats
     return parts.join(".");
   }
   function decodeSeed(str) {
     const parts = String(str).trim().split(".");
-    if (parts.length < 7 || parts.length > 10 || parts[0] !== "C1") throw new Error("That doesn't look like a seed from this roller.");
+    if (parts.length < 7 || parts.length > 11 || parts[0] !== "C1" || (parts.length === 11 && parts[10] !== "h")) throw new Error("That doesn't look like a seed from this roller.");
     const t = parts[7] || "coville";
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
@@ -842,7 +849,7 @@
     const seed = parseInt(parts[5], 36);
     if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
     if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env }, seed, ops: [...parts[6]] };
+    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env, hf: parts[10] === "h" }, seed, ops: [...parts[6]] };
   }
 
   // ---------- Headless roll ----------
@@ -884,7 +891,7 @@
     const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
     if (badEnv.length) throw new Error(`Unknown habitat ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
     const env = envKey(envs);
-    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env };
+    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env, hf: o.habitats === true };
   }
 
   function roll(opts) {
@@ -898,8 +905,9 @@
       if (ops.some(op => !"rhet".includes(op))) throw new Error("ops may only hold r, h, e and t.");
     }
     const keepBooks = enabledBooks;
-    enabledBooks = new Set(s.b);
-    try { return rollWith(s, seed, ops); } finally { enabledBooks = keepBooks; }
+    const keepHab = fullHab;
+    enabledBooks = new Set(s.b); fullHab = !!s.hf;
+    try { return rollWith(s, seed, ops); } finally { enabledBooks = keepBooks; fullHab = keepHab; }
   }
 
   function rollWith(s, seed, ops) {
@@ -974,5 +982,5 @@
 
   root.Encounters = { XP, BUDGET, TIERS, GRACE, BOOKS, ZONES, GANGS, TYPES, HOB_PRIMARY, AREAS, SPOT, LOOT, catalog, byName, missing,
     CROWD: 20, ZONE_KEYS, GANG_KEYS, BOOK_KEYS, partyBudget, windowFor, themesFor, resolve, build, setBooks, getBooks,
-    roll, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor, availability };
+    roll, useHabitats, mulberry32, newSeed, hashSeed, encodeSeed, decodeSeed, TABLES, TABLE_KEYS, CREATURE_TYPES, ENVIRONMENTS, envKey, tableTypes, roll2d6, viable, themesFor, availability };
 })(typeof window !== "undefined" ? window : globalThis);

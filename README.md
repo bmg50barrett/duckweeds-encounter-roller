@@ -17,6 +17,10 @@ The switch on the second card picks the mode:
 
 - **Hexploration** is the roller as it has always been: the party enters a hex, the area danger's d6 decides whether
   anything happens, and every hex goes in the Travel Log.
+- **Habitats** come from D&D Beyond's tags in the catalog. For the creatures it lists none for, `data/habitats.json` fills
+  them in (reviewed 2026-12-16; `tools/build.py` merges it, so a fresh catalog export doesn't wipe it). Rolls made on the
+  page use them and say so with a trailing `.h` in the seed code; older codes, and headless rolls unless `habitats: true`,
+  keep the habitats they were rolled with.
 - **Habitats** and **Creature types** work in both modes. Every chip starts on; turn some off to keep them out (a
   mountain hex, say, with Underwater off). A creature can turn up if any of its habitats is on, and creatures with no
   habitat listed only when every habitat is on. All / None beside each heading turns them all on or off; with none

@@ -4,12 +4,19 @@ command line, Node). Published on GitHub Pages with the page.
 
 Usage: python tools/build.py
 """
+import json
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 template = (root / "src" / "index.template.html").read_text(encoding="utf-8")
 engine = (root / "src" / "engine.js").read_text(encoding="utf-8")
-catalog = (root / "data" / "catalog.json").read_text(encoding="utf-8")
+# The catalog, with habitats filled in from data/habitats.json for creatures D&D Beyond lists none for (drafted and
+# reviewed 2026-12-16; kept beside the catalog so a fresh Foundry export doesn't wipe them). Tagged creatures keep theirs.
+_cat = json.loads((root / "data" / "catalog.json").read_text(encoding="utf-8"))
+_hab = json.loads((root / "data" / "habitats.json").read_text(encoding="utf-8"))
+for _m in _cat:
+    if not _m.get("h") and _m["n"] in _hab: _m["hf"] = _hab[_m["n"]]  # used only by rolls with filled habitats on
+catalog = json.dumps(_cat, separators=(",", ":"), ensure_ascii=False)
 
 for mark in ("/*ENGINE*/", "/*AELDARA_CSS*/", "/*AELDARA_JS*/"):
     if mark not in template:

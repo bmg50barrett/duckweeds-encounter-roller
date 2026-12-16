@@ -130,6 +130,20 @@ check("Random encounter (group shapes): every shape builds, keeps to the filters
     assert.notStrictEqual(r.type.name, "Rivals"); // (rivals need two creature types on)
   }
 });
+check("filled habitats: only in rolls made with them (code part h), and those codes replay", () => {
+  const myr = E.catalog.find(m => m.name === "Air Elemental Myrmidon");
+  assert(myr && !myr.hab.length && myr.filled && myr.filled.includes("desert"));
+  E.useHabitats(false); assert(!E.resolve([{ filter: { t: "elemental" } }], "desert").includes(myr));
+  E.useHabitats(true); assert(E.resolve([{ filter: { t: "elemental" } }], "desert").includes(myr));
+  E.useHabitats(false);
+  for (let s = 0; s < 40; s++) {
+    const r = E.roll({ area: "certain", zone: "open", table: "shapes", env: "desert", habitats: true, seed: s, levels: [6, 6, 6, 6] });
+    assert(/\.h$/.test(r.code), r.code);
+    assert.deepStrictEqual(E.roll(r.code), r);
+  }
+  const old = E.roll({ area: "certain", seed: 5 });
+  assert(!/\.h$/.test(old.code));
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

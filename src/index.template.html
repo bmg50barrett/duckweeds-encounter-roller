@@ -681,6 +681,7 @@
     if (!session || !current) return "";
     const s = session.snap, types = s.y || [], env = s.e || "";
     if (!types.length && !env) return "";
+    E.useHabitats(s.hf);
     const a = E.availability(current.entry.typeRoll, s.z, s.g, s.t, types, env);
     if (a.row.now > 0) return ""; // (creatures are there; it's the XP budget that none of them fits)
     const cap = k => k[0].toUpperCase() + k.slice(1);
@@ -707,6 +708,7 @@
     const s = session.snap, types = s.y || [], cap = k => k[0].toUpperCase() + k.slice(1);
     const btns = [];
     if (types.length) {
+      E.useHabitats(s.hf);
       const a = E.availability(current.entry.typeRoll, s.z, s.g, s.t, types, s.e || "", Math.ceil(res.w.target / 8));
       for (const [k, n] of Object.entries(a.row.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 3))
         btns.push(`<button data-addtype="${k}">Turn on ${cap(k)} (${n})</button>`);
@@ -755,6 +757,7 @@
 
   function buildEncounter(typeRoll, tierIdx) {
     const s = session.snap;
+    E.useHabitats(s.hf);
     const res = E.build(typeRoll, s.z, s.g, s.l, tierIdx, rng, { table: s.t, types: s.y, env: s.e });
     res.tierIdx = tierIdx;
     return res;
@@ -772,7 +775,7 @@
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: curTable(), y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
-      b: E.getBooks(), e: env };
+      b: E.getBooks(), e: env, hf: true }; // (new rolls use the filled habitats)
   }
   function roll(seed) {
     if (blocked() && typeof seed !== "number") return; // (no environment or no creature type is on)
@@ -806,6 +809,7 @@
   // Rolls 2d6, builds the group, rolls spotting. Used on first roll and on "Reroll the 2d6".
   function rollType(first) {
     const c = current, e = c.entry;
+    E.useHabitats(session.snap.hf);
     const r2 = E.roll2d6(d, session.snap); // (rolled again while it can't give the creature types asked for)
     const type = E.tableTypes(session.snap.t)[r2];
     e.typeRoll = r2; e.type = type.name;
