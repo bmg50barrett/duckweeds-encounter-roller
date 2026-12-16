@@ -159,6 +159,9 @@
   .sheet { display: flex; flex-direction: column; box-sizing: border-box; min-height: calc(100vh - var(--suite-bar) - 48px - 2 * (var(--space-frame-inset) + var(--stroke-frame-outer))); padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
   .sheet-top { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin: 0 0 6px; padding-bottom: 8px; border-bottom: var(--stroke-chapter) solid var(--gold); }
   .sheet-top button.primary { width: auto; padding: 0 24px; }
+  /* the result scrolls on its own; its title and Roll Encounter stay pinned at the top of it (on a phone the page scrolls
+     as one, and they scroll with it) */
+  .sheet-top { position: sticky; top: -24px; z-index: 4; margin-top: -28px; padding-top: 28px; background: var(--sheet); }
   .sheet-head { white-space: nowrap; margin: 0; padding: 0; border: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); }
   .empty { padding: 40px 0; text-align: center; font-family: var(--font-fell); font-style: italic; color: var(--muted); }
   .step { display: grid; grid-template-columns: 64px 1fr; gap: 20px; padding: 18px 0; border-top: 1px solid var(--tint); align-items: start; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
@@ -227,6 +230,7 @@
     .col.collapsed .col-icon { order: 0; margin-right: 10px; }
     .stage { padding: 16px; }
     .sheet { min-height: 0; padding: 20px 18px; }
+    .sheet-top { position: static; margin-top: 0; padding-top: 0; }
   }
   @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
