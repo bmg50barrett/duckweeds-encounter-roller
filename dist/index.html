@@ -580,10 +580,6 @@
           <label for="table" id="tableLabel">Encounter table</label>
           <select id="table"></select>
         </div>
-        <div id="hexWrap">
-          <label for="hex">Hex (optional)</label>
-          <input type="text" id="hex" placeholder="e.g. AA24" maxlength="4" autocomplete="off">
-        </div>
       </div>
     </section>
 
@@ -1612,7 +1608,6 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     $("modeSingle").setAttribute("aria-pressed", String(m === "single"));
     $("tableLabel").textContent = m === "hex" ? "Encounter table" : "Theme";
     $("areaWrap").classList.toggle("hidden", m === "single");
-    $("hexWrap").classList.toggle("hidden", m === "single");
     $("envWrap").classList.toggle("hidden", m === "hex");
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     $("zoneWrap").classList.toggle("hidden", m === "single");
@@ -1742,7 +1737,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
-      x: single ? "" : $("hex").value.trim().toUpperCase(), b: E.getBooks(), e: single ? env : "" };
+      x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
+      b: E.getBooks(), e: single ? env : "" };
   }
   function roll(seed) {
     seed = typeof seed === "number" ? seed : newSeed();
@@ -1873,9 +1869,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       const enc = e.hit
         ? `<td class="num">${e.typeRoll}</td><td>${esc(e.type)}${e.group ? `<br><span style="color:var(--muted)">${esc(e.group)}</span>` : ""}</td><td>${e.spotRoll ? e.spotRoll + " &middot; " : ""}${esc(e.spot || "-")}</td>`
         : `<td class="none">-</td><td class="none">None</td><td class="none">-</td>`;
-      return `<tr><td class="num">${n}</td><td>${esc(e.hex || "-")}</td><td>${esc(e.area)}</td><td class="num">${e.check}</td>${enc}</tr>`;
+      return `<tr><td class="num">${n}</td><td>${esc(e.area)}</td><td class="num">${e.check}</td>${enc}</tr>`;
     }).join("");
-    $("log").innerHTML = `<table class="log"><thead><tr><th>#</th><th>Hex</th><th>Area</th><th>d6</th><th>2d6</th><th>Encounter</th><th>Spotted</th></tr></thead><tbody>${rows}</tbody></table>`;
+    $("log").innerHTML = `<table class="log"><thead><tr><th>#</th><th>Area</th><th>d6</th><th>2d6</th><th>Encounter</th><th>Spotted</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
   $("clear").addEventListener("click", () => { log = []; saveLog(); renderLog(); });
 
@@ -1926,7 +1922,6 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     setMode(m);
     if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
     env = E.envKey(s.e || ""); store.set("env", env); renderEnv();
-    $("hex").value = s.x;
     types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
     E.setBooks(s.b); store.set("books", s.b); renderBooks();
     updateHint();
@@ -2068,7 +2063,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", ...(single ? [] : ["campaign: The Book Before the Banner"]),
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [`hex: ${yml(s.x)}`, `area: ${area}`]), ...(single ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`]), ...(single ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(single ? `### Encounter: ${title}` : `### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);
@@ -2165,7 +2160,6 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   renderBooks();
 
   $("roll").addEventListener("click", () => { const s = pendingSeed; pendingSeed = null; roll(s == null ? undefined : s); });
-  $("hex").addEventListener("keydown", e => { if (e.key === "Enter") $("roll").click(); });
   renderParty();
   fillRefs();
   renderLog();
