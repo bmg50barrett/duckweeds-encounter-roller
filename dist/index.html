@@ -430,6 +430,9 @@
   .grid:has(#areaWrap.hidden) #tableWrap { grid-column: 1 / -1; }
   .label-row { display: flex; align-items: baseline; gap: 10px; }
   .label-row .label { display: block; margin: 0 0 6px; font-weight: 600; cursor: default; }
+  .chip-grid.one { grid-template-columns: minmax(0, 1fr); }
+  .chip-grid .cnt { margin-left: auto; padding-left: 8px; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .chip-grid .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
   .chip-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sources { padding: 0 0 14px; }
   .src-help { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--muted); }
@@ -663,12 +666,13 @@
         <div class="log-foot"><button type="button" id="clear">Clear log</button></div>
       </details>
       <details>
-        <summary>Sources <span id="srcCount"></span></summary>
+        <summary>Sources <span class="allnone" data-group="books"><a data-all>All</a> / <a data-none>None</a> / <a data-default>Default</a></span> <span id="srcCount"></span></summary>
         <div class="sources">
           <p class="src-help">Themes like Fiend, Magical and Underdark hunters pick from every matching creature in these books.
             Named faction rosters (bandit gangs, the Erzmark, the Covenant, your hobgoblins and ankhegs) always use their own lists.
             Data comes from your Foundry export of D&amp;D Beyond (<span id="catCount"></span> creatures you own).</p>
-          <div class="src-grid" id="books"></div>
+          <div class="chip-grid one" id="books"></div>
+          <p class="need-one hidden" id="bookNeed">At least 1 source must be selected.</p>
         </div>
       </details>
       <details>
@@ -1850,14 +1854,15 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
   $("env").addEventListener("change", () => setEnv([...$("env").querySelectorAll("input:checked")].map(i => i.dataset.env)));
   // Roll Encounter waits for at least one environment and one creature type.
-  function blocked() { return envNone || typesNone || !diffs.length; }
+  const noBooks = () => !E.BOOKS.some(([k]) => E.getBooks().includes(k) && E.catalog.some(m => m.book === k));
+  function blocked() { return envNone || typesNone || !diffs.length || noBooks(); }
   function updateGuard() {
     if (typeof typesNone === "undefined") return;
     $("diffNeed").classList.toggle("hidden", diffs.length > 0);
     $("envNeed").classList.toggle("hidden", !envNone);
     $("typeNeed").classList.toggle("hidden", !typesNone);
     $("roll").classList.toggle("blocked", blocked());
-    $("roll").title = !diffs.length ? "At least 1 difficulty must be selected." : envNone ? "At least 1 environment must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
+    $("roll").title = noBooks() ? "At least 1 source must be selected." : !diffs.length ? "At least 1 difficulty must be selected." : envNone ? "At least 1 environment must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
     if (blocked()) $("roll").disabled = true; else if (!revealing) $("roll").disabled = false;
   }
   let revealing = false;
@@ -1884,7 +1889,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
   $("types").addEventListener("change", () => setTypes([...$("types").querySelectorAll("input:checked")].map(i => i.dataset.type)));
   // the All / None links beside the headings (in the fold's title, so they mustn't open or close it)
-  for (const a of document.querySelectorAll(".allnone a")) a.addEventListener("click", ev => {
+  for (const a of document.querySelectorAll('.allnone:not([data-group="books"]) a')) a.addEventListener("click", ev => {
     ev.preventDefault(); ev.stopPropagation();
     const all = a.hasAttribute("data-all");
     if (a.parentNode.dataset.group === "diff") setDiffs(all ? [0, 1, 2] : []);
@@ -2455,13 +2460,19 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     for (const m of E.catalog) counts[m.book] = (counts[m.book] || 0) + 1;
     const on = new Set(E.getBooks());
     $("books").innerHTML = E.BOOKS.filter(([k]) => counts[k]).map(([k, label]) =>
-      `<label><input type="checkbox" data-book="${esc(k)}" ${on.has(k) ? "checked" : ""}> ${esc(label)} <span class="cnt">${counts[k]}</span></label>`).join("");
-    $("srcCount").textContent = `(${on.size} on)`;
+      `<label class="chip"><input type="checkbox" data-book="${esc(k)}" ${on.has(k) ? "checked" : ""}><span><b class="nm" title="${esc(label)}">${esc(label)}</b><small class="cnt">${counts[k]}</small></span></label>`).join("");
+    const shown = E.BOOKS.filter(([k]) => counts[k]).length, n = E.BOOKS.filter(([k]) => counts[k] && on.has(k)).length;
+    $("srcCount").textContent = countText(n, shown);
     $("catCount").textContent = fmt(E.catalog.length);
+    $("bookNeed").classList.toggle("hidden", n > 0);
+    updateGuard();
   }
-  $("books").addEventListener("change", () => {
-    const list = [...$("books").querySelectorAll("input:checked")].map(i => i.dataset.book);
-    E.setBooks(list); store.set("books", list); $("srcCount").textContent = `(${list.length} on)`;
+  function setBooks(list) { E.setBooks(list); store.set("books", list); renderBooks(); }
+  $("books").addEventListener("change", () => setBooks([...$("books").querySelectorAll("input:checked")].map(i => i.dataset.book)));
+  // Default: the four core books the roller starts with (the BOOKS entries switched on to begin with)
+  for (const a of document.querySelectorAll('[data-group="books"] a')) a.addEventListener("click", ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    setBooks(a.hasAttribute("data-all") ? E.BOOKS.map(b => b[0]) : a.hasAttribute("data-none") ? [] : E.BOOKS.filter(b => b[2]).map(b => b[0]));
   });
   renderBooks();
 
