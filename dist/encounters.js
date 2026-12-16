@@ -155,7 +155,10 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     // No campaign: the zone of a single encounter. Like neutral, but the campaign's own factions (the named bandit gangs, the
     // Covenant) come out as plain versions of themselves, same creatures, no names. Last in the list, so older seed codes
     // (whose zone digit is an index here) are unchanged.
-    open: { name: "No campaign", fallback: true, open: true }
+    open: { name: "No campaign", fallback: true, open: true },
+    // Any faction: Hexploration with no zone picked. The Secondary Faction result may be any faction (the Hobgoblins, a bandit
+    // gang, Coville, the Erzmark side, the Covenant) and the gang results any gang. Last in the list, so older codes keep theirs.
+    any: { name: "Any faction", any: true }
   };
 
   const GANGS = {
@@ -523,6 +526,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     if (t.noCombat) return { themes: [], label: null };
     if (!t.zoned) return { themes: t.themes(), label: null };
     const z = ZONES[zoneKey];
+    if (z.any) return { themes: [...HOB_PRIMARY, ...Object.values(GANGS).flatMap(g => g.themes), ...Object.values(ZONES).flatMap(x => x.themes || [])], label: null };
     if (z.fallback) return { themes: HOB_PRIMARY, label: z.name + ": no secondary faction, so the Hobgoblins step in." };
     if (z.gangs) { const g = GANGS[gangKey]; return { themes: g.themes, label: "Secondary faction: " + g.name }; }
     return { themes: z.themes, label: "Secondary faction: " + z.name };

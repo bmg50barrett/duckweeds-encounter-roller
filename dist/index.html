@@ -587,28 +587,8 @@
             <option value="2">High</option>
           </select>
         </div>
-        <div id="zoneWrap">
-          <label for="zone">Faction zone</label>
-          <select id="zone">
-            <option value="neutral">Neutral</option>
-            <option value="hobgoblin">Hobgoblin</option>
-            <option value="bandits">Bandits</option>
-            <option value="coville">Coville</option>
-            <option value="dwarves">Dwarves</option>
-            <option value="covenant">Covenant</option>
-          </select>
-        </div>
-        <div id="gangWrap">
-          <label for="gang">Bandit gang</label>
-          <select id="gang">
-            <option value="kingless">The Kingless Company</option>
-            <option value="redpike">The Red Pike</option>
-            <option value="knaves">Black Mere Knaves</option>
-            <option value="brackenlow">The Brackenlow Gang</option>
-          </select>
-        </div>
         <div>
-          <label for="table" id="tableLabel">Encounter table</label>
+          <label for="table" id="tableLabel">Theme</label>
           <select id="table"></select>
         </div>
       </div>
@@ -871,7 +851,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     // No campaign: the zone of a single encounter. Like neutral, but the campaign's own factions (the named bandit gangs, the
     // Covenant) come out as plain versions of themselves, same creatures, no names. Last in the list, so older seed codes
     // (whose zone digit is an index here) are unchanged.
-    open: { name: "No campaign", fallback: true, open: true }
+    open: { name: "No campaign", fallback: true, open: true },
+    // Any faction: Hexploration with no zone picked. The Secondary Faction result may be any faction (the Hobgoblins, a bandit
+    // gang, Coville, the Erzmark side, the Covenant) and the gang results any gang. Last in the list, so older codes keep theirs.
+    any: { name: "Any faction", any: true }
   };
 
   const GANGS = {
@@ -1239,6 +1222,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     if (t.noCombat) return { themes: [], label: null };
     if (!t.zoned) return { themes: t.themes(), label: null };
     const z = ZONES[zoneKey];
+    if (z.any) return { themes: [...HOB_PRIMARY, ...Object.values(GANGS).flatMap(g => g.themes), ...Object.values(ZONES).flatMap(x => x.themes || [])], label: null };
     if (z.fallback) return { themes: HOB_PRIMARY, label: z.name + ": no secondary faction, so the Hobgoblins step in." };
     if (z.gangs) { const g = GANGS[gangKey]; return { themes: g.themes, label: "Secondary faction: " + g.name }; }
     return { themes: z.themes, label: "Secondary faction: " + z.name };
@@ -1658,19 +1642,15 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     store.set("mode", m);
     $("modeHex").setAttribute("aria-pressed", String(m === "hex"));
     $("modeSingle").setAttribute("aria-pressed", String(m === "single"));
-    $("tableLabel").textContent = m === "hex" ? "Encounter table" : "Theme";
     $("areaWrap").classList.toggle("hidden", m === "single");
     $("envWrap").classList.toggle("hidden", m === "hex");
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
-    $("zoneWrap").classList.toggle("hidden", m === "single");
     fillTables();
     // what an empty result asks for, and the Travel Log, which is for hexes only
     if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and zone, and roll when the party enters a hex." : "Set the party, pick a theme, and roll.";
     $("logCard").classList.toggle("hidden", m === "single");
     $("checkRef").classList.toggle("hidden", m === "single");
-    if ($("zone")) updateGang();
   }
-  function updateGang() { $("gangWrap").classList.toggle("hidden", mode === "single" || $("zone").value !== "bandits"); }
   $("modeHex").addEventListener("click", () => { setMode("hex"); fillRefs(); });
   $("modeSingle").addEventListener("click", () => { setMode("single"); fillRefs(); });
   // Environments: on/off chips; creatures may come from any one turned on, and none on means every environment.
@@ -1704,7 +1684,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     store.set("types", types); $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
   });
   renderTypes();
-  for (const id of ["area", "difficulty", "zone", "gang"]) {
+  for (const id of ["area", "difficulty"]) {
     const saved = store.get(id, null); if (saved != null) $(id).value = saved;
     $(id).addEventListener("change", () => { store.set(id, $(id).value); updateHint(); });
   }
@@ -1712,7 +1692,6 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const a = AREAS[$("area").value];
     const t = +$("difficulty").value;
     const w = E.windowFor(levels, t);
-    updateGang();
     $("areaTip").innerHTML = a.min === 1 ? `${a.name}: the d6 is still rolled, but <b>every roll</b> is an encounter. For a planned encounter.`
       : `${a.name}: encounter on a <b>${a.odds}</b> on the d6 (${a.pct} chance per hex).`;
     $("diffTip").innerHTML = `${E.TIERS[t]} encounters spend <b>${fmt(w.floor)} to ${fmt(w.ceil)} XP</b> for this party (budget ${fmt(w.target)}, plus 10% grace).`;
@@ -1788,7 +1767,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function snapshot() {
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
-    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : $("zone").value, g: single ? "kingless" : $("gang").value, t: $("table").value, y: types.slice(),
+    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : "any", g: "kingless", t: $("table").value, y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
       b: E.getBooks(), e: single ? env : "" };
   }
@@ -1931,8 +1910,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function fillRefs() {
     const themeNames = t => {
       if (t.noCombat) return "";
-      if (t.gangs) return "The bandit gang of the zone (any gang outside a bandit zone).";
-      if (t.zoned) return "Depends on the faction zone: Hobgoblins in neutral or hobgoblin land; otherwise the bandit gang, Coville, the Erzmark (or Duergar, Drow, ankhegs), or the Covenant.";
+      if (t.gangs) return "A bandit gang, picked at random.";
+      if (t.zoned) return "A faction at random: the Hobgoblins, a bandit gang, a Coville road patrol, the Erzmark side (dwarves, Duergar, Drow, ankhegs) or the Covenant.";
       return "Themes: " + t.themes().map(x => x.name).join(", ");
     };
     const tbl = E.TABLES[$("table").value] || E.TABLES.coville;
@@ -1967,8 +1946,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   function applySettings(s) {
     levels = s.l.slice(); store.set("levels", levels); renderParty();
-    // (a single encounter has no faction zone: the hexploration zone and gang are left as they are)
-    for (const [id, v] of [["difficulty", String(s.d)], ...(s.a === "1" ? [] : [["zone", s.z], ["gang", s.g]])]) { $(id).value = v; store.set(id, v); }
+    // (the zone and gang of an older seed stay in its own snapshot, so it replays; the page no longer picks them)
+    $("difficulty").value = String(s.d); store.set("difficulty", String(s.d));
     const m = s.a === "1" ? "single" : "hex";
     tableFor[m] = s.t || "coville"; store.set(m === "hex" ? "table" : "singleTable", tableFor[m]);
     setMode(m);
@@ -2068,7 +2047,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
 
   // ---------- Save Encounter (Obsidian markdown) ----------
-  const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves", covenant: "Covenant", open: "No campaign" };
+  const ZONE_NAMES = { neutral: "Neutral", hobgoblin: "Hobgoblin", bandits: "Bandits", coville: "Coville", dwarves: "Dwarves", covenant: "Covenant", open: "No campaign", any: "Any faction" };
   const savable = () => !!(current && (current.res ? current.res.ok : E.tableTypes(session.snap.t)[current.entry.typeRoll].noCombat));
   function updateSaveBtn() {
     const ok = savable();
@@ -2115,7 +2094,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const title = res ? res.theme.name : (loot ? loot.name : "Loot");
     const L = [];
     L.push("---", "type: encounter", "status: rolled", ...(single ? [] : ["campaign: The Book Before the Banner"]),
-      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`]), ...(single ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
+      ...(single ? [`table: ${yml(theme)}`, `environment: ${yml(s.e ? s.e.split("+").join(", ") : "any")}`] : [...(s.x ? [`hex: ${yml(s.x)}`] : []), `area: ${area}`]), ...(single || s.z === "any" ? [] : [`zone: ${yml(zone)}`]), `encounter: ${yml(type.name)}`);
     if (res) L.push(`theme: ${yml(res.theme.name)}`, `difficulty: ${res.tier}`, `xp: ${res.total}`);
     L.push(`party: [${s.l.join(", ")}]`, `seed: ${currentSeed()}`, "---", "");
     L.push(single ? `### Encounter: ${title}` : `### Beat: ${title}${s.x ? ` (Hex ${s.x})` : ""}`);

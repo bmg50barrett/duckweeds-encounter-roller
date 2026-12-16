@@ -23,8 +23,7 @@ The switch on the second card picks the mode:
   the **Environments** you turn on (forest, swamp, Underdark and so on: themes that filter the catalog keep to creatures that
   live in any of them; none on means every environment). It is not tied to a campaign: there is no Faction zone (or Bandit gang), and a single encounter is rolled in the
   `open` (No campaign) zone, where the campaign's named factions come out as plain versions with the same creatures (the
-  bandit gangs become Deserters, Cutthroats, Cultist bandits and Backwoods clan; the Covenant becomes a Rival wizard). The
-  zone you set for Hexploration is kept for when you switch back. The Creature types filter works in both modes. The Travel
+  bandit gangs become Deserters, Cutthroats, Cultist bandits and Backwoods clan; the Covenant becomes a Rival wizard).  The Creature types filter works in both modes. The Travel
   Log and the encounter-check table are hidden, Tables and themes shows only the chosen theme, and Save Encounter writes a
   plain note (theme and environment, no campaign or vault links). Their seed codes load back into Single
   encounter mode.
@@ -34,7 +33,7 @@ The switch on the second card picks the mode:
 Open `dist/index.html` in Chrome or Edge. It's one self-contained file, so no server or install is needed.
 
 - **Party.** Set each character's level. The budgets update as you go.
-- **Encounter Type.** Pick Hexploration or Single encounter, then the area danger, encounter difficulty and faction zone (plus the bandit gang in bandit zones). Then click **Roll Encounter**.
+- **Encounter Type.** Pick Hexploration or Single encounter, then the area danger, encounter difficulty and theme. Then click **Roll Encounter**. There is no faction zone: on the Coville overland table the Secondary Faction result is a faction picked at random (zone `any` in the seed), and Bandit hideout's gang results a gang at random. Older seeds with a zone still replay with it.
 - **Rebuild group** rerolls the creatures without changing the type. **Reroll the 2d6** or **Try Moderate/High** show up when nothing in a theme fits the budget.
 - **Seeds.** Every roll has a seed, shown in the field beside **Save seed** and **Load seed**. A seed captures the party, all the settings, the dice and any rebuilds, so loading it replays the exact same result.
 - **Save Encounter** writes the encounter as an Obsidian note in my session beat format: Who, Where, Read Aloud, creatures with links, difficulty math and the seed. Opened as a local file, it uses the browser's Save As dialog.
@@ -71,7 +70,7 @@ mountain, planar, swamp, underdark, underwater or urban; or several, as a list o
 or `"forest+hill"`) keeps filtered themes to creatures that live in one of them; named rosters are not filtered. All three are in the seed code, as up to three more parts at the end
 (`...<actions>.wilds.ooze+undead.swamp`, or `.forest+hill` for two environments), only when they are not the starting values, so older codes are unchanged. A
 single encounter is `area: "certain"` with no hex. The page has
-them too: **Encounter table** under Encounter Type, and **Creature types** below the log.
+them too: **Theme** under Encounter Type, and **Creature types** below the log.
 
 From the command line:
 

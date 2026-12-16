@@ -96,6 +96,15 @@ check("the No campaign zone: same creatures as neutral, but no campaign names", 
     assert.deepStrictEqual(E.roll(open.code), open);
   }
 });
+check("the any-faction zone: Secondary Faction picks among every faction, and its codes replay", () => {
+  const names = new Set();
+  for (let s = 0; s < 400; s++) {
+    const r = E.roll({ area: "certain", zone: "any", seed: s, levels: [4, 4, 4, 4] });
+    assert.deepStrictEqual(E.roll(r.code), r);
+    if (r.type && r.type.roll === 3 && r.encounter && r.encounter.theme) names.add(r.encounter.theme.name);
+  }
+  assert(names.size >= 5, `only ${[...names].join(", ")}`);
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

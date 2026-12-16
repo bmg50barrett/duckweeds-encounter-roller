@@ -37,7 +37,7 @@ async def main():
             failures.append("Save Encounter should be enabled after an encounter")
         seed, original = await pg.input_value("#seedText"), flat(await pg.inner_text("#result"))
 
-        await pg.select_option("#zone", "dwarves"); await pg.click("#addPc")
+        await pg.click("#addPc")
         await pg.click("#roll"); await pg.wait_for_timeout(1700)
         # the seed is in the Journal column, which starts folded on a narrow window
         if await pg.is_hidden("#seedText"):
