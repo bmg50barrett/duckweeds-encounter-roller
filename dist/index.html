@@ -376,7 +376,10 @@
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin-bottom: 14px; }
   .tipped { position: relative; }
   .tipped label .i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--heading); border: 1px solid var(--gold); vertical-align: 1px; cursor: help; }
-  .tip { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); z-index: 5; padding: 9px 11px; font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid var(--gold); opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; pointer-events: none; }
+  /* A tip sits beside its column, never above or below the field, so it covers no other field (as in Dungeon Drafter). The
+     column clips what sticks out of it, so the tip is fixed to the window and placeTips puts it at --tip-x, --tip-y. On a
+     phone there is no room at the side, so it opens in the page under the field. */
+  .tip { position: fixed; left: var(--tip-x, 0); top: var(--tip-y, 0); width: 280px; z-index: 20; padding: 9px 11px; font-size: 15px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid var(--gold); opacity: 0; visibility: hidden; transition: opacity .15s, visibility .15s; pointer-events: none; }
   .tip b { color: var(--heading); font-weight: 600; }
   .tipped:hover .tip, .tipped:focus-within .tip { opacity: 1; visibility: visible; }
 
@@ -478,6 +481,10 @@
   .loot-out .x { font-size: 15px; color: var(--muted); }
 
   @media (max-width: 900px) {
+    /* on a phone the tip opens in the page under its field, pushing the next field down rather than covering it */
+    .tipped { display: flex; flex-direction: column; }
+    .tip { position: static; display: none; order: 3; width: auto; margin-top: 6px; }
+    .tipped:focus-within .tip { display: block; }
     /* on a phone the columns stack above the result, full width, and still fold */
     .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
     .stage { overflow: visible; }
@@ -1552,6 +1559,27 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     showColumns();
   }));
   showColumns();
+
+  // ---------- Tips ----------
+  // Beside the column, level with the field: at the right of the settings column, or at its left when the column sits at the
+  // right of the window. Placed when the pointer or the keyboard reaches a field, and again on a scroll or resize.
+  function placeTip(field) {
+    const tip = field.querySelector(".tip");
+    if (!tip || window.innerWidth <= 900) return;
+    const col = field.closest(".col-body").getBoundingClientRect(), box = field.getBoundingClientRect();
+    const w = tip.offsetWidth || 280, h = tip.offsetHeight;
+    let x = col.right + 8;
+    if (x + w > window.innerWidth - 8) x = Math.max(8, col.left - 8 - w);
+    tip.style.setProperty("--tip-x", x + "px");
+    tip.style.setProperty("--tip-y", Math.max(8, Math.min(box.top, window.innerHeight - 8 - h)) + "px");
+  }
+  for (const type of ["mouseover", "focusin"]) document.addEventListener(type, e => {
+    const field = e.target instanceof Element ? e.target.closest(".tipped") : null;
+    if (field) placeTip(field);
+  });
+  const keepTip = () => { const f = document.querySelector(".tipped:hover, .tipped:focus-within"); if (f) placeTip(f); };
+  document.addEventListener("scroll", keepTip, true);
+  window.addEventListener("resize", keepTip);
 
   // ---------- Party ----------
   let levels = store.get("levels", [3, 3, 3, 3]);
