@@ -2,7 +2,7 @@
 
 A random encounter roller for hexcrawl travel in Aeldara, my homebrew D&D setting. It currently covers the Coville Region from *The Book Before the Banner*. More regions will follow.
 
-The page is in the house style of Duckweed's D&D Tools, shared with [Dungeon Drafter](https://github.com/bmg50barrett/Dungeon-Maker) and the [Loot Generator](https://github.com/bmg50barrett/Loot-Generator): settings on the left in two columns that fold away like Dungeon Drafter's (**Encounter** for the party, mode and rolling settings; **Journal** for the Travel Log, Sources, and Tables and themes; the page remembers which are folded), the result on the right in a double gold frame, a top bar that links the three tools, and two themes, Parchment and Lamplight (remembered across the three tools). `aeldara.css`, `aeldara.js` and `fonts/` are copies of Dungeon-Maker's originals (change them there and copy them here); `tools/build.py` inlines the first two into `dist/index.html`, which takes its fonts from `fonts/` beside `dist/`. `node tests/style.test.js` checks the copies have not drifted (with a Dungeon-Maker folder beside this one).
+The page is in the house style of Duckweed's D&D Tools, shared with [Dungeon Drafter](https://github.com/bmg50barrett/Dungeon-Maker) and the [Loot Generator](https://github.com/bmg50barrett/Loot-Generator): settings on the left in three columns that fold away like Dungeon Drafter's (**Party** for the characters and their XP budgets; **Encounter** for the mode and rolling settings; **Journal** for the Travel Log, Sources, and Tables and themes; the page remembers which are folded), the result on the right in a double gold frame, a top bar that links the three tools, and two themes, Parchment and Lamplight (remembered across the three tools). `aeldara.css`, `aeldara.js` and `fonts/` are copies of Dungeon-Maker's originals (change them there and copy them here); `tools/build.py` inlines the first two into `dist/index.html`, which takes its fonts from `fonts/` beside `dist/`. `node tests/style.test.js` checks the copies have not drifted (with a Dungeon-Maker folder beside this one).
 
 Each time the party enters a hex, the roller makes up to four rolls:
 
@@ -33,7 +33,7 @@ The switch on the second card picks the mode:
 Open `dist/index.html` in Chrome or Edge. It's one self-contained file, so no server or install is needed.
 
 - **Party.** Set each character's level. The budgets update as you go.
-- **Encounter Type.** Pick Hexploration or Single encounter, then the area danger, encounter difficulty and theme. Then click **Roll Encounter**. There is no faction zone: on the Countryside table the Secondary Faction result is a faction picked at random (zone `any` in the seed), and Bandit hideout's gang results a gang at random. Older seeds with a zone still replay with it.
+- **Encounter.** In the Encounter column, pick Hexploration or Single encounter, then the area danger, encounter difficulty and theme. Then click **Roll Encounter**. There is no faction zone: on the Countryside table the Secondary Faction result is a faction picked at random (zone `any` in the seed), and Bandit hideout's gang results a gang at random. Older seeds with a zone still replay with it.
 - **Rebuild group** rerolls the creatures without changing the type. **Reroll the 2d6** or **Try Moderate/High** show up when nothing in a theme fits the budget.
 - **Seeds.** Every roll has a seed, shown in the field beside **Save seed** and **Load seed**. A seed captures the party, all the settings, the dice and any rebuilds, so loading it replays the exact same result.
 - **Save Encounter** writes the encounter as an Obsidian note in my session beat format: Who, Where, Read Aloud, creatures with links, difficulty math and the seed. Opened as a local file, it uses the browser's Save As dialog.
@@ -70,7 +70,7 @@ mountain, planar, swamp, underdark, underwater or urban; or several, as a list o
 or `"forest+hill"`) keeps filtered themes to creatures that live in one of them; named rosters are not filtered. All three are in the seed code, as up to three more parts at the end
 (`...<actions>.wilds.ooze+undead.swamp`, or `.forest+hill` for two environments), only when they are not the starting values, so older codes are unchanged. A
 single encounter is `area: "certain"` with no hex. The page has
-them too: **Theme** under Encounter Type, and **Creature types** below the log.
+them too: **Theme** in the Encounter column, and **Creature types** below the log.
 
 From the command line:
 

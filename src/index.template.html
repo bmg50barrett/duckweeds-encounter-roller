@@ -21,18 +21,21 @@
   .hidden { display: none !important; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-  /* the settings in two columns that fold away (like Dungeon Drafter's), then the encounter. The open columns sit side by
+  /* the settings in three columns that fold away (like Dungeon Drafter's), then the encounter. The open columns sit side by
      side in their usual order; the folded ones stack in one narrow bar at the left, so folding gives the room to the result */
   /* exactly the window's height, as in Dungeon Drafter: the columns scroll on their own, and so does the result */
   .app { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: calc(100vh - var(--suite-bar)); }
-  .columns { display: grid; grid-template-columns: auto auto auto; grid-template-rows: max-content max-content minmax(0, 1fr); min-height: 0; max-width: 80vw; overflow: auto; background: var(--paper); border-right: 1px solid var(--tint); }
+  .columns { display: grid; grid-template-columns: auto auto auto auto; grid-template-rows: max-content max-content max-content minmax(0, 1fr); min-height: 0; max-width: 80vw; overflow: auto; background: var(--paper); border-right: 1px solid var(--tint); }
   .col { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-left: 1px solid var(--tint); grid-row: 1 / -1; transition: width 0.22s ease; }
   .col:first-child { border-left: 0; }
+  #col-party { width: 380px; }
   #col-encounter { width: 440px; }
   #col-journal { width: 380px; }
   .col:nth-child(1):not(.collapsed) { grid-column: 2; }
   .col:nth-child(2):not(.collapsed) { grid-column: 3; }
+  .col:nth-child(3):not(.collapsed) { grid-column: 4; }
   .col.collapsed { width: 48px !important; grid-column: 1; grid-row: auto; border-left: 0; }
+  #col-party .col-body { min-width: 380px; }
   #col-encounter .col-body { min-width: 440px; }
   #col-journal .col-body { min-width: 380px; }
   /* each open column scrolls on its own, as in Dungeon Drafter */
@@ -221,8 +224,8 @@
     .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
     .stage { overflow: visible; }
     .columns { display: block; max-width: none; overflow: visible; border-right: 0; border-bottom: 1px solid var(--tint); }
-    .col, #col-encounter, #col-journal, .col.collapsed { width: auto !important; border-left: 0; }
-    .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; overflow: visible; }
+    .col, #col-party, #col-encounter, #col-journal, .col.collapsed { width: auto !important; border-left: 0; }
+    .col-body, #col-party .col-body, #col-encounter .col-body, #col-journal .col-body { min-width: 0; overflow: visible; }
     .col.collapsed .col-head { margin: 0 28px; }
     .col.collapsed .col-toggle { flex-direction: row; padding: 8px 0 6px; }
     .col.collapsed .col-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
@@ -250,8 +253,25 @@
   </div>
 </header>
 <div class="app">
-  <!-- the settings in two columns that fold away, like Dungeon Drafter's: a folded column joins the narrow bar at the left -->
+  <!-- the settings in three columns (Party, Encounter, Journal) that fold away, like Dungeon Drafter's: a folded column joins the narrow bar at the left -->
   <div class="columns">
+  <section class="col" id="col-party" data-col="party">
+    <h2 class="col-head">
+      <button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-party-body" title="Collapse Party">
+        <svg class="col-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/><path d="M18 13.9c2.1 1 3.5 3.2 3.5 6.1"/></svg>
+        <span class="col-title">Party</span>
+        <svg class="col-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </h2>
+    <div class="col-body" id="col-party-body">
+      <div id="party"></div>
+      <div class="party-foot">
+        <button type="button" id="addPc">Add character</button>
+        <div class="budgets" id="budgets"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="col" id="col-encounter" data-col="encounter">
     <h2 class="col-head">
       <button type="button" class="col-toggle" aria-expanded="true" aria-controls="col-encounter-body" title="Collapse Encounter">
@@ -263,16 +283,6 @@
     <div class="col-body" id="col-encounter-body">
 
     <section>
-      <h3>Party</h3>
-      <div id="party"></div>
-      <div class="party-foot">
-        <button type="button" id="addPc">Add character</button>
-        <div class="budgets" id="budgets"></div>
-      </div>
-    </section>
-
-    <section>
-      <h3 id="modeTitle">Encounter Type</h3>
       <div class="modes" role="group" aria-label="Mode">
         <button type="button" id="modeHex" aria-pressed="true" title="Hexploration: the party enters a hex, and the area danger decides whether anything happens">Hexploration</button>
         <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the theme and environment you pick">Single encounter</button>
@@ -387,7 +397,7 @@
           <h1 class="sheet-head">Encounter Roller</h1>
           <button type="button" class="primary" id="roll">Roll Encounter</button>
         </div>
-        <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and zone, and roll when the party enters a hex.</div></div></div>
+        <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and theme, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
         <div class="loot-out" id="lootOut"></div>
         <div class="sheet-foot">
@@ -429,10 +439,10 @@
 
   // ---------- Folding columns ----------
   // Like Dungeon Drafter's blades: a header button folds a column to an icon in the narrow bar at the left, and the
-  // page remembers which are folded. A first visit opens both, unless the window is too narrow for both beside the result.
-  const COLS = ["encounter", "journal"];
+  // page remembers which are folded. A first visit opens all three, except Journal when the window is too narrow for all three beside the result.
+  const COLS = ["party", "encounter", "journal"];
   let folded = store.get("columns", null);
-  if (!Array.isArray(folded)) folded = window.innerWidth < 1280 && window.innerWidth > 900 ? ["journal"] : [];
+  if (!Array.isArray(folded)) folded = window.innerWidth < 1600 && window.innerWidth > 900 ? ["journal"] : [];
   folded = folded.filter(c => COLS.includes(c));
   function showColumns() {
     document.querySelectorAll(".col").forEach(col => {
@@ -531,7 +541,7 @@
     // the faction zone (and its bandit gang) is for hexploration only: a single encounter is rolled as in a neutral zone
     fillTables();
     // what an empty result asks for, and the Travel Log, which is for hexes only
-    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and zone, and roll when the party enters a hex." : "Set the party, pick a theme, and roll.";
+    if ($("emptyMsg")) $("emptyMsg").textContent = m === "hex" ? "Set the party, pick the area danger and theme, and roll when the party enters a hex." : "Set the party, pick a theme, and roll.";
     $("logCard").classList.toggle("hidden", m === "single");
     $("checkRef").classList.toggle("hidden", m === "single");
   }
