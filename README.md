@@ -92,8 +92,8 @@ Reroll loot rolls fresh, and rolling loot never changes the encounter. Save Enco
 has been rolled. The rules are in the Loot-Generator README (`Loot.forEncounter`).
 
 The Loot Generator's `loot.js` is not copied into this repo. The page loads it from a copy of the Loot-Generator repo
-beside this one (`../Loot-Generator/loot.js`, which on GitHub Pages is the same site), else from
-https://bmg50barrett.github.io/Loot-Generator/loot.js. Without either, Roll loot says it could not be reached.
+beside this one (`../Loot-Generator/loot.js`), else from
+https://loot.duckweed.dev/loot.js. Without either, Roll loot says it could not be reached.
 
 ## How encounters are built
 
@@ -118,7 +118,7 @@ python tools/build.py
 Keep raw exports out of the repo. `data/raw/` and `fvtt-*.json` are ignored.
 
 The catalog is drawn from books I own. The repo is public and the roller is published on GitHub Pages so Dungeon-Maker can
-load it: https://bmg50barrett.github.io/duckweeds-encounter-roller/ opens the page (the root
+load it: https://encounter.duckweed.dev/ opens the page (the root
 `index.html` forwards to `dist/index.html`), and `.../dist/encounters.js` is the headless build. To publish, Settings,
 Pages, Deploy from a branch, `main`, `/ (root)`. Pages serves whatever is committed in `dist/`, so run `python tools/build.py`
 and commit before pushing.

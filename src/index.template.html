@@ -236,9 +236,9 @@
 <header class="suite-bar">
   <span class="suite-name">Duckweed's D&amp;D Tools</span>
   <nav class="suite-nav" aria-label="The tools">
-    <a data-tool="drafter" href="https://bmg50barrett.github.io/Dungeon-Maker/">Dungeon Drafter</a>
-    <a data-tool="roller" href="https://bmg50barrett.github.io/duckweeds-encounter-roller/dist/" aria-current="page">Encounter Roller</a>
-    <a data-tool="loot" href="https://bmg50barrett.github.io/Loot-Generator/">Loot Generator</a>
+    <a data-tool="drafter" href="https://dungeon.duckweed.dev/">Dungeon Drafter</a>
+    <a data-tool="roller" href="https://encounter.duckweed.dev/dist/" aria-current="page">Encounter Roller</a>
+    <a data-tool="loot" href="https://loot.duckweed.dev/">Loot Generator</a>
   </nav>
   <div class="suite-theme" role="group" aria-label="Theme">
     <button type="button" data-theme-choice="parchment" aria-pressed="true">Parchment</button>
@@ -893,7 +893,7 @@
   // loot.js is not part of this repo and is never copied in. It loads from a copy of the Loot-Generator repo beside this one
   // (on GitHub Pages that is the same site), else from the Loot Generator's Pages site. Loot is seeded from the encounter's
   // seed code, so the same encounter gives the same loot; rolling loot never changes the encounter.
-  const LOOT_PAGE = "https://bmg50barrett.github.io/Loot-Generator/";
+  const LOOT_PAGE = "https://loot.duckweed.dev/";
   const LOOT_SOURCES = ["../../Loot-Generator/loot.js", LOOT_PAGE + "loot.js"];
   let lootLib = null;
   function loadLoot() {

@@ -31,7 +31,7 @@ lib.write_text(
     "/* Encounter Roller, headless: the engine and monster catalog with no page. Built by tools/build.py.\n"
     " * Browser: <script src=\"encounters.js\"></script>, then window.Encounters.roll({...}).\n"
     " * Node: const E = require(\"./encounters.js\"); E.roll({...}). See README, Headless use.\n"
-    " * Served from https://bmg50barrett.github.io/duckweeds-encounter-roller/dist/encounters.js */\n"
+    " * Served from https://encounter.duckweed.dev/dist/encounters.js */\n"
     "(function (g) {\n"
     "var prev = g.CATALOG;\n"
     "g.CATALOG = " + catalog.strip() + ";\n"
