@@ -446,8 +446,8 @@
   .ref td:first-child { width: 56px; }
 
   /* the result: a page in a double gold frame */
-  .frame { height: 100%; padding: var(--space-frame-inset); border: var(--stroke-frame-outer) solid var(--gold); }
-  .sheet { display: flex; flex-direction: column; min-height: 100%; padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
+  .frame { min-height: 100%; box-sizing: border-box; padding: var(--space-frame-inset); border: var(--stroke-frame-outer) solid var(--gold); }
+  .sheet { display: flex; flex-direction: column; box-sizing: border-box; min-height: calc(100vh - var(--suite-bar) - 48px - 2 * (var(--space-frame-inset) + var(--stroke-frame-outer))); padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
   .sheet-top { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin: 0 0 6px; padding-bottom: 8px; border-bottom: var(--stroke-chapter) solid var(--gold); }
   .sheet-top button.primary { width: auto; padding: 0 24px; }
   .sheet-head { white-space: nowrap; margin: 0; padding: 0; border: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); }
@@ -517,7 +517,7 @@
     .col.collapsed .col-chevron { order: 0; margin-left: auto; }
     .col.collapsed .col-icon { order: 0; margin-right: 10px; }
     .stage { padding: 16px; }
-    .sheet { padding: 20px 18px; }
+    .sheet { min-height: 0; padding: 20px 18px; }
   }
   @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
