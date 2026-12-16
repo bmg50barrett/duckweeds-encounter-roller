@@ -716,7 +716,7 @@
     if (res.label) html += `<div class="step-note">${esc(res.label)}</div>`;
     if (!res.ok) {
       const tooBig = res.groups.length === 0;
-      html += `<span class="tag warn">Nothing in this roster fits a ${esc(E.TIERS[res.tierIdx])} encounter (${fmt(w.floor)} to ${fmt(w.ceil)} XP) for this party.${tooBig ? "" : " Closest attempt shown below."}</span>`;
+      html += `<span class="tag warn">Nothing in this roster fits a ${esc(E.TIERS[res.tierIdx])} difficulty encounter (${fmt(w.floor)} to ${fmt(w.ceil)} XP) for this party.${tooBig ? "" : " Closest attempt shown below."}</span>`;
       if (!tooBig) html += rosterHTML(res);
       html += filterHelp();
       html += `<div class="actions"><button data-act="retype">Reroll the 2d6</button>${res.tierIdx < 2 ? `<button data-act="harder">Try ${esc(E.TIERS[res.tierIdx + 1])}</button>` : ""}${res.tierIdx > 0 ? `<button data-act="easier">Try ${esc(E.TIERS[res.tierIdx - 1])}</button>` : ""}</div>`;
@@ -842,7 +842,7 @@
 
   function encStepHTML(res) {
     const icon = res.ok ? fmt(res.total) : "!";
-    return stepHTML(`Step ${sn(3)}: The encounter`, icon, res.ok ? "XP" : "no fit", res.ok ? `${esc(res.tier)} encounter` : "No legal encounter", encounterBody(res), !res.ok);
+    return stepHTML(`Step ${sn(3)}: The encounter`, icon, res.ok ? "XP" : "no fit", res.ok ? `${esc(res.tier)} difficulty encounter` : "No legal encounter", encounterBody(res), !res.ok);
   }
 
   function replaceEnc(res) {
