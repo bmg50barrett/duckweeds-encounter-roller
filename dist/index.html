@@ -532,7 +532,7 @@
     </section>
 
     <section>
-      <h3 id="modeTitle">Enter a Hex</h3>
+      <h3 id="modeTitle">Encounter Type</h3>
       <div class="modes" role="group" aria-label="Mode">
         <button type="button" id="modeHex" aria-pressed="true" title="Hexploration: the party enters a hex, and the area danger decides whether anything happens">Hexploration</button>
         <button type="button" id="modeSingle" aria-pressed="false" title="Single encounter: no hex and no encounter check, just an encounter from the theme and environment you pick">Single encounter</button>
@@ -1591,7 +1591,6 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     store.set("mode", m);
     $("modeHex").setAttribute("aria-pressed", String(m === "hex"));
     $("modeSingle").setAttribute("aria-pressed", String(m === "single"));
-    $("modeTitle").textContent = m === "hex" ? "Enter a Hex" : "Single Encounter";
     $("tableLabel").textContent = m === "hex" ? "Encounter table" : "Theme";
     $("areaWrap").classList.toggle("hidden", m === "single");
     $("hexWrap").classList.toggle("hidden", m === "single");
