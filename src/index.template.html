@@ -439,10 +439,10 @@
 
   // ---------- Folding columns ----------
   // Like Dungeon Drafter's blades: a header button folds a column to an icon in the narrow bar at the left, and the
-  // page remembers which are folded. A first visit opens all three, except Journal when the window is too narrow for all three beside the result.
+  // page remembers which are folded. A first visit opens Party and Encounter, with Journal folded.
   const COLS = ["party", "encounter", "journal"];
   let folded = store.get("columns", null);
-  if (!Array.isArray(folded)) folded = window.innerWidth < 1600 && window.innerWidth > 900 ? ["journal"] : [];
+  if (!Array.isArray(folded)) folded = ["journal"];
   folded = folded.filter(c => COLS.includes(c));
   function showColumns() {
     document.querySelectorAll(".col").forEach(col => {
