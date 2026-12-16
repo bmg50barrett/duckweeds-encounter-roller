@@ -394,7 +394,7 @@
   .modes button[aria-pressed='true'] { color: var(--on-fill); background: var(--fill); border-color: var(--fill); font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin-bottom: 14px; }
   .tipped { position: relative; }
-  .tipped label .i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--heading); border: 1px solid var(--gold); vertical-align: 1px; cursor: help; }
+  .tipped label .i, .tipped .label .i { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 6px; font-size: 11px; font-weight: 400; color: var(--heading); border: 1px solid var(--gold); vertical-align: 1px; cursor: help; }
   /* A tip sits beside its column, never above or below the field, so it covers no other field (as in Dungeon Drafter). The
      column clips what sticks out of it, so the tip is fixed to the window and placeTips puts it at --tip-x, --tip-y. On a
      phone there is no room at the side, so it opens in the page under the field. */
@@ -426,6 +426,11 @@
   .need-one::before { content: '\25C6'; margin-right: 8px; font-size: 12px; color: var(--gold); }
   #roll .warn-mark { display: none; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
   #roll.blocked .warn-mark { display: inline-block; }
+  #diffWrap { grid-column: 1 / -1; order: -1; }
+  .grid:has(#areaWrap.hidden) #tableWrap { grid-column: 1 / -1; }
+  .label-row { display: flex; align-items: baseline; gap: 10px; }
+  .label-row .label { display: block; margin: 0 0 6px; font-weight: 600; cursor: default; }
+  .chip-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sources { padding: 0 0 14px; }
   .src-help { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .src-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
@@ -595,16 +600,14 @@
             <option value="4">Treacherous</option>
           </select>
         </div>
-        <div class="tipped">
+        <div class="tipped" id="diffWrap">
           <div class="tip" id="diffTip" role="tooltip"></div>
-          <label for="difficulty">Difficulty<span class="i" aria-hidden="true">i</span></label>
-          <select id="difficulty" aria-describedby="diffTip">
-            <option value="0">Low</option>
-            <option value="1" selected>Moderate</option>
-            <option value="2">High</option>
-          </select>
+          <div class="label-row"><span class="label" id="diffLabel" tabindex="0" aria-describedby="diffTip">Difficulty<span class="i" aria-hidden="true">i</span></span>
+            <span class="allnone" data-group="diff"><a data-all>All</a> / <a data-none>None</a></span></div>
+          <div class="chip-grid three" id="diff" role="group" aria-labelledby="diffLabel"></div>
+          <p class="need-one hidden" id="diffNeed">At least 1 difficulty must be selected.</p>
         </div>
-        <div>
+        <div id="tableWrap">
           <label for="table" id="tableLabel">Theme</label>
           <select id="table"></select>
         </div>
@@ -1699,6 +1702,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // Environments and creature types: include/exclude chips, all on to start. Creatures may come from any environment
   // that's on. All on is kept as "" (no filter: the seed code and the engine read it as every environment, so creatures
   // with no habitat listed still turn up); some on as one key, "forest+hill"; none on can't roll (envNone / typesNone).
+  // (difficulty chips, set up below; read here by the Roll guard)
+  let diffs = store.get("diffs", null);
+  if (!Array.isArray(diffs)) { const old = store.get("difficulty", null); diffs = [old != null ? +old : 1]; }
+  diffs = [0, 1, 2].filter(t => diffs.includes(t));
   let env = E.envKey(store.get("env", "")), envNone = store.get("envNone", false);
   function renderEnv() {
     const on = envNone ? [] : env ? env.split("+") : E.ENVIRONMENTS;
@@ -1714,13 +1721,14 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
   $("env").addEventListener("change", () => setEnv([...$("env").querySelectorAll("input:checked")].map(i => i.dataset.env)));
   // Roll Encounter waits for at least one environment and one creature type.
-  function blocked() { return envNone || typesNone; }
+  function blocked() { return envNone || typesNone || !diffs.length; }
   function updateGuard() {
     if (typeof typesNone === "undefined") return;
+    $("diffNeed").classList.toggle("hidden", diffs.length > 0);
     $("envNeed").classList.toggle("hidden", !envNone);
     $("typeNeed").classList.toggle("hidden", !typesNone);
     $("roll").classList.toggle("blocked", blocked());
-    $("roll").title = envNone ? "At least 1 environment must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
+    $("roll").title = !diffs.length ? "At least 1 difficulty must be selected." : envNone ? "At least 1 environment must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
     if (blocked()) $("roll").disabled = true; else if (!revealing) $("roll").disabled = false;
   }
   let revealing = false;
@@ -1750,22 +1758,36 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   for (const a of document.querySelectorAll(".allnone a")) a.addEventListener("click", ev => {
     ev.preventDefault(); ev.stopPropagation();
     const all = a.hasAttribute("data-all");
-    if (a.parentNode.dataset.group === "env") setEnv(all ? E.ENVIRONMENTS.slice() : []);
+    if (a.parentNode.dataset.group === "diff") setDiffs(all ? [0, 1, 2] : []);
+    else if (a.parentNode.dataset.group === "env") setEnv(all ? E.ENVIRONMENTS.slice() : []);
     else setTypes(all ? E.CREATURE_TYPES.slice() : []);
   });
   renderEnv();
   renderTypes();
-  for (const id of ["area", "difficulty"]) {
+  // Difficulty: include/exclude chips like the ones below. Each roll picks one of those on, evenly; the pick comes from
+  // the seed (not the roll's dice), so a seed shown before rolling still matches, and the seed code keeps the tier picked.
+  function renderDiff() {
+    $("diff").innerHTML = E.TIERS.map((n, t) => `<label class="chip"><input type="checkbox" data-tier="${t}" ${diffs.includes(t) ? "checked" : ""}><span>${esc(n)}</span></label>`).join("");
+    updateHint(); updateGuard();
+  }
+  function setDiffs(list) { diffs = [0, 1, 2].filter(t => list.includes(t)); store.set("diffs", diffs); renderDiff(); }
+  $("diff").addEventListener("change", () => setDiffs([...$("diff").querySelectorAll("input:checked")].map(i => +i.dataset.tier)));
+  function pickTier(seed) {
+    if (diffs.length <= 1) return diffs.length ? diffs[0] : 1;
+    return diffs[Math.floor(mulberry32((seed ^ 0x9e3779b9) >>> 0)() * diffs.length)];
+  }
+  for (const id of ["area"]) {
     const saved = store.get(id, null); if (saved != null) $(id).value = saved;
     $(id).addEventListener("change", () => { store.set(id, $(id).value); updateHint(); });
   }
+  renderDiff();
   function updateHint() {
     const a = AREAS[$("area").value];
-    const t = +$("difficulty").value;
-    const w = E.windowFor(levels, t);
+    const ws = E.TIERS.map((n, t) => [n, E.windowFor(levels, t)]);
     $("areaTip").innerHTML = a.min === 1 ? `${a.name}: the d6 is still rolled, but <b>every roll</b> is an encounter. For a planned encounter.`
       : `${a.name}: encounter on a <b>${a.odds}</b> on the d6 (${a.pct} chance per hex).`;
-    $("diffTip").innerHTML = `${E.TIERS[t]} encounters spend <b>${fmt(w.floor)} to ${fmt(w.ceil)} XP</b> for this party (budget ${fmt(w.target)}, plus 10% grace).`;
+    $("diffTip").innerHTML = `Each roll picks one of the difficulties turned on, evenly. For this party:<br>` +
+      ws.map(([n, w]) => `${esc(n)}: <b>${fmt(w.floor)} to ${fmt(w.ceil)} XP</b> (budget ${fmt(w.target)})`).join("<br>") + `<br>Each budget has 10% grace.`;
   }
 
   // ---------- Rolling ----------
@@ -1877,10 +1899,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
 
   let session = null; // { seed, snap, ops } for the roll on screen
-  function snapshot() {
+  function snapshot(seed) {
     // a single encounter is a roll with no hex in a Certain area (the d6 is still rolled, so seed codes keep their shape)
     const single = mode === "single";
-    return { l: levels.slice(), a: single ? "1" : $("area").value, d: +$("difficulty").value, z: single ? "open" : "any", g: "kingless", t: $("table").value, y: types.slice(),
+    return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: $("table").value, y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
       b: E.getBooks(), e: env };
   }
@@ -1888,7 +1910,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     if (blocked() && typeof seed !== "number") return; // (no environment or no creature type is on)
     seed = typeof seed === "number" ? seed : newSeed();
     rng = mulberry32(seed);
-    session = { seed, snap: snapshot(), ops: [] };
+    session = { seed, snap: snapshot(seed), ops: [] };
     const area = AREAS[session.snap.a];
     const hex = session.snap.x;
     const check = d(6);
@@ -2057,7 +2079,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function currentSeed() {
     if (session) return encodeSeed(session.snap, session.seed, session.ops);
     if (pendingSeed == null) pendingSeed = newSeed(); // no roll yet: the next roll will use this seed
-    return encodeSeed(snapshot(), pendingSeed, []);
+    return encodeSeed(snapshot(pendingSeed), pendingSeed, []);
   }
   let pendingSeed = null;
   function showSeed() { if (session) { $("seedText").value = currentSeed(); setMsg(""); } }
@@ -2070,7 +2092,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   function applySettings(s) {
     levels = s.l.slice(); store.set("levels", levels); renderParty();
     // (the zone and gang of an older seed stay in its own snapshot, so it replays; the page no longer picks them)
-    $("difficulty").value = String(s.d); store.set("difficulty", String(s.d));
+    setDiffs([s.d]);
     const m = s.a === "1" ? "single" : "hex";
     tableFor[m] = s.t || "coville"; store.set(m === "hex" ? "table" : "singleTable", tableFor[m]);
     setMode(m);
