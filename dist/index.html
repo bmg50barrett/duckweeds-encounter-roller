@@ -1306,7 +1306,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // What the filters leave, for a result that came up empty: the creatures this 2d6 result (and the whole table) could
   // still use with the creature types and environments picked, and how many each other type or environment would add.
   // { row, table } each { now, byType: { type: n }, byEnv: { env: n }, anyEnv: n }, n = distinct creatures.
-  function availability(typeRoll, zoneKey, gangKey, tableKey, types, env) {
+  // minXp (optional) counts only creatures worth at least that much XP (the stronger ones, for a crowd).
+  function availability(typeRoll, zoneKey, gangKey, tableKey, types, env, minXp) {
     const pool = (rolls, ty, en) => {
       const out = new Map();
       for (const r of rolls) {
@@ -1314,7 +1315,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         if (!t || t.noCombat) continue;
         for (const th of themesFor(r, zoneKey, gangKey, tableKey).themes) {
           const p = prepare(th, ty, en);
-          for (const m of [...p.leaderList, ...p.coreList]) out.set(m.name, m);
+          for (const m of [...p.leaderList, ...p.coreList]) if (!minXp || m.xp >= minXp) out.set(m.name, m);
         }
       }
       return [...out.values()];
@@ -1774,6 +1775,22 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const tip = btns.length ? (whole ? "To get an encounter from it, try:" : "Try one of these (the number is how many creatures it adds):") : "No other type or environment opens it up: try another theme.";
     return `<div class="step-text filter-help">${esc(where)} ${tip}</div>${btns.length ? `<div class="actions">${btns.join("")}</div>` : ""}`;
   }
+  // A crowd: nothing in the roster was big enough for the budget. Say so, and offer one-click ways out: creature types
+  // that add stronger creatures to this result (with how many), another 2d6 roll, or an easier tier.
+  function crowdHelp(res) {
+    const s = session.snap, types = s.y || [], cap = k => k[0].toUpperCase() + k.slice(1);
+    const btns = [];
+    if (types.length) {
+      const a = E.availability(current.entry.typeRoll, s.z, s.g, s.t, types, s.e || "", Math.ceil(res.w.target / 8));
+      for (const [k, n] of Object.entries(a.row.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 3))
+        btns.push(`<button data-addtype="${k}">Add ${cap(k)} (${n})</button>`);
+    }
+    btns.push(`<button data-act="retype">Reroll the 2d6</button>`);
+    if (res.tierIdx > 0) btns.push(`<button data-act="easier">Try ${esc(E.TIERS[res.tierIdx - 1])}</button>`);
+    const tip = btns.some(b => b.includes("data-addtype"))
+      ? " Try one of these (the number is how many stronger creatures a type brings to this result):" : " Try one of these:";
+    return `<span class="tag warn">${res.bodies} creatures is a crowd. Nothing in this roster is big enough for a budget this size, so it filled up with small fry.${tip}</span><div class="actions">${btns.join("")}</div>`;
+  }
   function encounterBody(res) {
     const w = res.w;
     let html = "";
@@ -1788,7 +1805,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     }
     html += `<div class="step-text"><b>${esc(res.theme.name)}.</b> ${esc(res.theme.text || "")}</div>`;
     html += rosterHTML(res);
-    if (res.crowded) html += `<span class="tag warn">${res.bodies} creatures is a crowd. This roster has nothing big enough for a budget this size, so it had to fill with small fry. Consider a different theme or ask to add stronger creatures to it.</span>`;
+    if (res.crowded) html += crowdHelp(res);
     const max = Math.max(w.ceil, res.total) * 1.05;
     const pct = v => (100 * v / max).toFixed(2) + "%";
     html += `<div class="meter">

@@ -600,7 +600,8 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
   // What the filters leave, for a result that came up empty: the creatures this 2d6 result (and the whole table) could
   // still use with the creature types and environments picked, and how many each other type or environment would add.
   // { row, table } each { now, byType: { type: n }, byEnv: { env: n }, anyEnv: n }, n = distinct creatures.
-  function availability(typeRoll, zoneKey, gangKey, tableKey, types, env) {
+  // minXp (optional) counts only creatures worth at least that much XP (the stronger ones, for a crowd).
+  function availability(typeRoll, zoneKey, gangKey, tableKey, types, env, minXp) {
     const pool = (rolls, ty, en) => {
       const out = new Map();
       for (const r of rolls) {
@@ -608,7 +609,7 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
         if (!t || t.noCombat) continue;
         for (const th of themesFor(r, zoneKey, gangKey, tableKey).themes) {
           const p = prepare(th, ty, en);
-          for (const m of [...p.leaderList, ...p.coreList]) out.set(m.name, m);
+          for (const m of [...p.leaderList, ...p.coreList]) if (!minXp || m.xp >= minXp) out.set(m.name, m);
         }
       }
       return [...out.values()];
