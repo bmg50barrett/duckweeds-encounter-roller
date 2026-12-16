@@ -274,7 +274,7 @@
 
   const TABLES = {
     coville: { name: "Countryside", text: "The travel table for open country: factions, wildlife, loot and stranger things.", types: TYPES },
-    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: pick an environment to make it fit the place.", types: {
+    wilds: { name: "Wilderness", text: "Any creatures at all, from the books switched on: turn environments off to make it fit the place.", types: {
       2: row("Dragon", "A dragon.", [T("Dragon", "solo", [], [F({ t: "dragon", not: /dracolich|shadow dragon|pseudodragon/i })], { text: "A dragon, on the hunt or at home." })]),
       3: row("Giants", "Giants, or their smaller kin.", [T("Giants", "leader", [F({ t: "giant" })], [F({ t: "giant", not: /limb/i })], { text: "Giants and the lesser giants with them." })]),
       4: row("People", "People: raiders, soldiers, cultists, hunters.", [
@@ -442,7 +442,7 @@
       const pack = kinds.map(t => T(`${cap(t)}: pack`, "pack", [], [F({ t, not: /swarm/i })], { text: `A group of ${t}s of one kind.` }));
       const band = kinds.map(t => T(`${cap(t)}: leader and band`, "leader", [F({ t })], [F({ t })], { text: `A ${t} and the lesser ${t}s that follow it.` }));
       const r = (name, text, themes) => row(name, text, themes);
-      return { name: "Random monsters", text: "Any creatures, no theme: pick creature types to keep to those, and an environment to fit the place.", types: {
+      return { name: "Random monsters", text: "Any creatures, no theme: turn creature types and environments off to narrow it down.", types: {
         2: r("Lone monster", "A single creature.", lone), 3: r("Leader and band", "A leader and its followers.", band),
         4: r("Pack", "A group of one kind.", pack), 5: r("Pack", "A group of one kind.", pack), 6: r("Leader and band", "A leader and its followers.", band),
         7: r("Pack", "A group of one kind.", pack), 8: r("Leader and band", "A leader and its followers.", band), 9: r("Pack", "A group of one kind.", pack),

@@ -128,6 +128,13 @@
   .folds details[open] > summary::before { transform: rotate(90deg); }
   .folds summary:hover { color: var(--ink); }
   .folds summary small, #srcCount, #typeCount, #envCount { margin-left: auto; font-family: var(--font-fell); font-style: italic; font-size: 15px; color: var(--muted); }
+  .allnone { font-family: var(--font-text); font-size: 15px; color: var(--muted); }
+  .allnone a { color: var(--wine); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .allnone a:hover { color: var(--ink); }
+  .need-one { margin: 10px 0 0; font-size: 15px; color: var(--wine); font-weight: 600; }
+  .need-one::before { content: '\25C6'; margin-right: 8px; font-size: 12px; color: var(--gold); }
+  #roll .warn-mark { display: none; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; }
+  #roll.blocked .warn-mark { display: inline-block; }
   .sources { padding: 0 0 14px; }
   .src-help { margin: 0 0 12px; font-size: 15px; line-height: 1.45; color: var(--muted); }
   .src-grid { display: grid; grid-template-columns: 1fr; gap: 4px; }
@@ -316,18 +323,20 @@
 
     <div class="folds">
       <details id="envWrap">
-        <summary>Environments <span id="envCount"></span></summary>
+        <summary>Environments <span class="allnone" data-group="env"><a data-all>All</a> / <a data-none>None</a></span> <span id="envCount"></span></summary>
         <div class="sources">
-          <p class="src-help">Turn environments on to keep creatures to the places they live (none on means every environment).
-            With several on, a creature from any of them can turn up. Named rosters are not filtered.</p>
+          <p class="src-help">Turn environments off to keep out creatures that live there. A creature can still turn up if any of
+            its habitats is on. Creatures with no habitat listed only turn up when every environment is on. Named rosters are not filtered.</p>
           <div class="chip-grid" id="env" role="group" aria-label="Environments"></div>
+          <p class="need-one hidden" id="envNeed">At least 1 environment must be selected.</p>
         </div>
       </details>
       <details>
-        <summary>Creature types <span id="typeCount"></span></summary>
+        <summary>Creature types <span class="allnone" data-group="types"><a data-all>All</a> / <a data-none>None</a></span> <span id="typeCount"></span></summary>
         <div class="sources">
-          <p class="src-help">Turn types on to limit encounters to those types (no selection will allow all types).</p>
+          <p class="src-help">Turn types off to keep them out of encounters.</p>
           <div class="chip-grid" id="types"></div>
+          <p class="need-one hidden" id="typeNeed">At least 1 creature type must be selected.</p>
         </div>
       </details>
     </div>
@@ -394,7 +403,7 @@
         <!-- the title, with the Roll button at its right, as Dungeon Drafter has its buttons over the map -->
         <div class="sheet-top">
           <h1 class="sheet-head">Encounter Roller</h1>
-          <button type="button" class="primary" id="roll">Roll Encounter</button>
+          <button type="button" class="primary" id="roll"><svg class="warn-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Roll Encounter</button>
         </div>
         <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and theme, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
@@ -545,19 +554,34 @@
   }
   $("modeHex").addEventListener("click", () => { setMode("hex"); fillRefs(); });
   $("modeSingle").addEventListener("click", () => { setMode("single"); fillRefs(); });
-  // Environments: on/off chips; creatures may come from any one turned on, and none on means every environment.
-  // Kept as one key, "forest+hill" (an older single choice reads the same).
-  let env = E.envKey(store.get("env", ""));
+  // Environments and creature types: include/exclude chips, all on to start. Creatures may come from any environment
+  // that's on. All on is kept as "" (no filter: the seed code and the engine read it as every environment, so creatures
+  // with no habitat listed still turn up); some on as one key, "forest+hill"; none on can't roll (envNone / typesNone).
+  let env = E.envKey(store.get("env", "")), envNone = store.get("envNone", false);
   function renderEnv() {
-    const on = env ? env.split("+") : [];
+    const on = envNone ? [] : env ? env.split("+") : E.ENVIRONMENTS;
     $("env").innerHTML = E.ENVIRONMENTS.map(k => `<label class="chip"><input type="checkbox" data-env="${k}" ${on.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
-    $("envCount").textContent = on.length ? `(${on.length} on)` : "(all)";
+    $("envCount").textContent = countText(on.length, E.ENVIRONMENTS.length);
+    updateGuard();
   }
-  $("env").addEventListener("change", () => {
-    env = E.envKey([...$("env").querySelectorAll("input:checked")].map(i => i.dataset.env));
-    store.set("env", env); $("envCount").textContent = env ? `(${env.split("+").length} on)` : "(all)";
-  });
-  renderEnv();
+  function countText(n, all) { return n === all ? "(all)" : n ? `(${n} on)` : "(none)"; }
+  function setEnv(list) {
+    envNone = list.length === 0; store.set("envNone", envNone);
+    env = envNone || list.length === E.ENVIRONMENTS.length ? "" : E.envKey(list); store.set("env", env);
+    renderEnv();
+  }
+  $("env").addEventListener("change", () => setEnv([...$("env").querySelectorAll("input:checked")].map(i => i.dataset.env)));
+  // Roll Encounter waits for at least one environment and one creature type.
+  function blocked() { return envNone || typesNone; }
+  function updateGuard() {
+    if (typeof typesNone === "undefined") return;
+    $("envNeed").classList.toggle("hidden", !envNone);
+    $("typeNeed").classList.toggle("hidden", !typesNone);
+    $("roll").classList.toggle("blocked", blocked());
+    $("roll").title = envNone ? "At least 1 environment must be selected." : typesNone ? "At least 1 creature type must be selected." : "";
+    if (blocked()) $("roll").disabled = true; else if (!revealing) $("roll").disabled = false;
+  }
+  let revealing = false;
   setMode(mode);
 
   // ---------- Settings ----------
@@ -566,15 +590,28 @@
     tableFor[mode] = $("table").value; store.set(mode === "hex" ? "table" : "singleTable", tableFor[mode]);
     fillTables(); fillRefs();
   });
-  let types = store.get("types", []).filter(k => E.CREATURE_TYPES.includes(k));
+  // (all on is kept as [], no filter, as the seed code has it)
+  let types = store.get("types", []).filter(k => E.CREATURE_TYPES.includes(k)), typesNone = store.get("typesNone", false);
   function renderTypes() {
-    $("types").innerHTML = E.CREATURE_TYPES.map(k => `<label class="chip"><input type="checkbox" data-type="${k}" ${types.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
-    $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
+    const on = typesNone ? [] : types.length ? types : E.CREATURE_TYPES;
+    $("types").innerHTML = E.CREATURE_TYPES.map(k => `<label class="chip"><input type="checkbox" data-type="${k}" ${on.includes(k) ? "checked" : ""}><span>${k[0].toUpperCase() + k.slice(1)}</span></label>`).join("");
+    $("typeCount").textContent = countText(on.length, E.CREATURE_TYPES.length);
+    updateGuard();
   }
-  $("types").addEventListener("change", () => {
-    types = [...$("types").querySelectorAll("input:checked")].map(i => i.dataset.type);
-    store.set("types", types); $("typeCount").textContent = types.length ? `(${types.length} on)` : "(all)";
+  function setTypes(list) {
+    typesNone = list.length === 0; store.set("typesNone", typesNone);
+    types = typesNone || list.length === E.CREATURE_TYPES.length ? [] : E.CREATURE_TYPES.filter(k => list.includes(k)); store.set("types", types);
+    renderTypes();
+  }
+  $("types").addEventListener("change", () => setTypes([...$("types").querySelectorAll("input:checked")].map(i => i.dataset.type)));
+  // the All / None links beside the headings (in the fold's title, so they mustn't open or close it)
+  for (const a of document.querySelectorAll(".allnone a")) a.addEventListener("click", ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const all = a.hasAttribute("data-all");
+    if (a.parentNode.dataset.group === "env") setEnv(all ? E.ENVIRONMENTS.slice() : []);
+    else setTypes(all ? E.CREATURE_TYPES.slice() : []);
   });
+  renderEnv();
   renderTypes();
   for (const id of ["area", "difficulty"]) {
     const saved = store.get(id, null); if (saved != null) $(id).value = saved;
@@ -622,12 +659,12 @@
     const where = whole ? `The ${theme} theme has ${lacks}, in any of its results.` : `This result has ${lacks}.`;
     const btns = [];
     if (types.length) for (const [k, n] of Object.entries(scope.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 4))
-      btns.push(`<button data-addtype="${k}">Add ${cap(k)} (${n})</button>`);
+      btns.push(`<button data-addtype="${k}">Turn on ${cap(k)} (${n})</button>`);
     if (env) {
-      if (scope.anyEnv > 0) btns.push(`<button data-anyenv="1">Any environment (${scope.anyEnv})</button>`);
+      if (scope.anyEnv > 0) btns.push(`<button data-anyenv="1">All environments (${scope.anyEnv})</button>`);
       const on = env.split("+");
       for (const [k, n] of Object.entries(scope.byEnv).filter(([k, n]) => !on.includes(k) && n > 0).sort((x, y) => y[1] - x[1]).slice(0, 3))
-        btns.push(`<button data-addenv="${k}">Add ${cap(k)} (${n})</button>`);
+        btns.push(`<button data-addenv="${k}">Turn on ${cap(k)} (${n})</button>`);
     }
     const tip = btns.length ? (whole ? "To get an encounter from it, try:" : "Try one of these (the number is how many creatures it adds):") : "No other type or environment opens it up: try another theme.";
     return `<div class="step-text filter-help">${esc(where)} ${tip}</div>${btns.length ? `<div class="actions">${btns.join("")}</div>` : ""}`;
@@ -640,7 +677,7 @@
     if (types.length) {
       const a = E.availability(current.entry.typeRoll, s.z, s.g, s.t, types, s.e || "", Math.ceil(res.w.target / 8));
       for (const [k, n] of Object.entries(a.row.byType).filter(([k]) => !types.includes(k)).sort((x, y) => y[1] - x[1]).slice(0, 3))
-        btns.push(`<button data-addtype="${k}">Add ${cap(k)} (${n})</button>`);
+        btns.push(`<button data-addtype="${k}">Turn on ${cap(k)} (${n})</button>`);
     }
     btns.push(`<button data-act="retype">Reroll the 2d6</button>`);
     if (res.tierIdx > 0) btns.push(`<button data-act="easier">Try ${esc(E.TIERS[res.tierIdx - 1])}</button>`);
@@ -706,6 +743,7 @@
       b: E.getBooks(), e: env };
   }
   function roll(seed) {
+    if (blocked() && typeof seed !== "number") return; // (no environment or no creature type is on)
     seed = typeof seed === "number" ? seed : newSeed();
     rng = mulberry32(seed);
     session = { seed, snap: snapshot(), ops: [] };
@@ -794,9 +832,9 @@
     // the filter suggestions: change the creature types or environments, then roll again
     const fb = ev.target.closest("button[data-addtype], button[data-addenv], button[data-anyenv]");
     if (fb) {
-      if (fb.dataset.addtype) { types = [...new Set([...types, fb.dataset.addtype])].sort(); store.set("types", types); renderTypes(); }
-      if (fb.dataset.addenv) { env = E.envKey([...(env ? env.split("+") : []), fb.dataset.addenv]); store.set("env", env); renderEnv(); }
-      if (fb.dataset.anyenv) { env = ""; store.set("env", env); renderEnv(); }
+      if (fb.dataset.addtype) setTypes([...types, fb.dataset.addtype]);
+      if (fb.dataset.addenv) setEnv([...(env ? env.split("+") : []), fb.dataset.addenv]);
+      if (fb.dataset.anyenv) setEnv(E.ENVIRONMENTS.slice());
       roll();
       return;
     }
@@ -827,9 +865,9 @@
   function reveal() {
     holdResultHeight();
     const steps = [...$("result").querySelectorAll(".step:not(.show)")];
-    $("roll").disabled = true;
+    $("roll").disabled = true; revealing = true;
     steps.forEach((s, i) => setTimeout(() => s.classList.add("show"), 120 + i * 420));
-    setTimeout(() => { $("roll").disabled = false; }, 120 + steps.length * 420);
+    setTimeout(() => { revealing = false; $("roll").disabled = blocked(); }, 120 + steps.length * 420);
   }
 
   // ---------- Log ----------
@@ -895,8 +933,8 @@
     tableFor[m] = s.t || "coville"; store.set(m === "hex" ? "table" : "singleTable", tableFor[m]);
     setMode(m);
     if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
-    env = E.envKey(s.e || ""); store.set("env", env); renderEnv();
-    types = (s.y || []).slice(); store.set("types", types); renderTypes(); fillRefs();
+    env = E.envKey(s.e || ""); envNone = false; store.set("env", env); store.set("envNone", false); renderEnv();
+    types = (s.y || []).slice(); typesNone = false; store.set("types", types); store.set("typesNone", false); renderTypes(); fillRefs();
     E.setBooks(s.b); store.set("books", s.b); renderBooks();
     updateHint();
   }
