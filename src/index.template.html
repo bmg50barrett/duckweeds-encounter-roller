@@ -54,7 +54,7 @@
   .col.collapsed .col-title { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .col.collapsed .col-chevron { order: -2; transform: rotate(180deg); margin-left: 0; }
   .col.collapsed .col-icon { order: -1; margin-right: 0; }
-  .stage { min-height: 0; overflow: auto; overflow-anchor: none; padding: 24px 28px; background: var(--paper); }
+  .stage { display: flex; flex-direction: column; min-height: 0; overflow: auto; overflow-anchor: none; padding: 24px 28px; background: var(--paper); }
   h3 { margin: 0 0 10px; padding-bottom: 6px; font-family: var(--font-display); font-weight: 400; font-size: 21px; color: var(--heading); border-bottom: var(--stroke-section) solid var(--gold); }
   @media (prefers-reduced-motion: reduce) { .col, .col-body, .col.collapsed .col-body { transition: none; } }
   h1 { margin: 0; padding-bottom: 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--heading); border-bottom: var(--stroke-chapter) solid var(--gold); }
@@ -172,14 +172,14 @@
   .ref { margin-bottom: 14px; }
   .ref td:first-child { width: 56px; }
 
-  /* the result: a page in a double gold frame */
-  .frame { min-height: 100%; box-sizing: border-box; padding: var(--space-frame-inset); border: var(--stroke-frame-outer) solid var(--gold); }
-  .sheet { display: flex; flex-direction: column; box-sizing: border-box; min-height: calc(100vh - var(--suite-bar) - 48px - 2 * (var(--space-frame-inset) + var(--stroke-frame-outer))); padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
-  .sheet-top { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin: 0 0 6px; padding-bottom: 8px; border-bottom: var(--stroke-chapter) solid var(--gold); }
+  /* the result: the title and Roll Encounter over a page in a double gold frame (as in Dungeon Drafter) */
+  .frame { flex: 1 0 auto; display: flex; flex-direction: column; box-sizing: border-box; padding: var(--space-frame-inset); border: var(--stroke-frame-outer) solid var(--gold); }
+  .sheet { flex: 1 0 auto; display: flex; flex-direction: column; box-sizing: border-box; padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
+  .sheet-top { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: var(--stroke-chapter) solid var(--gold); }
   .sheet-top button.primary { width: auto; padding: 0 24px; }
   /* the result scrolls on its own; its title and Roll Encounter stay pinned at the top of it (on a phone the page scrolls
      as one, and they scroll with it) */
-  .sheet-top { position: sticky; top: -24px; z-index: 4; margin-top: -28px; padding-top: 28px; background: var(--sheet); }
+  .sheet-top { position: sticky; top: -24px; z-index: 4; margin-top: -24px; padding-top: 24px; background: var(--paper); }
   .sheet-head { white-space: nowrap; margin: 0; padding: 0; border: 0; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--heading); }
   .empty { padding: 40px 0; text-align: center; font-family: var(--font-fell); font-style: italic; color: var(--muted); }
   .step { display: grid; grid-template-columns: 64px 1fr; gap: 20px; padding: 18px 0; border-top: 1px solid var(--tint); align-items: start; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
@@ -243,7 +243,7 @@
     .col.collapsed .col-chevron { order: 0; margin-left: auto; }
     .col.collapsed .col-icon { order: 0; margin-right: 10px; }
     .stage { padding: 16px; }
-    .sheet { min-height: 0; padding: 20px 18px; }
+    .sheet { padding: 20px 18px; }
     .sheet-top { position: static; margin-top: 0; padding-top: 0; }
   }
   @media (max-width: 480px) { .grid { grid-template-columns: minmax(0, 1fr); } }
@@ -401,14 +401,14 @@
   </div>
 
   <main class="stage">
+    <!-- the title, with the Roll button at its right, over the frame, as Dungeon Drafter has its buttons over the map -->
+    <div class="sheet-top">
+      <h1 class="sheet-head">Encounter Roller</h1>
+      <button type="button" class="primary" id="roll"><svg class="warn-mark" viewBox="0 0 24 24" aria-hidden="true" aria-controls="blockedTip"><path d="M12 2 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Roll Encounter</button>
+      <div class="info-tip" id="blockedTip" role="tooltip"></div>
+    </div>
     <div class="frame">
       <div class="sheet">
-        <!-- the title, with the Roll button at its right, as Dungeon Drafter has its buttons over the map -->
-        <div class="sheet-top">
-          <h1 class="sheet-head">Encounter Roller</h1>
-          <button type="button" class="primary" id="roll"><svg class="warn-mark" viewBox="0 0 24 24" aria-hidden="true" aria-controls="blockedTip"><path d="M12 2 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Roll Encounter</button>
-          <div class="info-tip" id="blockedTip" role="tooltip"></div>
-        </div>
         <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and theme, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
         <div class="loot-out" id="lootOut"></div>
