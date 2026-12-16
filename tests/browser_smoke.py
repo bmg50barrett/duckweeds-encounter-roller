@@ -25,6 +25,7 @@ async def main():
         if not await pg.is_disabled("#saveEnc"):
             failures.append("Save Encounter should start disabled")
 
+        await pg.click("#modeHex")  # (a first visit starts on Single encounter)
         await pg.select_option("#area", "4")
         for _ in range(60):
             await pg.click("#roll"); await pg.wait_for_timeout(1700)

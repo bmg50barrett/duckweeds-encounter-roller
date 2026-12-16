@@ -518,7 +518,7 @@
   // ---------- Mode ----------
   // Hexploration: the party enters a hex; the area danger's d6 decides whether there is an encounter, and the log keeps the
   // trip. Single encounter: no hex and no check, just an encounter from the table (theme) and environment picked.
-  let mode = store.get("mode", "hex") === "single" ? "single" : "hex";
+  let mode = store.get("mode", "single") === "hex" ? "hex" : "single"; // (a first visit starts on Single encounter)
   // Each mode keeps its own table. Hexploration has every table, Countryside (key coville) first; a single encounter's
   // themes leave the overland table out (its default is Wilderness). An older single-encounter seed on the overland table
   // still loads, and the choice is then shown until another theme is picked.
