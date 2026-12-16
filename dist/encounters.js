@@ -20,15 +20,15 @@ g.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarakocra"
     "7": 2900, "8": 3900, "9": 5000, "10": 5900, "11": 7200, "12": 8400 };
 
   // Books the filters draw from. Named roster picks ignore this list.
-  const BOOKS = [
-    ["MM 2024", "Monster Manual (2025)", true], ["MotM", "Monsters of the Multiverse", true],
-    ["MM", "Monster Manual (2014)", true], ["SRD 5.1", "2014 basic monsters (SRD)", true],
-    ["ToB1", "Tome of Beasts 1", false], ["MCv1", "MCv1", false], ["MoDr", "MoDr (Drakkenheim)", false],
-    ["GGtR", "Guildmasters' Guide to Ravnica", false], ["EGtW", "Explorer's Guide to Wildemount", false],
-    ["ERftLW", "Eberron: Rising from the Last War", false], ["SACoC", "Strixhaven", false],
-    ["ToA", "Tomb of Annihilation", false], ["BGDiA", "Descent into Avernus", false],
-    ["SotDQ", "Shadow of the Dragon Queen", false], ["AI", "Acquisitions Incorporated", false],
-    ["BoET", "BoET", false], ["AU", "AU", false], ["Homebrew", "Your D&D Beyond homebrew", false]
+  const BOOKS = [ // (labels carry the edition: 5e for 2014-era books, 5.5e for the 2024 rules; keys never change)
+    ["MM 2024", "Monster Manual (5.5e)", true], ["MotM", "Monsters of the Multiverse", true],
+    ["MM", "Monster Manual (5e)", true], ["SRD 5.1", "Basic monsters, SRD 5.1 (5e)", true],
+    ["ToB1", "Tome of Beasts 1 (5e)", false], ["MCv1", "Monstrous Compendium Vol. 1: Spelljammer Creatures (5e)", false], ["MoDr", "Monsters of Drakkenheim (5e)", false],
+    ["GGtR", "Guildmasters' Guide to Ravnica (5e)", false], ["EGtW", "Explorer's Guide to Wildemount (5e)", false],
+    ["ERftLW", "Eberron: Rising from the Last War (5e)", false], ["SACoC", "Strixhaven: A Curriculum of Chaos (5e)", false],
+    ["ToA", "Tomb of Annihilation (5e)", false], ["BGDiA", "Baldur's Gate: Descent into Avernus (5e)", false],
+    ["SotDQ", "Shadow of the Dragon Queen (5e)", false], ["AI", "Acquisitions Incorporated (5e)", false],
+    ["BoET", "Book of Ebon Tides (5e)", false], ["AU", "AU", false], ["Homebrew", "Your D&D Beyond homebrew", false]
   ];
   let enabledBooks = new Set(BOOKS.filter(b => b[2]).map(b => b[0]));
 
