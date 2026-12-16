@@ -742,14 +742,14 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
 
   // Books the filters draw from. Named roster picks ignore this list.
   const BOOKS = [ // (labels carry the edition: 5e for 2014-era books, 5.5e for the 2024 rules; keys never change)
-    ["MM 2024", "Monster Manual (5.5e)", true], ["MotM", "Monsters of the Multiverse", true],
+    ["MM 2024", "Monster Manual (5.5e)", true], ["MotM", "Monsters of the Multiverse (5e)", true],
     ["MM", "Monster Manual (5e)", true], ["SRD 5.1", "Basic monsters, SRD 5.1 (5e)", true],
     ["ToB1", "Tome of Beasts 1 (5e)", false], ["MCv1", "Monstrous Compendium Vol. 1: Spelljammer Creatures (5e)", false], ["MoDr", "Monsters of Drakkenheim (5e)", false],
     ["GGtR", "Guildmasters' Guide to Ravnica (5e)", false], ["EGtW", "Explorer's Guide to Wildemount (5e)", false],
     ["ERftLW", "Eberron: Rising from the Last War (5e)", false], ["SACoC", "Strixhaven: A Curriculum of Chaos (5e)", false],
     ["ToA", "Tomb of Annihilation (5e)", false], ["BGDiA", "Baldur's Gate: Descent into Avernus (5e)", false],
     ["SotDQ", "Shadow of the Dragon Queen (5e)", false], ["AI", "Acquisitions Incorporated (5e)", false],
-    ["BoET", "Book of Ebon Tides (5e)", false], ["AU", "AU", false], ["Homebrew", "Your D&D Beyond homebrew", false]
+    ["BoET", "Book of Ebon Tides (5e)", false], ["AU", "Arcana Unleashed (5.5e)", false], ["Homebrew", "Your D&D Beyond homebrew", false]
   ];
   let enabledBooks = new Set(BOOKS.filter(b => b[2]).map(b => b[0]));
 
