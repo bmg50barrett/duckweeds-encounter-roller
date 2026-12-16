@@ -666,7 +666,7 @@
         <div class="log-foot"><button type="button" id="clear">Clear log</button></div>
       </details>
       <details>
-        <summary>Sources <span class="allnone" data-group="books"><a data-all>All</a> / <a data-none>None</a> / <a data-default>Default</a></span> <span id="srcCount"></span></summary>
+        <summary>Sources <span class="allnone" data-group="books"><a data-all>All</a> / <a data-none>None</a> / <a data-default>Default</a> / <a data-ed="5e">5e</a> / <a data-ed="5.5e">5.5e</a></span> <span id="srcCount"></span></summary>
         <div class="sources">
           <p class="src-help">Themes like Fiend, Magical and Underdark hunters pick from every matching creature in these books.
             Named faction rosters (bandit gangs, the Erzmark, the Covenant, your hobgoblins and ankhegs) always use their own lists.
@@ -2472,7 +2472,10 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // Default: the four core books the roller starts with (the BOOKS entries switched on to begin with)
   for (const a of document.querySelectorAll('[data-group="books"] a')) a.addEventListener("click", ev => {
     ev.preventDefault(); ev.stopPropagation();
-    setBooks(a.hasAttribute("data-all") ? E.BOOKS.map(b => b[0]) : a.hasAttribute("data-none") ? [] : E.BOOKS.filter(b => b[2]).map(b => b[0]));
+    // 5e / 5.5e: only the books of that edition (from the label's "(5e)" or "(5.5e)"; homebrew has none)
+    const ed = a.dataset.ed, edOf = b => (b[1].match(/\((5(?:\.5)?e)\)$/) || [])[1];
+    setBooks(ed ? E.BOOKS.filter(b => edOf(b) === ed).map(b => b[0]) : a.hasAttribute("data-all") ? E.BOOKS.map(b => b[0])
+      : a.hasAttribute("data-none") ? [] : E.BOOKS.filter(b => b[2]).map(b => b[0]));
   });
   renderBooks();
 
