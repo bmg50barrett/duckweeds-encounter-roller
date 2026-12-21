@@ -175,12 +175,19 @@
 .suite-theme button:hover { background: var(--tint); }
 .suite-theme button[aria-pressed='true'] { color: var(--on-fill); background: var(--fill); border-color: var(--fill); }
 .suite-bar :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-@media (max-width: 1180px) {
+@media (max-width: 1400px) {
   /* a narrower window: the tools closer together and a little smaller, so they still fit beside the name and the theme */
   .suite-bar { gap: 20px; }
   .suite-nav { gap: 16px; }
   .suite-nav a { font-size: 16px; }
   .suite-theme button { padding: 0 10px; font-size: 15px; }
+}
+@media (max-width: 1240px) {
+  .suite-bar { gap: 14px; padding: 0 16px; }
+  .suite-name { font-size: 19px; }
+  .suite-nav { gap: 12px; }
+  .suite-nav a { font-size: 15px; }
+  .suite-theme button { padding: 0 8px; font-size: 14px; }
 }
 @media (max-width: 760px) {
   /* on a phone the bar wraps: the house name and the theme on one line, the tools under them */
@@ -347,6 +354,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
     drafter: { repo: 'Dungeon-Maker', page: 'index.html', web: 'https://dungeon.duckweed.dev/' },
     roller: { repo: 'duckweeds-encounter-roller', page: 'dist/index.html', web: 'https://encounter.duckweed.dev/dist/' },
     loot: { repo: 'Loot-Generator', page: 'index.html', web: 'https://loot.duckweed.dev/' },
+    puzzle: { repo: 'puzzle-generator', page: 'index.html', web: 'https://puzzle.duckweed.dev/' },
     town: { repo: 'town-builder', page: 'index.html', web: 'https://town.duckweed.dev/' },
   };
 
@@ -728,6 +736,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
     <a data-tool="drafter" href="https://dungeon.duckweed.dev/">Dungeon Drafter</a>
     <a data-tool="roller" href="https://encounter.duckweed.dev/dist/" aria-current="page">Encounter Roller</a>
     <a data-tool="loot" href="https://loot.duckweed.dev/">Loot Generator</a>
+    <a data-tool="puzzle" href="https://puzzle.duckweed.dev/">Puzzle Maker (WIP)</a>
     <a data-tool="town" href="https://town.duckweed.dev/">Town Builder</a>
   </nav>
   <div class="suite-theme" role="group" aria-label="Theme">
