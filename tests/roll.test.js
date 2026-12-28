@@ -144,6 +144,28 @@ check("filled habitats: only in rolls made with them (code part h), and those co
   const old = E.roll({ area: "certain", seed: 5 });
   assert(!/\.h$/.test(old.code));
 });
+check("habitats: 2 (code part h2) keeps land people out of the water, but not pirates; h codes still have them", () => {
+  const land = g => g.monster.type === "humanoid" && E.byName.get(g.monster.name.toLowerCase()).hab.includes("any") && !/^pirate/i.test(g.monster.name);
+  const seen = { h: 0, pirates: 0, imps: 0 };
+  for (let s = 0; s < 1500; s++) for (const env of ["underwater", "coastal+underwater"]) {
+    const ask = { area: "certain", table: "shapes", env, seed: s, levels: [3, 3, 3, 3], difficulty: s % 3 };
+    const r = E.roll({ ...ask, habitats: 2 });
+    assert(/\.h2$/.test(r.code), r.code);
+    assert.deepStrictEqual(E.roll(r.code), r);
+    const groups = r.encounter.groups;
+    if (env === "underwater") {
+      assert(!groups.some(land), r.summary);
+      if (groups.some(g => /^pirate/i.test(g.monster.name))) seen.pirates++;
+      if (groups.some(g => g.monster.name === "Imp")) seen.imps++;
+      if (E.roll({ ...ask, habitats: true }).encounter.groups.some(land)) seen.h++;
+    } else if (r.encounter.ok && ["Rivals", "Predator and prey", "Elite pair"].includes(r.type.name) && groups.some(land)) {
+      // on a coast land people may appear, but not paired with a creature that lives only underwater
+      assert(!groups.some(g => E.byName.get(g.monster.name.toLowerCase()).hab.join() === "underwater"), r.summary);
+    }
+  }
+  assert(seen.h && seen.pirates && seen.imps, JSON.stringify(seen));
+  assert.strictEqual(E.roll("C1.3-3-3-3.1200..f.1n2nd19..shapes..underwater.h").summary, "5× Imp, 6× Performer (1,600 XP)");
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

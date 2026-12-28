@@ -769,13 +769,14 @@
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: curTable(), y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
-      b: E.getBooks(), e: env, hf: true }; // (new rolls use the filled habitats)
+      b: E.getBooks(), e: env, hf: 2 }; // (new rolls use the filled habitats, with no land people underwater)
   }
-  function roll(seed) {
+  // snap: the settings of a loaded seed code, kept as they are so it replays (the page would give a new roll its own)
+  function roll(seed, snap) {
     if (blocked() && typeof seed !== "number") return; // (no environment or no creature type is on)
     seed = typeof seed === "number" ? seed : newSeed();
     rng = mulberry32(seed);
-    session = { seed, snap: snapshot(seed), ops: [] };
+    session = { seed, snap: snap || snapshot(seed), ops: [] };
     const area = AREAS[session.snap.a];
     const hex = session.snap.x;
     const check = d(6);
@@ -971,7 +972,7 @@
   function loadSeed(str) {
     const { s, seed, ops } = decodeSeed(str);
     applySettings(s);
-    roll(seed);
+    roll(seed, s);
     for (const op of ops) doAction(op);
     pendingSeed = null;
   }

@@ -79,12 +79,19 @@
   const filterCache = new WeakMap();
   // Filled habitats (data/habitats.json, 2026-12-16) count only in rolls made with them on (seed code part "h"), so
   // older codes, and other tools until they opt in, keep the habitats they rolled with.
-  let fullHab = false;
-  function useHabitats(on) { fullHab = !!on; }
+  // Level 2 (code part "h2", 2026-12-28) is the filled habitats, and "any" habitat no longer means underwater for land
+  // people (see landFolk), so a sea has no bandits or performers in it. Codes with "h" keep rolling them.
+  let fullHab = 0;
+  const habLevel = on => (on === 2 ? 2 : on ? 1 : 0);
+  function useHabitats(on) { fullHab = habLevel(on); }
   const habOf = m => (fullHab && m.filled) || m.hab;
+  // Humanoids that live anywhere but under water. Pirates stay (Nick, 2026-12-28: on open water they come by ship), and sea elves.
+  const landFolk = m => m.type === "humanoid" && (m.filled || m.hab).includes("any") && !/^(pirate|sea elf)\b/i.test(m.name);
+  // Whether an "any" creature may turn up in a habitat
+  const anywhere = (m, env) => !(fullHab === 2 && env === "underwater" && landFolk(m));
   function filtered(f, env) {
     if (!pool) pool = catalog.filter(m => !(m.legacy || /variant/i.test(m.name) || UNIQUES.test(m.name) || NAMED.has(m.name.toLowerCase())));
-    const key = [...enabledBooks].sort().join(",") + "|" + (env || "") + (fullHab ? "|h" : "");
+    const key = [...enabledBooks].sort().join(",") + "|" + (env || "") + (fullHab ? "|h" + fullHab : "");
     let byKey = filterCache.get(f);
     if (!byKey) filterCache.set(f, byKey = new Map());
     let list = byKey.get(key);
@@ -99,7 +106,7 @@
         if (f.not && f.not.test(m.name)) continue;
         const hab = habOf(m);
         if (f.h && !(hab.some(h => f.h.includes(h)) || (f.noHabOk && !hab.length))) continue;
-        if (envs.length && !(hab.includes("any") || envs.some(e => hab.includes(e)))) continue;
+        if (envs.length && !envs.some(e => hab.includes(e) || (hab.includes("any") && anywhere(m, e)))) continue;
         list.push(m);
       }
       byKey.set(key, list);
@@ -587,7 +594,8 @@
   // ---- Group shapes (the Random encounter table) ----
   // Habitats two creatures share ("any" goes with every habitat). Untagged creatures share none.
   const habsOf = m => m.hab.filter(h => h !== "any");
-  const shares = (a, b) => (a.hab.includes("any") && b.hab.length) || (b.hab.includes("any") && a.hab.length) || habsOf(a).some(h => b.hab.includes(h));
+  const goesWith = (a, b) => a.hab.includes("any") && b.hab.some(h => anywhere(a, h)); // a lives anywhere, so also where b does
+  const shares = (a, b) => goesWith(a, b) || goesWith(b, a) || habsOf(a).some(h => b.hab.includes(h));
   const plural = m => (/s$/.test(m.name) ? m.name : /[^aeiou]y$/.test(m.name) ? m.name.slice(0, -1) + "ies" : m.name + "s").toLowerCase();
   const an = m => (/^[aeiou]/i.test(m.name) ? "an " : "a ") + m.name;
   const some = (m, n) => n > 1 ? plural(m) : an(m);
@@ -826,12 +834,12 @@
     if (table || types || env || s.hf) parts.push(table);
     if (types || env || s.hf) parts.push(types);
     if (env || s.hf) parts.push(env);
-    if (s.hf) parts.push("h"); // rolled with the filled habitats
+    if (s.hf) parts.push(s.hf === 2 ? "h2" : "h"); // rolled with the filled habitats (h2: and no land people underwater)
     return parts.join(".");
   }
   function decodeSeed(str) {
     const parts = String(str).trim().split(".");
-    if (parts.length < 7 || parts.length > 11 || parts[0] !== "C1" || (parts.length === 11 && parts[10] !== "h")) throw new Error("That doesn't look like a seed from this roller.");
+    if (parts.length < 7 || parts.length > 11 || parts[0] !== "C1" || (parts.length === 11 && !["h", "h2"].includes(parts[10]))) throw new Error("That doesn't look like a seed from this roller.");
     const t = parts[7] || "coville";
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
@@ -849,7 +857,7 @@
     const seed = parseInt(parts[5], 36);
     if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
     if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env, hf: parts[10] === "h" }, seed, ops: [...parts[6]] };
+    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env, hf: parts[10] === "h2" ? 2 : parts[10] === "h" }, seed, ops: [...parts[6]] };
   }
 
   // ---------- Headless roll ----------
@@ -891,7 +899,7 @@
     const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
     if (badEnv.length) throw new Error(`Unknown habitat ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
     const env = envKey(envs);
-    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env, hf: o.habitats === true };
+    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env, hf: o.habitats === 2 ? 2 : o.habitats === true };
   }
 
   function roll(opts) {
@@ -906,7 +914,7 @@
     }
     const keepBooks = enabledBooks;
     const keepHab = fullHab;
-    enabledBooks = new Set(s.b); fullHab = !!s.hf;
+    enabledBooks = new Set(s.b); fullHab = habLevel(s.hf);
     try { return rollWith(s, seed, ops); } finally { enabledBooks = keepBooks; fullHab = keepHab; }
   }
 
