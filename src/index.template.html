@@ -769,7 +769,7 @@
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: curTable(), y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
-      b: E.getBooks(), e: env, hf: 2 }; // (new rolls use the filled habitats, with no land people underwater)
+      b: E.getBooks(), e: env, hf: true }; // (new rolls use the filled habitats)
   }
   // snap: the settings of a loaded seed code, kept as they are so it replays (the page would give a new roll its own)
   function roll(seed, snap) {

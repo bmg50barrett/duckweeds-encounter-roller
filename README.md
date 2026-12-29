@@ -19,10 +19,10 @@ The switch on the second card picks the mode:
   anything happens, and every hex goes in the Travel Log.
 - **Habitats** come from D&D Beyond's tags in the catalog. For the creatures it lists none for, `data/habitats.json` fills
   them in (reviewed 2026-12-16; `tools/build.py` merges it, so a fresh catalog export doesn't wipe it). Rolls made on the
-  page use them and say so with a trailing `.h2` in the seed code. The `2` (2026-12-28) means that land people D&D Beyond
-  lists for any habitat (bandits, knights, performers and other humanoids) no longer count as living underwater; pirates and
-  sea elves still do. Codes ending in `.h` have the filled habitats without that rule, and older codes have neither, so
-  each keeps what it rolled. Headless: `habitats: 2`, `habitats: true` (as `.h`), or leave it out.
+  page use them and say so with a trailing `.h` in the seed code; older codes, and headless rolls unless `habitats: true`,
+  keep the habitats they were rolled with. A creature D&D Beyond lists for any habitat (a performer, a bandit) can turn up
+  in all of them, underwater too: it is a template for the DM to fit to the place, with gills, say. Codes ending in `.h2`
+  (rolled 2026-12-28 to 29) left land people out of the water; they still replay, but nothing rolls them now.
 - **Habitats** and **Creature types** work in both modes. Every chip starts on; turn some off to keep them out (a
   mountain hex, say, with Underwater off). A creature can turn up if any of its habitats is on, and creatures with no
   habitat listed only when every habitat is on. All / None beside each heading turns them all on or off; with none

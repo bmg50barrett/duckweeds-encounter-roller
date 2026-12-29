@@ -80,7 +80,8 @@
   // Filled habitats (data/habitats.json, 2026-12-16) count only in rolls made with them on (seed code part "h"), so
   // older codes, and other tools until they opt in, keep the habitats they rolled with.
   // Level 2 (code part "h2", 2026-12-28) is the filled habitats, and "any" habitat no longer means underwater for land
-  // people (see landFolk), so a sea has no bandits or performers in it. Codes with "h" keep rolling them.
+  // people (see landFolk), so a sea has no bandits or performers in it. The page rolled this way for one day only: a creature of any
+  // habitat is a template the DM fits to the place (a performer with gills). It stays so that h2 codes replay.
   let fullHab = 0;
   const habLevel = on => (on === 2 ? 2 : on ? 1 : 0);
   function useHabitats(on) { fullHab = habLevel(on); }
