@@ -95,6 +95,15 @@ node tools/roll.js C1.3-3-3-3.4100..f.abc123.r
 node tools/roll.js --table crypt --types undead,ooze --area certain
 ```
 
+## Links
+
+The page's address with a seed code after `#` opens that encounter, like
+`https://encounter.duckweed.dev/dist/#C1.3-3-3-3.1100..f.abc123..shapes...h3`. Dungeon Drafter's rooms and Map Maker's hexes
+link to theirs this way. A link shows the encounter as rolled and changes nothing the page keeps: your party, filters and
+sources stay, the Travel Log gets no entry, and a line over the result says so. Rebuild group and the other buttons go on
+with the link's own party, filters and books, and the address follows. Roll Encounter uses yours again. Pasting the code
+in the Seed field and pressing **Load** does take its settings.
+
 ## Loot
 
 Under a rolled encounter, **Roll loot** rolls its treasure with the Loot Generator: **Individual treasure** (pocket coins

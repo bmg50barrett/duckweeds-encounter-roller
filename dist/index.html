@@ -708,6 +708,9 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
   .loot-out:empty { display: none; }
   .loot-out .loot-sum { margin-bottom: 6px; font-family: var(--font-display); font-size: 19px; color: var(--heading); }
   .loot-out ul { margin: 0; padding-left: 20px; line-height: 1.5; }
+  .link-note { margin: 0 0 14px; padding: 8px 12px; font-size: 15px; color: var(--ink); border: 1px solid var(--gold); }
+  .link-note.hidden { display: none; }
+  .link-note.err { color: var(--alert); border-color: var(--alert); }
   .loot-out .x { font-size: 15px; color: var(--muted); }
 
   @media (max-width: 900px) {
@@ -892,6 +895,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
     </div>
     <div class="frame">
       <div class="sheet">
+        <div class="link-note hidden" id="linkNote" role="status"></div>
         <div id="resultBox"><div id="result"><div class="empty" id="emptyMsg">Set the party, pick the area danger and theme, and roll when the party enters a hex.</div></div></div>
         <!-- Loot for the encounter, from the Loot Generator's loot.js (loaded from beside this repo, else its GitHub Pages site) -->
         <div class="loot-out" id="lootOut"></div>
@@ -2270,11 +2274,13 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       b: E.getBooks(), e: env, hf: 3 }; // (new rolls use the filled habitats, and keep a group's creatures to one of the habitats picked)
   }
   // snap: the settings of a loaded seed code, kept as they are so it replays (the page would give a new roll its own)
-  function roll(seed, snap) {
+  // linked: it was opened from a link, so the page's own settings are other ones, and stay as they are
+  function roll(seed, snap, linked = false) {
     if (blocked() && typeof seed !== "number") return; // (no environment or no creature type is on)
     seed = typeof seed === "number" ? seed : newSeed();
     rng = mulberry32(seed);
-    session = { seed, snap: snap || snapshot(seed), ops: [] };
+    session = { seed, snap: snap || snapshot(seed), ops: [], linked };
+    showLinkNote(linked ? `Opened from a link, rolled for party levels ${session.snap.l.join(", ")}. Your own party and filters are unchanged, and Roll Encounter still uses them.` : "");
     const area = AREAS[session.snap.a];
     const hex = session.snap.x;
     const check = d(6);
@@ -2288,15 +2294,23 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     current = null;
     if (hit) {
       current = { entry, tierIdx: session.snap.d };
-      rollType(true);
+      asRolled(() => rollType(true));
       html += current.html;
     }
     $("result").innerHTML = html;
     reveal();
-    if (!single) { log.unshift(entry); saveLog(); renderLog(); } // (the travel log is for hexes)
+    if (!single && !linked) { log.unshift(entry); saveLog(); renderLog(); } // (the travel log is for hexes)
     showSeed();
     updateSaveBtn();
     resetLoot();
+  }
+
+  // What the roll on screen does (rebuild it, reroll the 2d6) draws from the books it was rolled with, as its seed code says,
+  // whatever Sources are on now.
+  function asRolled(act) {
+    const books = E.getBooks();
+    E.setBooks(session.snap.b);
+    try { act(); } finally { E.setBooks(books); }
   }
 
   // Rolls 2d6, builds the group, rolls spotting. Used on first roll and on "Reroll the 2d6".
@@ -2338,7 +2352,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       steps.forEach((el, i) => { if (i >= keep) el.remove(); });
       $("result").insertAdjacentHTML("beforeend", html);
       reveal();
-      saveLog(); renderLog();
+      if (!session.linked) { saveLog(); renderLog(); }
     }
   }
 
@@ -2354,12 +2368,20 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     el.innerHTML = encStepHTML(res);
     el.querySelector(".step").classList.add("show");
     holdResultHeight();
-    saveLog(); renderLog();
+    if (!session.linked) { saveLog(); renderLog(); }
   }
 
   $("result").addEventListener("click", ev => {
     // the filter suggestions: change the creature types or environments, then roll again
     const fb = ev.target.closest("button[data-addtype], button[data-addenv], button[data-anyenv]");
+    if (fb && session.linked) { // (from a link: with its settings and the one added, leaving the page's own as they are)
+      const s = Object.assign({}, session.snap);
+      if (fb.dataset.addtype) s.y = E.CREATURE_TYPES.filter(k => k === fb.dataset.addtype || s.y.includes(k));
+      if (fb.dataset.addenv) s.e = E.envKey([...(s.e ? s.e.split("+") : []), fb.dataset.addenv]);
+      if (fb.dataset.anyenv) s.e = "";
+      roll(newSeed(), s, true);
+      return;
+    }
     if (fb) {
       if (fb.dataset.addtype) setTypes([...types, fb.dataset.addtype]);
       if (fb.dataset.addenv) setEnv([...(env ? env.split("+") : []), fb.dataset.addenv]);
@@ -2373,9 +2395,11 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   });
   function doAction(op) {
     if (!current || !op) return;
-    if (op === "r") replaceEnc(buildEncounter(current.entry.typeRoll, current.tierIdx));
-    if (op === "h" || op === "e") { current.tierIdx += op === "h" ? 1 : -1; replaceEnc(buildEncounter(current.entry.typeRoll, current.tierIdx)); }
-    if (op === "t") { current.tierIdx = session.snap.d; rollType(false); }
+    asRolled(() => {
+      if (op === "r") replaceEnc(buildEncounter(current.entry.typeRoll, current.tierIdx));
+      if (op === "h" || op === "e") { current.tierIdx += op === "h" ? 1 : -1; replaceEnc(buildEncounter(current.entry.typeRoll, current.tierIdx)); }
+      if (op === "t") { current.tierIdx = session.snap.d; rollType(false); }
+    });
     session.ops.push(op);
     showSeed();
     updateSaveBtn();
@@ -2447,7 +2471,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     return encodeSeed(snapshot(pendingSeed), pendingSeed, []);
   }
   let pendingSeed = null;
-  function showSeed() { if (session) { $("seedText").value = currentSeed(); setMsg(""); } }
+  function showSeed() { if (session) { $("seedText").value = currentSeed(); setMsg(""); showAddress(); } }
   let msgTimer = null;
   function setMsg(text, kind) {
     const m = $("seedMsg"); m.textContent = text; m.className = "seed-msg" + (kind ? " " + kind : "");
@@ -2474,6 +2498,35 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     for (const op of ops) doAction(op);
     pendingSeed = null;
   }
+
+  // ---------- Links ----------
+  // The page's address with a seed code after # opens that encounter (Dungeon Drafter and Map Maker link to theirs). It is
+  // shown as rolled, with its own party, filters and books, and nothing the page keeps is changed: not the settings, nor the
+  // Travel Log. (Load, by the seed, does take a seed's settings.)
+  function showLinkNote(text, err) {
+    const n = $("linkNote");
+    n.textContent = text; n.classList.toggle("hidden", !text); n.classList.toggle("err", !!err);
+  }
+  // the address names the encounter on screen while it is a link's (rebuilt, too), and nothing once it is the page's own
+  function showAddress() {
+    const hash = session.linked ? "#" + currentSeed() : "";
+    if (location.hash === hash) return;
+    try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) { /* (the address stays as it was) */ }
+  }
+  function openLink() {
+    let code = location.hash.slice(1);
+    try { code = decodeURIComponent(code); } catch (e) { /* (not encoded: as it is) */ }
+    if (!/^C1\b/.test(code)) return;
+    try {
+      const { s, seed, ops } = decodeSeed(code);
+      roll(seed, s, true);
+      for (const op of ops) doAction(op);
+      pendingSeed = null;
+      // (on a narrow screen the settings are above the result)
+      if ($("linkNote").getBoundingClientRect().top > innerHeight / 2) $("linkNote").scrollIntoView();
+    } catch (e) { showLinkNote(`The encounter in this link could not be opened. ${e.message}`, true); }
+  }
+  window.addEventListener("hashchange", openLink);
 
   $("saveSeed").addEventListener("click", () => {
     const field = $("seedText");
@@ -2714,6 +2767,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   renderParty();
   fillRefs();
   renderLog();
+  openLink();
 </script>
 </body>
 </html>

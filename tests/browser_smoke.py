@@ -62,6 +62,20 @@ async def main():
         if moved:
             failures.append(f"Roll button moved {moved} times")
 
+        # A link (#seed code) shows its encounter, and changes nothing the page keeps.
+        kept = "JSON.stringify(Object.entries(localStorage).sort())"
+        before = await pg.evaluate(kept)
+        await pg.goto("about:blank"); await pg.goto(PAGE + "#" + seed); await pg.wait_for_timeout(2200)
+        if flat(await pg.inner_text("#result")) != original:
+            failures.append("a link did not open its encounter")
+        if await pg.evaluate(kept) != before:
+            failures.append("opening a link changed the page's own settings or log")
+        if await pg.is_hidden("#linkNote"):
+            failures.append("nothing says the encounter came from a link")
+        await pg.click("#roll"); await pg.wait_for_timeout(1700)
+        if await pg.is_visible("#linkNote") or "#" in pg.url:
+            failures.append("a new roll should no longer be the link's")
+
         if errors:
             failures.append("page errors: " + "; ".join(errors))
         await b.close()
