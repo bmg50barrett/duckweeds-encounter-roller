@@ -49,7 +49,7 @@ Open `dist/index.html` in Chrome or Edge. It's one self-contained file, so no se
 - **Party.** Set each character's level. The budgets update as you go.
 - **Encounter.** In the Encounter column, pick Hexploration or Single encounter, then the difficulties, area danger and theme. Then click **Roll Encounter**. Difficulty is chips like the ones below: each roll picks one of those turned on, evenly (from the seed, so the seed code keeps the tier picked and replays it). There is no faction zone: on the Countryside table the Secondary Faction result is a faction picked at random (zone `any` in the seed), and Bandit hideout's gang results a gang at random. Older seeds with a zone still replay with it.
 - **Rebuild group** rerolls the creatures without changing the type. **Reroll the 2d6** or **Try Moderate/High** show up when nothing in a theme fits the budget.
-- **Seeds.** Every roll has a seed, shown in the field beside **Save seed** and **Load seed**. A seed captures the party, all the settings, the dice and any rebuilds, so loading it replays the exact same result.
+- **Seeds.** Every roll has a seed, shown in the Seed field in the Journal column, beside **Copy** and **Load**. A seed captures the party, all the settings, the dice and any rebuilds, so loading it replays the exact same result.
 - **Save Encounter** writes the encounter as an Obsidian note in my session beat format: Who, Where, Read Aloud, creatures with links, difficulty math and the seed. Opened as a local file, it uses the browser's Save As dialog.
 - **Sources** controls which books the creature filters draw from. The 2025 and 2014 Monster Manuals, Monsters of the Multiverse and the 2014 basic monsters are on by default.
 
@@ -101,8 +101,9 @@ The page's address with a seed code after `#` opens that encounter, like
 `https://encounter.duckweed.dev/dist/#C1.3-3-3-3.1100..f.abc123..shapes...h3`. Dungeon Drafter's rooms and Map Maker's hexes
 link to theirs this way. A link shows the encounter as rolled and changes nothing the page keeps: your party, filters and
 sources stay, the Travel Log gets no entry, and a line over the result says so. Rebuild group and the other buttons go on
-with the link's own party, filters and books, and the address follows. Roll Encounter uses yours again. Pasting the code
-in the Seed field and pressing **Load** does take its settings.
+with the link's own party, filters and books, and the address follows. Roll Encounter uses yours again. Pasting a seed code
+(or a whole link) in the Seed field and pressing **Load** works the same way. The share button beside **Roll Encounter**
+copies a link to the encounter on screen, with any rebuilds.
 
 ## Loot
 

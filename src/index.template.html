@@ -177,6 +177,18 @@
   .sheet { flex: 1 0 auto; display: flex; flex-direction: column; box-sizing: border-box; padding: 28px 36px; background: var(--sheet); border: var(--stroke-frame-inner) solid var(--gold); }
   .sheet-top { display: flex; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; gap: 12px 16px; margin: 0 0 18px; padding-bottom: 10px; border-bottom: var(--stroke-chapter) solid var(--gold); }
   .sheet-top button.primary { width: auto; padding: 0 24px; }
+  .sheet-btns { display: flex; gap: 8px; }
+  /* Share, as in Dungeon Drafter: a square holding only the share mark, and a card that fades away once the link is copied */
+  button.share { display: grid; place-items: center; width: var(--tap); padding: 0; }
+  .share svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .share-toast {
+    position: fixed; top: 50%; left: 50%; z-index: 20; transform: translate(-50%, -50%); margin: 0; padding: 18px 26px; pointer-events: none;
+    font-family: var(--font-display); font-size: 22px; color: var(--heading); background: var(--paper);
+    border: var(--stroke-frame-outer) solid var(--gold); outline: var(--stroke-frame-inner) solid var(--gold); outline-offset: calc(-1 * var(--space-frame-inset));
+  }
+  .share-toast[hidden] { display: none; }
+  .share-toast.fading { animation: shareToastFade 1s ease-in forwards; }
+  @keyframes shareToastFade { from { opacity: 1; } to { opacity: 0; } }
   /* the result scrolls on its own; its title and Roll Encounter stay pinned at the top of it (on a phone the page scrolls
      as one, and they scroll with it) */
   .sheet-top { position: sticky; top: -24px; z-index: 4; margin-top: -24px; padding-top: 24px; background: var(--paper); }
@@ -366,7 +378,7 @@
       <div class="seed-btns">
         <input type="text" id="seedText" spellcheck="false" autocomplete="off" placeholder="Paste a seed">
         <button type="button" id="saveSeed" title="Copy the seed to your clipboard">Copy</button>
-        <button type="button" id="loadSeed" title="Load the seed in the field">Load</button>
+        <button type="button" id="loadSeed" title="Load the encounter of the seed (or link) in the field. Your party and filters stay as they are.">Load</button>
       </div>
       <div class="seed-msg" id="seedMsg"></div>
     </section>
@@ -410,7 +422,10 @@
     <!-- the title, with the Roll button at its right, over the frame, as Dungeon Drafter has its buttons over the map -->
     <div class="sheet-top">
       <h1 class="sheet-head">Encounter Roller</h1>
+      <div class="sheet-btns">
+      <button type="button" class="outline share" id="share" disabled title="Roll an encounter first" aria-label="Share: copy a link to this encounter"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button type="button" class="primary" id="roll"><svg class="warn-mark" viewBox="0 0 24 24" aria-hidden="true" aria-controls="blockedTip"><path d="M12 2 23 21H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Roll Encounter</button>
+      </div>
       <div class="info-tip" id="blockedTip" role="tooltip"></div>
     </div>
     <div class="frame">
@@ -437,6 +452,8 @@
     </div>
   </main>
 </div>
+
+<div id="shareToast" class="share-toast" role="status" aria-live="polite" hidden>Link has been copied to the clipboard</div>
 
 <script>
 /*ENGINE*/
@@ -776,13 +793,13 @@
       b: E.getBooks(), e: env, hf: 3 }; // (new rolls use the filled habitats, and keep a group's creatures to one of the habitats picked)
   }
   // snap: the settings of a loaded seed code, kept as they are so it replays (the page would give a new roll its own)
-  // linked: it was opened from a link, so the page's own settings are other ones, and stay as they are
+  // linked: "link" or "seed" when it was opened from one, so the page's own settings are other ones, and stay as they are
   function roll(seed, snap, linked = false) {
     if (blocked() && typeof seed !== "number") return; // (no environment or no creature type is on)
     seed = typeof seed === "number" ? seed : newSeed();
     rng = mulberry32(seed);
     session = { seed, snap: snap || snapshot(seed), ops: [], linked };
-    showLinkNote(linked ? `Opened from a link, rolled for party levels ${session.snap.l.join(", ")}. Your own party and filters are unchanged, and Roll Encounter still uses them.` : "");
+    showLinkNote(linked ? `${linked === "link" ? "Opened from a link" : "Loaded from a seed"}, rolled for party levels ${session.snap.l.join(", ")}. Your own party and filters are unchanged, and Roll Encounter still uses them.` : "");
     const area = AREAS[session.snap.a];
     const hex = session.snap.x;
     const check = d(6);
@@ -876,12 +893,12 @@
   $("result").addEventListener("click", ev => {
     // the filter suggestions: change the creature types or environments, then roll again
     const fb = ev.target.closest("button[data-addtype], button[data-addenv], button[data-anyenv]");
-    if (fb && session.linked) { // (from a link: with its settings and the one added, leaving the page's own as they are)
+    if (fb && session.linked) { // (from a link or a seed: with its settings and the one added, leaving the page's own as they are)
       const s = Object.assign({}, session.snap);
       if (fb.dataset.addtype) s.y = E.CREATURE_TYPES.filter(k => k === fb.dataset.addtype || s.y.includes(k));
       if (fb.dataset.addenv) s.e = E.envKey([...(s.e ? s.e.split("+") : []), fb.dataset.addenv]);
       if (fb.dataset.anyenv) s.e = "";
-      roll(newSeed(), s, true);
+      roll(newSeed(), s, session.linked);
       return;
     }
     if (fb) {
@@ -980,31 +997,10 @@
     clearTimeout(msgTimer); if (text && kind === "ok") msgTimer = setTimeout(() => setMsg(""), 2500);
   }
 
-  function applySettings(s) {
-    levels = s.l.slice(); store.set("levels", levels); renderParty();
-    // (the zone and gang of an older seed stay in its own snapshot, so it replays; the page no longer picks them)
-    setDiffs([s.d]);
-    const m = s.a === "1" ? "single" : "hex";
-    tableFor[m] = s.t || "coville"; store.set(m === "hex" ? "table" : "singleTable", tableFor[m]);
-    setMode(m);
-    if (s.a !== "1") { $("area").value = s.a; store.set("area", s.a); }
-    env = E.envKey(s.e || ""); envNone = false; store.set("env", env); store.set("envNone", false); renderEnv();
-    types = (s.y || []).slice(); typesNone = false; store.set("types", types); store.set("typesNone", false); renderTypes(); fillRefs();
-    E.setBooks(s.b); store.set("books", s.b); renderBooks();
-    updateHint();
-  }
-  function loadSeed(str) {
-    const { s, seed, ops } = decodeSeed(str);
-    applySettings(s);
-    roll(seed, s);
-    for (const op of ops) doAction(op);
-    pendingSeed = null;
-  }
-
   // ---------- Links ----------
   // The page's address with a seed code after # opens that encounter (Dungeon Drafter and Map Maker link to theirs). It is
   // shown as rolled, with its own party, filters and books, and nothing the page keeps is changed: not the settings, nor the
-  // Travel Log. (Load, by the seed, does take a seed's settings.)
+  // Travel Log. Load, by the seed, does the same with a pasted seed code (or a link).
   function showLinkNote(text, err) {
     const n = $("linkNote");
     n.textContent = text; n.classList.toggle("hidden", !text); n.classList.toggle("err", !!err);
@@ -1015,20 +1011,39 @@
     if (location.hash === hash) return;
     try { history.replaceState(null, "", location.pathname + location.search + hash); } catch (e) { /* (the address stays as it was) */ }
   }
+  // the seed code in a link, or in what was pasted: the code alone, or a whole link with it after the #
+  function codeIn(text) {
+    const code = text.slice(text.indexOf("#") + 1).trim();
+    try { return decodeURIComponent(code); } catch (e) { return code; /* (not encoded: as it is) */ }
+  }
+  // Show a seed code's encounter as rolled. from: "link" or "seed", for the note. Throws if the code can't be read.
+  function loadSeed(code, from = "seed") {
+    const { s, seed, ops } = decodeSeed(codeIn(code));
+    roll(seed, s, from);
+    for (const op of ops) doAction(op);
+    pendingSeed = null;
+    // (on a narrow screen the settings are above the result)
+    if ($("linkNote").getBoundingClientRect().top > innerHeight / 2) $("linkNote").scrollIntoView();
+  }
   function openLink() {
-    let code = location.hash.slice(1);
-    try { code = decodeURIComponent(code); } catch (e) { /* (not encoded: as it is) */ }
-    if (!/^C1\b/.test(code)) return;
-    try {
-      const { s, seed, ops } = decodeSeed(code);
-      roll(seed, s, true);
-      for (const op of ops) doAction(op);
-      pendingSeed = null;
-      // (on a narrow screen the settings are above the result)
-      if ($("linkNote").getBoundingClientRect().top > innerHeight / 2) $("linkNote").scrollIntoView();
-    } catch (e) { showLinkNote(`The encounter in this link could not be opened. ${e.message}`, true); }
+    if (!/^C1\b/.test(codeIn(location.hash))) return;
+    try { loadSeed(location.hash, "link"); }
+    catch (e) { showLinkNote(`The encounter in this link could not be opened. ${e.message}`, true); }
   }
   window.addEventListener("hashchange", openLink);
+
+  // Share, as in Dungeon Drafter and Map Maker: copy a link to the encounter on screen, and say so on a card that fades away
+  $("share").addEventListener("click", async () => {
+    if (!current) return;
+    const link = "https://encounter.duckweed.dev/dist/#" + currentSeed();
+    try { await navigator.clipboard.writeText(link); }
+    catch (e) { window.prompt("The browser did not allow copying. Copy this link:", link); return; }
+    const toast = $("shareToast");
+    toast.classList.remove("fading"); toast.hidden = false;
+    void toast.offsetWidth; // (restart the fade when Share is pressed again before it ends)
+    toast.classList.add("fading");
+  });
+  $("shareToast").addEventListener("animationend", e => { e.target.hidden = true; e.target.classList.remove("fading"); });
 
   $("saveSeed").addEventListener("click", () => {
     const field = $("seedText");
@@ -1118,6 +1133,8 @@
   function updateSaveBtn() {
     const ok = savable();
     $("saveEnc").disabled = !ok;
+    $("share").disabled = !current;
+    $("share").title = current ? "Share: copy a link to this encounter" : "Roll an encounter first";
     $("saveEnc").title = ok ? "Save this encounter as an Obsidian note" : "Roll an encounter first";
     setSaveMsg("");
   }

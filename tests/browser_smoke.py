@@ -76,6 +76,17 @@ async def main():
         if await pg.is_visible("#linkNote") or "#" in pg.url:
             failures.append("a new roll should no longer be the link's")
 
+        # Load by the seed leaves them alone too, and Share copies a link to what is on screen.
+        await pg.wait_for_function("!document.getElementById('roll').disabled")
+        before = await pg.evaluate(kept)
+        await pg.evaluate("navigator.clipboard.writeText = async t => { window.copied = t; }")
+        await pg.fill("#seedText", seed); await pg.click("#loadSeed"); await pg.wait_for_timeout(2200)
+        if await pg.evaluate(kept) != before:
+            failures.append("loading a seed changed the page's own settings or log")
+        await pg.click("#share"); await pg.wait_for_timeout(200)
+        if await pg.evaluate("window.copied") != "https://encounter.duckweed.dev/dist/#" + seed:
+            failures.append("Share did not copy a link to the encounter")
+
         if errors:
             failures.append("page errors: " + "; ".join(errors))
         await b.close()
