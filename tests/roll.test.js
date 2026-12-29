@@ -166,6 +166,24 @@ check("habitats: 2 (code part h2) keeps land people out of the water, but not pi
   assert(seen.h && seen.pirates && seen.imps, JSON.stringify(seen));
   assert.strictEqual(E.roll("C1.3-3-3-3.1200..f.1n2nd19..shapes..underwater.h").summary, "5× Imp, 6× Performer (1,600 XP)");
 });
+check("habitats: 3 (code part h3): a group shares a habitat that is on, filled habitats join the shapes, and the codes replay", () => {
+  const live = g => { const m = E.byName.get(g.monster.name.toLowerCase()); return m.hab.length ? m.hab : m.filled; };
+  const together = (r, env) => (env ? env.split("+") : E.ENVIRONMENTS).some(e => r.encounter.groups.every(g => live(g).includes(e) || live(g).includes("any")));
+  const filled = new Set(); let apart = 0;
+  for (const env of ["", "forest+hill", "desert+hill", "coastal+underwater", "arctic+desert"]) for (let s = 0; s < 700; s++) {
+    const ask = { area: "certain", table: "shapes", env, seed: s, levels: s % 2 ? [3, 3, 3, 3] : [6, 6, 6, 6], difficulty: s % 3 };
+    const r = E.roll({ ...ask, habitats: 3 });
+    assert(/\.h3$/.test(r.code), r.code);
+    assert.deepStrictEqual(E.roll(r.code), r);
+    assert(together(r, env), `${env}: ${r.summary}`);
+    if (["Rivals", "Predator and prey", "Swarm with a heart"].includes(r.type.name) && r.encounter.groups.some(g => !E.byName.get(g.monster.name.toLowerCase()).hab.length)) filled.add(r.type.name);
+    if (!together(E.roll({ ...ask, habitats: true }), env)) apart++;
+  }
+  assert(filled.size >= 2, [...filled].join()); // (before, creatures with a filled habitat never came up in these)
+  assert(apart > 50, "h codes still replay as they were: " + apart);
+  // codes from before the rule, as they were rolled then
+  for (const [code, summary] of require("./pinned-habitat-seeds.json")) assert.strictEqual(E.roll(code).summary, summary, code);
+});
 check("result is plain JSON", () => { const a = E.roll({ area: "certain", seed: 3 }); assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), a); });
 check("bundle leaves no CATALOG global behind", () => assert.strictEqual(typeof globalThis.CATALOG, "undefined"));
 

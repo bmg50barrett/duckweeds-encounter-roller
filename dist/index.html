@@ -1000,8 +1000,11 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // Level 2 (code part "h2", 2026-12-28) is the filled habitats, and "any" habitat no longer means underwater for land
   // people (see landFolk), so a sea has no bandits or performers in it. The page rolled this way for one day only: a creature of any
   // habitat is a template the DM fits to the place (a performer with gills). It stays so that h2 codes replay.
+  // Level 3 (code part "h3", 2026-12-29, what the page rolls now) is the filled habitats, and a group keeps together: there is
+  // one habitat, of those picked (every one, when none is), where all its creatures live. Before it, a pack or a leader's band
+  // took any creatures the habitats let in, so desert and hill together could give a desert beast leading hill ones.
   let fullHab = 0;
-  const habLevel = on => (on === 2 ? 2 : on ? 1 : 0);
+  const habLevel = on => (on === 3 || on === 2 ? on : on ? 1 : 0);
   function useHabitats(on) { fullHab = habLevel(on); }
   const habOf = m => (fullHab && m.filled) || m.hab;
   // Humanoids that live anywhere but under water. Pirates stay (Nick, 2026-12-28: on open water they come by ship), and sea elves.
@@ -1491,8 +1494,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length)];
   const shuffle = (arr, rnd) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  function fill(group, core, w, rnd, cap) {
+  function fill(group, core, w, rnd, cap, th) {
     let total = group.reduce((s, c) => s + c.xp, 0);
+    core = core.filter(joins(th, group)); // (followers live where the leader does)
     if (cap) core = core.filter(c => cost(c) < cap); // followers stay smaller than their leader
     const fits = core.filter(c => total + cost(c) <= w.ceil);
     if (!fits.length) return total;
@@ -1503,6 +1507,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     while (total + cost(main) <= w.ceil && total + cost(main) / 2 <= w.target) total += add(group, main);
     let guard = 0;
     while (total < w.target * 0.9 && guard++ < 200) {
+      if (th.places) core = core.filter(joins(th, group));
       const opts = core.filter(c => total + cost(c) <= w.ceil);
       if (!opts.length) break;
       total += add(group, opts.sort((a, b) => cost(b) - cost(a))[0]);
@@ -1515,6 +1520,16 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   const habsOf = m => m.hab.filter(h => h !== "any");
   const goesWith = (a, b) => a.hab.includes("any") && b.hab.some(h => anywhere(a, h)); // a lives anywhere, so also where b does
   const shares = (a, b) => goesWith(a, b) || goesWith(b, a) || habsOf(a).some(h => b.hab.includes(h));
+  // The same for rolls that keep a group together (level 3, see useHabitats; th.places is set only then): which creatures can
+  // join this group, so that one of the places picked is home to them all. Named rosters go together wherever they are, and a
+  // creature with no habitat listed goes with any.
+  const livesIn = (m, places) => { const h = habOf(m); return h.includes("any") ? places : places.filter(e => h.includes(e)); };
+  const free = (th, m) => th.rostered.has(m) || !habOf(m).length;
+  function joins(th, group) {
+    if (!th.places) return () => true;
+    const places = group.reduce((list, m) => (free(th, m) ? list : livesIn(m, list)), th.places);
+    return m => free(th, m) || livesIn(m, places).length > 0;
+  }
   const plural = m => (/s$/.test(m.name) ? m.name : /[^aeiou]y$/.test(m.name) ? m.name.slice(0, -1) + "ies" : m.name + "s").toLowerCase();
   const an = m => (/^[aeiou]/i.test(m.name) ? "an " : "a ") + m.name;
   const some = (m, n) => n > 1 ? plural(m) : an(m);
@@ -1532,13 +1547,14 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   }
   function shapeAttempt(th, w, rnd) {
     const pool = th.coreList;
+    const near = a => (th.places ? joins(th, [a]) : c => shares(a, c)); // the creatures that share a habitat with this one
     const out = (group, extra) => group.length ? Object.assign({ group, total: group.reduce((t, c) => t + c.xp, 0) }, extra) : null;
     if (th.style === "elite") {
       // two creatures, each about half the budget (the same kind twice, or two kinds that share a habitat)
       const first = pool.filter(c => c.xp >= w.target * 0.3 && c.xp <= w.ceil * 0.7);
       if (!first.length) return null;
-      const a = pick(first, rnd);
-      const seconds = pool.filter(c => a.xp + c.xp >= w.floor && a.xp + c.xp <= w.ceil && c.xp >= a.xp / 2 && c.xp <= a.xp * 2 && (c === a || shares(a, c)));
+      const a = pick(first, rnd), withA = near(a);
+      const seconds = pool.filter(c => a.xp + c.xp >= w.floor && a.xp + c.xp <= w.ceil && c.xp >= a.xp / 2 && c.xp <= a.xp * 2 && (c === a || withA(c)));
       if (!seconds.length) return null;
       const others = seconds.filter(c => c !== a);
       const b = others.length && rnd() < 0.6 ? pick(others, rnd) : pick(seconds, rnd);
@@ -1549,9 +1565,9 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       // young that share a word of its name (Young Green Dragon, Green Dragon Wyrmling) come first
       const adults = pool.filter(c => c.xp >= w.target * 0.4 && c.xp <= w.ceil * 0.8);
       if (!adults.length) return null;
-      const a = pick(adults, rnd);
+      const a = pick(adults, rnd), withA = near(a);
       const words = a.name.toLowerCase().split(/\s+/).filter(x => x.length > 3 && !/young|adult|ancient|giant|greater|lesser/.test(x));
-      const small = pool.filter(c => c !== a && c.xp <= a.xp / 2 && (shares(a, c) || !a.hab.length));
+      const small = pool.filter(c => c !== a && c.xp <= a.xp / 2 && (withA(c) || (!th.places && !a.hab.length)));
       const kin = small.filter(c => words.some(x => c.name.toLowerCase().includes(x)));
       const sub = a.sub ? small.filter(c => c.sub === a.sub) : [];
       const room = w.target - a.xp;
@@ -1566,8 +1582,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       // one creature worth a third to two thirds of the budget, and a crowd of CR 1/4 or lower that share its habitat
       const hearts = pool.filter(c => c.xp >= w.target * 0.25 && c.xp <= w.target * 0.7);
       if (!hearts.length) return null;
-      const h = pick(hearts, rnd);
-      const tiny = pool.filter(c => c !== h && c.xp <= 50 && shares(h, c));
+      const h = pick(hearts, rnd), withH = near(h);
+      const tiny = pool.filter(c => c !== h && c.xp <= 50 && withH(c));
       const sameType = tiny.filter(c => c.type === h.type);
       const list = sameType.length && rnd() < 0.7 ? sameType : tiny;
       if (!list.length) return null;
@@ -1580,8 +1596,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       // a predator (about 60% of the budget, in one to three bodies) fighting weaker prey that shares its habitat
       const p = kindFor(pool.filter(c => c.xp >= 50), w.target * 0.45, w.target * 0.75, w.target * 0.6, rnd, 3);
       if (!p) return null;
-      const [pc, pn] = p;
-      const preyPool = pool.filter(c => c !== pc && c.xp < pc.xp && shares(pc, c));
+      const [pc, pn] = p, withP = near(pc);
+      const preyPool = pool.filter(c => c !== pc && c.xp < pc.xp && withP(c));
       const beasts = preyPool.filter(c => c.type === "beast" || c.type === "humanoid");
       const left = w.target - pc.xp * pn;
       const q = kindFor(beasts.length && rnd() < 0.6 ? beasts : preyPool, w.floor - pc.xp * pn, w.ceil - pc.xp * pn, left, rnd, 6);
@@ -1593,8 +1609,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       // two groups of different creature types, each about half the budget, that share a habitat
       const sideA = kindFor(pool, w.target * 0.35, w.target * 0.6, w.target / 2, rnd, 6);
       if (!sideA) return null;
-      const [a, na] = sideA;
-      const bPool = pool.filter(c => c.type !== a.type && shares(a, c));
+      const [a, na] = sideA, withA = near(a);
+      const bPool = pool.filter(c => c.type !== a.type && withA(c));
       const left = w.target - a.xp * na;
       const sideB = kindFor(bPool, w.floor - a.xp * na, w.ceil - a.xp * na, left, rnd, 6);
       if (!sideB) return null;
@@ -1626,13 +1642,13 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
         const major = fitting.filter(c => cost(c) >= 0.5 * w.target);
         const choice = major.length ? pick(major, rnd) : fitting.reduce((a, b) => (cost(b) > cost(a) ? b : a));
         total += add(group, choice);
-        return finish(group, fill(group, th.coreList, w, rnd, cost(choice)));
+        return finish(group, fill(group, th.coreList, w, rnd, cost(choice), th));
       }
     } else {
       const alphas = th.leaderList.filter(c => cost(c) <= 0.5 * w.ceil);
       if (alphas.length && rnd() < 0.6) total += add(group, pick(alphas, rnd));
     }
-    return finish(group, fill(group, th.coreList, w, rnd));
+    return finish(group, fill(group, th.coreList, w, rnd, 0, th));
   }
   const finish = (group, total) => (group.length ? { group, total } : null);
 
@@ -1647,7 +1663,12 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
   // With a creature-type filter (a list of types), only creatures of those types are used.
   function prepare(theme, types, env) {
     const keep = types && types.length ? list => list.filter(m => types.includes(m.type)) : list => list;
-    return Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders, env)), coreList: keep(resolve(theme.core, env)) });
+    const out = Object.assign({}, theme, { leaderList: keep(resolve(theme.leaders, env)), coreList: keep(resolve(theme.core, env)) });
+    if (fullHab === 3) {
+      out.places = env ? env.split("+") : ENVIRONMENTS;
+      out.rostered = new Set([...theme.leaders, ...theme.core].filter(p => p.names).flatMap(p => p.names.map(n => byName.get(n.toLowerCase()))));
+    }
+    return out;
   }
   // What the filters leave, for a result that came up empty: the creatures this 2d6 result (and the whole table) could
   // still use with the creature types and environments picked, and how many each other type or environment would add.
@@ -1680,7 +1701,8 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const t = (TABLES[tableKey] || TABLES.coville).types[typeRoll];
     if (t.noCombat) return true;
     return themesFor(typeRoll, zoneKey, gangKey, tableKey).themes.some(th => { const p = prepare(th, types, env);
-      return th.needTwo ? new Set(p.coreList.map(m => m.type)).size >= 2 : p.leaderList.length || p.coreList.length; });
+      const kinds = list => new Set(list.map(m => m.type)).size;
+      return th.needTwo ? (p.places ? p.places.some(e => kinds(p.coreList.filter(m => livesIn(m, [e]).length)) >= 2) : kinds(p.coreList) >= 2) : p.leaderList.length || p.coreList.length; });
   }
 
   // opts: table (a TABLES key; default the Countryside table, key coville), types (creature types to keep; default all), env (an
@@ -1753,12 +1775,12 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     if (table || types || env || s.hf) parts.push(table);
     if (types || env || s.hf) parts.push(types);
     if (env || s.hf) parts.push(env);
-    if (s.hf) parts.push(s.hf === 2 ? "h2" : "h"); // rolled with the filled habitats (h2: and no land people underwater)
+    if (s.hf) parts.push(s.hf > 1 ? "h" + s.hf : "h"); // rolled with the filled habitats (h2 and h3: with a rule more, see habLevel)
     return parts.join(".");
   }
   function decodeSeed(str) {
     const parts = String(str).trim().split(".");
-    if (parts.length < 7 || parts.length > 11 || parts[0] !== "C1" || (parts.length === 11 && !["h", "h2"].includes(parts[10]))) throw new Error("That doesn't look like a seed from this roller.");
+    if (parts.length < 7 || parts.length > 11 || parts[0] !== "C1" || (parts.length === 11 && !["h", "h2", "h3"].includes(parts[10]))) throw new Error("That doesn't look like a seed from this roller.");
     const t = parts[7] || "coville";
     if (!TABLES[t]) throw new Error(`The encounter table "${t}" in this seed is not one this roller has.`);
     const y = parts[8] ? parts[8].split("+") : [];
@@ -1776,7 +1798,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const seed = parseInt(parts[5], 36);
     if (!Number.isFinite(seed) || seed < 0 || seed > 4294967295) throw new Error("The seed number is invalid.");
     if (!/^[rhet]*$/.test(parts[6])) throw new Error("The actions in this seed are invalid.");
-    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env, hf: parts[10] === "h2" ? 2 : parts[10] === "h" }, seed, ops: [...parts[6]] };
+    return { s: { l, a: o[0], d: +o[1], z: ZONE_KEYS[+o[2]], g: GANG_KEYS[+o[3]], x: parts[3], b, t, y, e: env, hf: +(parts[10] || "").slice(1) || parts[10] === "h" }, seed, ops: [...parts[6]] };
   }
 
   // ---------- Headless roll ----------
@@ -1818,7 +1840,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const badEnv = envs.filter(k => !ENVIRONMENTS.includes(k));
     if (badEnv.length) throw new Error(`Unknown habitat ${badEnv.map(k => `"${k}"`).join(", ")}. Use one of: ${ENVIRONMENTS.join(", ")}.`);
     const env = envKey(envs);
-    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env, hf: o.habitats === 2 ? 2 : o.habitats === true };
+    return { l, a, d, z, g, x: String(o.hex || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), b, t, y, e: env, hf: o.habitats === 2 || o.habitats === 3 ? o.habitats : o.habitats === true };
   }
 
   function roll(opts) {
@@ -2245,7 +2267,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: curTable(), y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
-      b: E.getBooks(), e: env, hf: true }; // (new rolls use the filled habitats)
+      b: E.getBooks(), e: env, hf: 3 }; // (new rolls use the filled habitats, and keep a group's creatures to one of the habitats picked)
   }
   // snap: the settings of a loaded seed code, kept as they are so it replays (the page would give a new roll its own)
   function roll(seed, snap) {
@@ -2528,6 +2550,7 @@ window.CATALOG = [{"n":"Aarakocra","cr":"1/4","xp":50,"t":"humanoid","st":"aarak
       h += `</ul><div class="x">Theme ${L.THEME_LABEL[r.theme]}, party level ${r.level}. <a href="${LOOT_PAGE + o.link}" target="_blank" rel="noopener">Open in the Loot Generator</a></div>`;
     } else {
       for (const o of r.parts) h += `<li>${esc(o.creature)}${o.count > 1 ? ` (${o.count})` : ""}: ${fmt(o.money[0].amount)} ${o.money[0].unit.toUpperCase()} <span class="x">CR ${esc(L.crText(o.cr))}</span></li>`;
+      for (const o of r.without || []) h += `<li class="x">${esc(o.creature)}${o.count > 1 ? ` (${o.count})` : ""}: no coins</li>`;
       h += `</ul>`;
     }
     $("lootOut").innerHTML = h;

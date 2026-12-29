@@ -769,7 +769,7 @@
     const single = mode === "single";
     return { l: levels.slice(), a: single ? "1" : $("area").value, d: pickTier(seed), z: single ? "open" : "any", g: "kingless", t: curTable(), y: types.slice(),
       x: "", // (the hex label is gone from the page; an older seed that has one keeps it, in its own snapshot)
-      b: E.getBooks(), e: env, hf: true }; // (new rolls use the filled habitats)
+      b: E.getBooks(), e: env, hf: 3 }; // (new rolls use the filled habitats, and keep a group's creatures to one of the habitats picked)
   }
   // snap: the settings of a loaded seed code, kept as they are so it replays (the page would give a new roll its own)
   function roll(seed, snap) {
@@ -1052,6 +1052,7 @@
       h += `</ul><div class="x">Theme ${L.THEME_LABEL[r.theme]}, party level ${r.level}. <a href="${LOOT_PAGE + o.link}" target="_blank" rel="noopener">Open in the Loot Generator</a></div>`;
     } else {
       for (const o of r.parts) h += `<li>${esc(o.creature)}${o.count > 1 ? ` (${o.count})` : ""}: ${fmt(o.money[0].amount)} ${o.money[0].unit.toUpperCase()} <span class="x">CR ${esc(L.crText(o.cr))}</span></li>`;
+      for (const o of r.without || []) h += `<li class="x">${esc(o.creature)}${o.count > 1 ? ` (${o.count})` : ""}: no coins</li>`;
       h += `</ul>`;
     }
     $("lootOut").innerHTML = h;

@@ -19,10 +19,13 @@ The switch on the second card picks the mode:
   anything happens, and every hex goes in the Travel Log.
 - **Habitats** come from D&D Beyond's tags in the catalog. For the creatures it lists none for, `data/habitats.json` fills
   them in (reviewed 2026-12-16; `tools/build.py` merges it, so a fresh catalog export doesn't wipe it). Rolls made on the
-  page use them and say so with a trailing `.h` in the seed code; older codes, and headless rolls unless `habitats: true`,
+  page use them and say so with a trailing `.h3` in the seed code; older codes, and headless rolls unless `habitats: 3`,
   keep the habitats they were rolled with. A creature D&D Beyond lists for any habitat (a performer, a bandit) can turn up
   in all of them, underwater too: it is a template for the DM to fit to the place, with gills, say. Codes ending in `.h2`
   (rolled 2026-12-28 to 29) left land people out of the water; they still replay, but nothing rolls them now.
+- **A group shares a habitat.** The creatures of a group (a pack, a leader's band, rivals, a swarm and its heart) have at
+  least one habitat in common, and it is one that is on: with Desert and Hill on, a desert beast doesn't lead hill ones.
+  With every habitat on, any one will do. Codes ending in `.h` (`habitats: true`, rolled before 2026-12-29) replay without this rule.
 - **Habitats** and **Creature types** work in both modes. Every chip starts on; turn some off to keep them out (a
   mountain hex, say, with Underwater off). A creature can turn up if any of its habitats is on, and creatures with no
   habitat listed only when every habitat is on. All / None beside each heading turns them all on or off; with none
@@ -98,6 +101,7 @@ Under a rolled encounter, **Roll loot** rolls its treasure with the Loot Generat
 for each creature group, by CR and count) or a **Treasure hoard** (one hoard by the highest CR, items by party level,
 theme picked from the creatures). The party levels go across as they are, and the party level is their average, rounded
 down. Loot is seeded from the encounter's seed code, so loading a seed and pressing Roll loot gives the same loot again;
+Beasts, oozes and plants carry no coins, except in codes from before `.h3`.
 Reroll loot rolls fresh, and rolling loot never changes the encounter. Save Encounter adds the loot to the note when it
 has been rolled. The rules are in the Loot-Generator README (`Loot.forEncounter`).
 
