@@ -683,6 +683,7 @@ button.info:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px
   .share-toast[hidden] { display: none; }
   .share-toast.fading { animation: shareToastFade 4s ease-in forwards; }
   @keyframes shareToastFade { from { opacity: 1; } to { opacity: 0; } }
+  @media print { .share-toast { display: none; } }
   /* the result scrolls on its own; its title and Roll Encounter stay pinned at the top of it (on a phone the page scrolls
      as one, and they scroll with it) */
   .sheet-top { position: sticky; top: -24px; z-index: 4; margin-top: -24px; padding-top: 24px; background: var(--paper); }

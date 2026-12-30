@@ -31,6 +31,7 @@ if (!dist.includes(fs.readFileSync(path.join(here, 'aeldara.js'), 'utf8'))) fail
 if (!/<a data-tool="roller"[^>]*aria-current="page">Encounter Roller<\/a>/.test(html)) fail('the top bar should mark the Encounter Roller as the page you are on');
 if (/Duckweed.s Encounter Roller|Coville Region/.test(html)) fail('the tool is named without "Duckweed\'s", and not after one region');
 const own = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).filter((c) => !c.includes('/*AELDARA_CSS*/')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+if (!own.includes('@media print { .share-toast { display: none; } }')) fail('the "Link has been copied" card should not print');
 const colors = own.match(/#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g) || [];
 if (colors.length) fail(`index.html writes colors of its own (use aeldara.css's custom properties): ${colors}`);
 if (/border-radius:\s*(?!0)/.test(own) || /box-shadow/.test(own) || /text-transform:\s*uppercase/.test(own)) fail('rules of the house: square corners, no shadows, no all caps');
